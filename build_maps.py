@@ -313,6 +313,7 @@ ACCOM_LOCALITY_THUMBS: dict[str, str] = {
     "v2-z1-1": "loc-mrkopalj",
     "v2-z1-2": "loc-mrkopalj",
     "v2-z1-3": "v2-p-bajer",
+    "v2-z1-4": "loc-mrkopalj",
     "v2-z2-1": "loc-ilirska",
     "v2-z2-2": "loc-ilirska",
     "v2-z2-3": "v1-p-predjama",
@@ -331,9 +332,12 @@ ACCOM_LOCALITY_THUMBS: dict[str, str] = {
     "va-z1-1": "va-p-aquileia",
     "va-z1-2": "va-p-aquileia",
     "va-z1-3": "va-p-aquileia",
+    "va-z1-4": "va-p-aquileia",
     "va-z2-1": "loc-gozd",
     "va-z2-2": "loc-gozd",
     "va-z2-3": "loc-gozd",
+    "va-z2-4": "loc-gozd",
+    "va-z2-5": "loc-gozd",
     "vb-z1-1": "vb-p-sistiana",
     "vb-z1-2": "loc-sgonico",
     "vb-z1-3": "vb-p-sistiana",
@@ -615,7 +619,7 @@ VARIANTS = [
         "z2_target": "15 000 – 19 000 Kč celkem za 8 os. (cca 200–255 €/noc za 2 rodinné pokoje/apartmány)",
         "z1_region": {"q": "Gorski Kotar, Croatia", "slug": "Gorski-Kotar--Croatia"},
         "z2_region": {"q": "Pivka, Slovenia", "slug": "Pivka--Slovenia"},
-        "z1_note": "Ověřeno živě 30. 12. 2026: všechna 3 vypsaná ubytování jsou volná (jako 1 celý dům / chalupa). Původní Chalet Alpin Mrkopalj zatím nemá otevřený letní kalendář 2027 (otevřeno jen do února 2027).",
+        "z1_note": "Ověřeno živě 30. 12. 2026: první 3 ubytování jsou volná jako 1 celý dům/chalupa (no_rooms=1). Chalet Alpin Mrkopalj je ponechán jako 4. možnost — zatím jen nemá otevřený letní kalendář 2027 (otevřeno do února 2027).",
         "z2_note": "Ověřeno živě 30. 12. 2026: všechna 3 vypsaná ubytování jsou volná se snídaní. Původní tipy: Pri Andrejevih je pro 8 osob z větší části vyprodané (zbývá 1 pokoj), Pri Požarju je pouze pro dospělé a nemá otevřený letní kalendář 2027. Další volná alternativa se snídaní: Farm Stay Ivankotovi (Prem, 1 393 €, 9,8/10).",
         "z1_rep": (45.3156, 14.8556),
         "z2_rep": (45.6542, 14.1847),
@@ -651,6 +655,17 @@ VARIANTS = [
                 "booking_q": "Pine & Oak Holiday Home Fuzine",
                 "booking_direct": "https://www.booking.com/hotel/hr/casa-arriba-fuzine1.cs.html",
                 "avail_badge": "✅ Volné 18.–24. 7. · 1 033 € · 9,3/10",
+                "rooms": 1,
+            },
+            {
+                "id": "v2-z1-4", "zone": "z1", "name": "Chalet Alpin Mrkopalj", "place": "Mrkopalj",
+                "lat": 45.3156, "lon": 14.8556, "price": "~165–215 €/noc celkem (orientačně — kalendář 07/2027 zatím neotevřen)",
+                "desc": "Prostorný horský dům se 4 ložnicemi a 3 koupelnami, plně vybavenou kuchyní, venkovním krbem, terasou a vířivkou (hodnocení 9,8/10). Na Bookingu má zatím otevřené jen zimní termíny do února 2027.",
+                "tip": "Kalendář na léto 2027 ještě není otevřený — zkontrolovat později na Bookingu jako 1 celý dům (no_rooms=1).",
+                "url": None, "url_label": None,
+                "booking_q": "Chalet Alpin Mrkopalj",
+                "booking_direct": "https://www.booking.com/hotel/hr/chalet-alpin-mrkopalj.cs.html",
+                "avail_badge": "⏳ Kalendář 07/2027 zatím neotevřen (jen do 02/2027) · 9,8/10",
                 "rooms": 1,
             },
             {
@@ -1001,8 +1016,8 @@ VARIANTS = [
         "z2_target": "24 000 – 29 000 Kč celkem za 8 os. (cca 160–195 €/noc — mimo drahé centrum Kranjské Gory)",
         "z1_region": {"q": "Aquileia, Grado, Italy", "slug": "Aquileia--Italy"},
         "z2_region": {"q": "Kranjska Gora, Gozd Martuljek, Slovenia", "slug": "Kranjska-Gora--Slovenia"},
-        "z1_note": "Ověřeno živě 30. 12. 2026: všechna 3 vypsaná ubytování jsou volná pro 8 os. Původní tipy: Al Rosari je pro 8 osob vyprodané (zbývají jen 2 pokoje pro 4 os.), Ai Due Leoni zatím nemá otevřený letní kalendář 2027 (otevřeno jen do ledna 2027 — lze zkusit později napřímo přes ai-due-leoni.it).",
-        "z2_note": "Ověřeno živě 30. 12. 2026: všechna 3 vypsaná ubytování jsou volná pro 8 os. Původní tipy: Baita Alpenrose je 21.–27. 7. vyprodaná (červen volný); Apartments Trata (trataresort.si) a Chalet Mia (chalet-mia.com) zatím neotevřely letní kalendář 2027 na Bookingu — vyplatí se je poptat napřímo.",
+        "z1_note": "Ověřeno živě 30. 12. 2026: první 3 ubytování jsou volná pro 8 os., čtvrté (Ai Due Leoni) zatím nemá otevřený letní kalendář 2027 (je přidané níže k přímé poptávce). Původní Al Rosari bylo vyřazeno (pro 8 os. vyprodáno — zbývají jen 2 pokoje pro 4 os.).",
+        "z2_note": "Ověřeno živě 30. 12. 2026: první 3 ubytování jsou volná pro 8 os., další 2 (Apartments Trata a Chalet Mia) zatím nemají otevřený letní kalendář 2027 na Bookingu (ponechána níže s označením ⏳ pro přímou poptávku). Původní Baita Alpenrose byla vyřazena — na 21.–27. 7. je vyprodaná.",
         "z1_rep": (45.7697, 13.3708),
         "z2_rep": (46.4836, 13.8350),
         "accommodations": [
@@ -1033,10 +1048,19 @@ VARIANTS = [
                 "desc": "Tradiční statek s domácími koláči a marmeládami ke snídani a výborným dosahem jak na lagunu Grado, tak do Marano Lagunare.",
                 "tip": "Nejlevnější z ověřených voleb (855 € vč. bezplatného storna) — vhodné i pro 40 HP člun.",
                 "url": "https://www.ballaminut.it/", "url_label": "ballaminut.it",
-                "photo_url": "https://www.ballaminut.it/wp-content/uploads/2021/12/WhatsApp-Image-2021-12-08-at-11.10.44-300x444.jpeg",
                 "booking_q": "Agriturismo Ballaminut Terzo di Aquileia",
                 "booking_direct": "https://www.booking.com/hotel/it/agriturismo-ballaminut.cs.html",
                 "avail_badge": "✅ Volné 18.–21. 7. · 855 € · 8,9/10",
+            },
+            {
+                "id": "va-z1-4", "zone": "z1", "name": "Agriturismo Ai Due Leoni", "place": "Aquileia (12 min do Grada)",
+                "lat": 45.7745, "lon": 13.3680, "price": "~210–255 €/noc celkem (orientačně — kalendář 07/2027 zatím neotevřen)",
+                "desc": "Klidná venkovská usedlost se zahradou a domácí snídaní 12 min autem od přístavů v Gradu a 5 min od památek UNESCO v Aquileii. Na Bookingu je otevřena jen do začátku ledna 2027 (hodnocení 9,0/10; děti od 3 let se účtují jako dospělí).",
+                "tip": "Letní kalendář 2027 na Bookingu ještě není otevřený — poptat napřímo přes ai-due-leoni.it nebo zkontrolovat později.",
+                "url": "https://www.ai-due-leoni.it/", "url_label": "ai-due-leoni.it",
+                "booking_q": "Agriturismo Ai Due Leoni Aquileia",
+                "booking_direct": "https://www.booking.com/hotel/it/agriturismo-ai-due-leoni.cs.html",
+                "avail_badge": "⏳ Kalendář 07/2027 zatím neotevřen (jen do 01/2027) · 9,0/10",
             },
             {
                 "id": "va-z2-1", "zone": "z2", "name": "Sobe v Gozdu", "place": "Gozd Martuljek (SI)",
@@ -1069,6 +1093,29 @@ VARIANTS = [
                 "url": "https://www.airbnb.cz/rooms/764308830055755856", "url_label": "Airbnb (4,89/5)",
                 "booking_q": "ZOJA Kranjska Gora",
                 "avail_badge": "✅ Volné 21.–27. 7. · 2 749 € · 9,6/10",
+                "rooms": 1,
+            },
+            {
+                "id": "va-z2-4", "zone": "z2", "name": "Apartments Trata", "place": "Gozd Martuljek (SI)",
+                "lat": 46.4848, "lon": 13.8295, "price": "~160–205 €/noc celkem (orientačně — kalendář 07/2027 zatím neotevřen)",
+                "desc": "Dva sousední apartmány na okraji Triglavského NP s velkou loukou, letní kuchyní a grilem (hodnocení 9,6/10). Na Bookingu má zatím otevřený jen leden 2027.",
+                "tip": "Letní termíny 2027 ještě nejsou na Bookingu vypuštěné — vyplatí se poptat napřímo přes trataresort.si.",
+                "url": "https://www.trataresort.si/", "url_label": "trataresort.si",
+                "photo_url": "https://www.trataresort.si/wp-content/uploads/2024/07/Trata_Resort-2024_115.jpg",
+                "booking_q": "Apartments Trata Gozd Martuljek",
+                "booking_direct": "https://www.booking.com/hotel/si/apartments-trata.cs.html",
+                "avail_badge": "⏳ Kalendář 07/2027 zatím neotevřen (jen 01/2027) · 9,6/10",
+                "rooms": 1,
+            },
+            {
+                "id": "va-z2-5", "zone": "z2", "name": "Chalet Mia – Family Cottage", "place": "Gozd Martuljek (SI)",
+                "lat": 46.4836, "lon": 13.8350, "price": "~170–215 €/noc celkem (orientačně — kalendář 2027 na Bookingu zatím neotevřen)",
+                "desc": "Prostorná rodinná chalupa až pro 8 osob pod masivem Martuljek se zahradou, terasou a grilem (hodnocení 8,6/10). Na Bookingu zatím nemá vypsané žádné termíny pro rok 2027.",
+                "tip": "Poptat napřímo přes chalet-mia.com (na Bookingu zatím bez alokace pro 2027).",
+                "url": "https://www.chalet-mia.com/", "url_label": "chalet-mia.com",
+                "booking_q": "Chalet Mia Family Cottage Gozd Martuljek",
+                "booking_direct": "https://www.booking.com/hotel/si/chalet-mia.cs.html",
+                "avail_badge": "⏳ Kalendář 2027 na Bookingu zatím neotevřen · 8,6/10",
                 "rooms": 1,
             },
         ],
@@ -1607,6 +1654,7 @@ a { color:#1a4d9c; }
 .map-hover-card .hc-body { padding:8px 10px 9px; }
 .map-hover-card .hc-title { font-weight:700; font-size:13px; color:var(--ink); margin:2px 0 2px; line-height:1.25; }
 .map-hover-card .hc-avail { display:inline-block; font-size:10.5px; font-weight:700; color:#065f46; background:#d1fae5; padding:1px 6px; border-radius:8px; margin:2px 0 3px; }
+.map-hover-card .hc-avail.pending { color:#8a4b00; background:#fff4e5; border:1px solid #fcd34d; }
 .map-hover-card .hc-meta { font-size:11px; color:var(--muted); margin-bottom:3px; }
 .map-hover-card .hc-desc { font-size:11.5px; color:#334155; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .map-hover-card .hc-foot { font-size:10.5px; color:#1a4d9c; font-weight:600; margin-top:5px; }
@@ -1635,6 +1683,7 @@ a { color:#1a4d9c; }
 .pop-cat { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; color:#fff; margin-bottom:4px; }
 .pop-title { font-weight:700; font-size:14.5px; margin:2px 24px 3px 0; color:var(--ink); }
 .pop-avail { display:inline-block; font-size:11.5px; font-weight:700; color:#065f46; background:#d1fae5; border:1px solid #6ee7b7; padding:2px 7px; border-radius:8px; margin:2px 0 4px; }
+.pop-avail.pending { color:#8a4b00; background:#fff4e5; border-color:#fcd34d; }
 .pop-meta { font-size:12px; color:var(--muted); margin-bottom:4px; }
 .pop-desc { margin:4px 0 6px; color:#334155; max-height:76px; overflow-y:auto; font-size:12.5px; }
 .pop-links { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
@@ -1689,6 +1738,7 @@ a { color:#1a4d9c; }
 .ac-body { padding:13px 15px 6px; flex:1; }
 .ac-card h4 { margin:0 0 2px; font-size:15.5px; }
 .ac-avail { display:inline-block; font-size:11.5px; font-weight:700; color:#065f46; background:#d1fae5; border:1px solid #6ee7b7; padding:2px 8px; border-radius:10px; margin:5px 0 2px; }
+.ac-avail.pending { color:#8a4b00; background:#fff4e5; border-color:#fcd34d; }
 .ac-price { display:inline-block; font-size:12.5px; font-weight:700; padding:2px 8px; border-radius:10px; margin:6px 0; background:#f1f3f5; color:var(--ink); }
 .ac-links { display:flex; flex-wrap:wrap; gap:6px; padding:8px 15px 14px; }
 .ac-links a, .ac-links button { font:inherit; font-size:12.5px; font-weight:600; min-height:34px; padding:4px 9px; border-radius:6px; border:1px solid var(--line); background:#fff; color:#1a4d9c; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
@@ -2397,7 +2447,7 @@ function mountVariantView(root, DATA, opts) {
 
   function makeHoverHtml(m) {
     const thumb = imgTag('hc-img', m);
-    const avail = m.availBadge ? `<div class="hc-avail">${escHtml(m.availBadge)}</div>` : '';
+    const avail = m.availBadge ? `<div class="hc-avail${m.availBadge.startsWith('⏳') ? ' pending' : ''}">${escHtml(m.availBadge)}</div>` : '';
     const metaParts = [];
     if (m.place) metaParts.push(m.place);
     if (m.price) metaParts.push(m.price);
@@ -2431,7 +2481,7 @@ function mountVariantView(root, DATA, opts) {
     const days = (m.cat === 'z1' || m.cat === 'z2' || m.cat === 'praha') ? '' : `<div class="pop-meta">🗓️ ${m.days.map(d => 'Den ' + d).join(', ')}</div>`;
     const thumbHtml = imgTag('pop-thumb', m);
     const srcNote = m.photoUrl ? '<div class="pop-src">📷 Oficiální web ubytování (záloha: Wikimedia)</div>' : (m.thumb ? '<div class="pop-src">🗺️ Foto: Wikimedia Commons (CC BY-SA)</div>' : '');
-    const availHtml = m.availBadge ? `<div class="pop-avail">${escHtml(m.availBadge)}</div>` : '';
+    const availHtml = m.availBadge ? `<div class="pop-avail${m.availBadge.startsWith('⏳') ? ' pending' : ''}">${escHtml(m.availBadge)}</div>` : '';
     const rateHtml = m.cat === 'praha' ? '' : (window.renderRateBoxHtml ? window.renderRateBoxHtml((m.cat === 'z1' || m.cat === 'z2') ? 'accom' : 'poi', m.id, true) : '');
     return `
       ${thumbHtml}
@@ -3234,7 +3284,9 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
                 photo_html = f'<div class="ac-photo"><img src="{esc(main_img)}" alt="{esc(ac["name"])}" loading="lazy"{ref_attr}{fb_attr}><span class="photo-badge">{badge_lbl}</span></div>'
             else:
                 photo_html = ""
-            avail_html = f'<div class="ac-avail">{esc(ac["avail_badge"])}</div>' if ac.get("avail_badge") else ""
+            avail_badge = ac.get("avail_badge")
+            avail_cls = "ac-avail pending" if (avail_badge and avail_badge.startswith("⏳")) else "ac-avail"
+            avail_html = f'<div class="{avail_cls}">{esc(avail_badge)}</div>' if avail_badge else ""
             links = [
                 f'<button type="button" class="loc" data-focus="{esc(ac["id"])}">📍 Ukázat na mapě</button>',
                 f'<a class="bk" data-ac-id="{esc(ac["id"])}" href="{esc(bk_href)}" target="_blank" rel="noopener">Booking (tento objekt)</a>',
@@ -3284,7 +3336,8 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
         em = z1_emoji if ac["zone"] == "z1" else z2_emoji
         fb_attr = f' data-fb="{esc(fb)}" onerror="this.onerror=null;if(this.dataset.fb)this.src=this.dataset.fb;"' if (ac.get("photo_url") and fb) else ""
         ref_attr = ' referrerpolicy="no-referrer"' if ac.get("photo_url") else ""
-        sub_lbl = "✅ Volné" if ac.get("avail_badge") else ("Základna 1" if ac["zone"] == "z1" else "Základna 2")
+        ab = ac.get("avail_badge")
+        sub_lbl = ("⏳ Neotevřený kal." if ab.startswith("⏳") else "✅ Volné") if ab else ("Základna 1" if ac["zone"] == "z1" else "Základna 2")
         medallions.append(
             f'<button type="button" class="medallion" data-focus="{esc(ac["id"])}" title="{esc(ac["name"])}">'
             f'<img src="{esc(src)}" alt="{esc(ac["name"])}" loading="lazy"{ref_attr}{fb_attr}>'
@@ -3356,9 +3409,10 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
     for d in v["days"]:
         day_buttons.append(f'<button type="button" class="btn day" data-day="{d["day"]}">Den {d["day"]}</button>')
 
+    n_ac = len(v["accommodations"])
     cat_buttons = [
         '<button type="button" class="btn active" data-cat="all">Vše</button>',
-        '<button type="button" class="btn" data-cat="accom">🏠☕ Ubytování (6)</button>',
+        f'<button type="button" class="btn" data-cat="accom">🏠☕ Ubytování ({n_ac})</button>',
         '<button type="button" class="btn" data-cat="adrenalin">🌊 Canyoning / Kajaky</button>',
         '<button type="button" class="btn" data-cat="hrad">🏰 Hrady</button>',
         '<button type="button" class="btn" data-cat="ww2">🪖 2. sv. válka</button>',
@@ -3421,7 +3475,7 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
   </section>
 
   <div class="tabs" role="tablist" aria-label="Podrobnosti varianty">
-    <button type="button" role="tab" aria-selected="true" data-tab="tab-ubyt">A · Ubytování (6 míst s odkazy)</button>
+    <button type="button" role="tab" aria-selected="true" data-tab="tab-ubyt">A · Ubytování ({n_ac} míst s odkazy)</button>
     <button type="button" role="tab" aria-selected="false" data-tab="tab-itin">B · Itinerář &amp; trasy autem</button>
     <button type="button" role="tab" aria-selected="false" data-tab="tab-mista">C · Místa, hrady &amp; 2. sv. válka</button>
     <button type="button" role="tab" aria-selected="false" data-tab="tab-budget">D · Rozpočet &amp; rezervace</button>
@@ -3563,7 +3617,7 @@ def build_index_page(all_routes: dict, thumbs: dict[str, str], prefs_catalog_jso
           <p style="font-size:13.5px;margin:2px 0;"><strong>2. sv. válka:</strong> {esc(v["ww2_summary"])}</p>
           <p style="font-size:13.5px;margin:2px 0;"><strong>Ubytko (8 os.):</strong> {esc(v["budget_stay_total"])} · <strong>Aktivity (1 rod.):</strong> {esc(v["budget_act_fam"])}</p>
           {render_rate_box_html("variant", v["id"], compact=True)}
-          <a class="go" href="{esc(v["file"])}" data-view="{esc(v["id"])}" style="color:{v["color"]};text-decoration:none;">Otevřít mapu, trasy a 6 ubytování →</a>
+          <a class="go" href="{esc(v["file"])}" data-view="{esc(v["id"])}" style="color:{v["color"]};text-decoration:none;">Otevřít mapu, trasy a {len(v["accommodations"])} ubytování →</a>
         </article>"""
 
     rev_variants = [v for v in VARIANTS if v.get("group") == "reversed"]
@@ -3634,7 +3688,7 @@ def build_index_page(all_routes: dict, thumbs: dict[str, str], prefs_catalog_jso
   <div id="view-overview">
     <div class="kpi">
       <div class="g"><b>100 % EU / Schengen</b><small>Stačí občanky, běžný roaming, bez hranic mimo EU</small></div>
-      <div class="b"><b>{n_accom} ubytování</b><small>{n_var} variant × 6 míst (mix kuchyň + snídaně)</small></div>
+      <div class="b"><b>{n_accom} ubytování</b><small>v {n_var} variantách (mix kuchyň + snídaně)</small></div>
       <div class="v"><b>≤ 50 tis. Kč / 8 os.</b><small>Rozpočet na ubytování celkem za obě rodiny</small></div>
       <div class="o"><b>10–20 tis. Kč / rod.</b><small>Rezerva na aktivity (40 HP člun, canyoning, kajaky)</small></div>
     </div>
