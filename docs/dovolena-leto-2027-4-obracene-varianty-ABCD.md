@@ -194,3 +194,20 @@ V Itálii platí limit **do 40 HP bez kapitánského průkazu** (*senza patente*
 - **Leden – únor 2027:** poslat přímé e-maily na 2–3 ubytování v obou základnách (ušetří 10–15 % provize) pro nestandardní turnus **Ne 18. 7. – St 21. 7. (3 noci se snídaní)** a **St 21. 7. – Út 27. 7. (6 nocí vlastní vaření)**. Vždy písemně ověřit celkovou cenu vč. úklidu, taxy a počtu koupelen pro 8 os.
 - **Březen – květen 2027:** rezervovat **40 HP člun** (u 1 lodi ověřit 8 míst v *librettu*, jinak 2×4), **canyoning** s písemným potvrzením věku 13 let, plus specifické sloty (**Opera 4 / Goli vrh / Kleine Berlin / Rio Novella / Škocjan / Lago di Braies / Tre Cime**).
 - **Červen 2027:** dálniční známky (AT / SI), mýta (Tauern, Karavanky, Felbertauern nebo Brenner) a stažení KML tras z map do mobilu (*Mapy.cz* nebo *Google My Maps*).
+
+---
+
+## 8. Místní tipy mimo masovku, paragliding, aquaparky & skryté zátoky
+
+Následující 18 tipů bylo přidáno přímo do interaktivních map variant **A, B, C a D** pod samostatným filtrem **`🌿 Místní tipy`** a štítkem **`Místní tip`** (bez změny silničních tras v cache):
+
+| Varianta | Skryté tipy místních | Zážitek na lodi & zátoky (40 HP) | Tandem paragliding (ověřeno 13–14 let) | Aquapark pro 13–14leté |
+|---|---|---|---|---|
+| **A · Grado → Julské Alpy** *(4 tipy)* | **Soutok Sávy Dolinky a Sávy Bohinjky (Lancovo)** (divoké pláže místo Bledu) | **Isola di Sant'Andrea & Banco d'Orio** (písečné duny jen z vody; hlídat příliv a *briccole*) | **Monte Cuarnan (Gemona)** nebo **Kobala / Tolmin** (~140–160 €/os., min. 20–30 kg) | **Aquasplash Lignano** (~25 min od Marana: *Kamikaze*, *Black Hole*, *Jaracaboa*, *Jungle Bowl*) |
+| **B · Duino → Bohinj & Rupnik. l.** *(5 tipů)* | **Val Rosandra (Glinščica)** (skalní tůně *pozze*), **řeka Sora** (Puštal, Podlubnik, Gorenja vas), **Dovžanova soteska (Tržič)** & bývalý radar **Pasja ravan** | **Canovella de' Zoppoli, I Filtri & Costa dei Barbari** (malý přístav s kioskem a útesové zátoky; část Barbari naturistická; hlídat bóru) | **Vogel nad Bohinjským jezerem** (~150–190 €/os., od 10 let) | **Vodni park Bohinj** (menší krytý se 2 tobogány — déšť/večer; velký až Aquasplash ~45 min) |
+| **C · Caorle → Osttirol & Dolomity** *(4 tipy)* | **Villgratental & Innervillgraten** (*Oberstalleralm*, bez lanovek), **Defereggental (St. Jakob)** & divoké břehy řeky **Isel** | Laguna *casoni* + volná 4km pláž **Vallevecchia** | **Zettersfeld u Lienzu** (*Airtime Austria*, ~159–229 €/os., od 5 let / 1 m) | **Aquafollie Caorle** (*Boomerang*, *Vortex*, *Kamikaze*) + **Dolomitenbad Lienz** (90m LED tobogán s časomírou!) |
+| **D · Delta del Po → Trentino** *(5 tipů)* | **Eremo di San Gallo** (poustevna ze 6. stol. nad Santa Giustinou) & **Castel d'Altaguardia**, **Lago di Tret (San Felice)** & **Cascate di Valorz** | **Scanno Cavallari & Rifugio Il Ghebo** (3 km dun jen lodí, ryby na písku) + **Sacca degli Scardovari** (*cavane* & plameňáci) | **Molveno / Paganella** (~135–189 €/os., přímo kategorie 13–80 let) | **Caneva Aquapark (Lazise, Garda)** — *Stukas Boom*, *Twin Peaks*, *Black Hole 2*, *Crazy River* |
+
+### Praktické poznámky k paraglidingu a rozpočtu
+- **Věkové limity & souhlas:** u všech 4 oblastí jsou **13–14letí 100 % OK** (obvyklé minimum 20–30 kg); nutná je **přítomnost a podpis rodiče na místě startu**.
+- **Dopad na rozpočet aktivit (10–20 tis. Kč / rodinu):** tandem paragliding stojí cca **3 500–4 800 Kč / os.** (při letu jen obou dětí ~8 tis. Kč/rod.; pokud by letěli všichni 4, počítat s ním jako náhradou za canyoning).

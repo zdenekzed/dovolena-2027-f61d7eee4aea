@@ -1135,6 +1135,10 @@ VARIANTS = [
             {"id": "va-p-kamen", "cat": "hrad", "name": "Grad Kamen (Begunje)", "lat": 46.3842, "lon": 14.2053, "days": [8], "price": "Zdarma", "age": "Bez omezení", "desc": "Dramatická zřícenina středověkého hradu na skalním ostrohu bez davů turistů.", "url": None},
             {"id": "va-p-bled", "cat": "hrad", "name": "Bledský hrad & Pokljuška soteska", "lat": 46.3694, "lon": 14.1008, "days": [8], "price": "Hrad dle ceníku / soutěska zdarma", "age": "Bez omezení", "desc": "Skalní hrad vysoko nad jezerem Bled + chladná divoká soutěska Pokljuška soteska s kamennými mosty a minimem lidí.", "url": None},
             {"id": "va-p-zelenci", "cat": "ww2", "name": "Zelenci, Planica & bunkry Vallo Alpino (Rateče / Valbruna)", "lat": 46.4925, "lon": 13.7381, "days": [9], "price": "Zdarma (Planica parkování)", "age": "Bez omezení", "desc": "Smaragdové prameniště Sávy Dolinky, skokanské můstky Planica a pozůstatky bunkrů Alpského valu na italsko-slovinském pomezí.", "url": None},
+            {"id": "va-p-santandrea", "cat": "more", "local_tip": True, "name": "Místní tip: Isola di Sant'Andrea & Banco d'Orio (40 HP kotvení)", "lat": 45.7025, "lon": 13.1928, "days": [2], "price": "V ceně 40 HP člunu", "age": "Bez průkazu (hlídat příliv & briccole)", "desc": "Opuštěné písečné duny přístupné jen z vody v laguně Marano a Grado. Držet se mezi dřevěnými kůly (briccole) a hlídat příliv/odliv kvůli mělčinám.", "url": None},
+            {"id": "va-p-aquasplash", "cat": "adrenalin", "local_tip": True, "name": "Místní tip: Aquasplash Lignano (aquapark pro 13–14leté)", "lat": 45.6761, "lon": 13.1114, "days": [3], "price": "Dle sezónního ceníku", "age": "Ideální pro teenagery", "desc": "Velký letní aquapark ~25 min od Marana s prudkými a rychlými skluzavkami: Kamikaze, Black Hole, Jaracaboa a Jungle Bowl.", "url": None},
+            {"id": "va-p-lancovo", "cat": "priroda", "local_tip": True, "name": "Místní tip: Soutok Sávy Dolinky a Sávy Bohinjky (Lancovo)", "lat": 46.3389, "lon": 14.1722, "days": [8], "price": "Zdarma", "age": "Bez omezení", "desc": "Oblíbené divoké štěrkové pláže místních místo přeplněného Bledu — studená křišťálová voda na rychlé zchlazení.", "url": None},
+            {"id": "va-p-paragliding", "cat": "adrenalin", "local_tip": True, "name": "Místní tip: Tandem paragliding — Monte Cuarnan (Gemona) / Kobala", "lat": 46.2836, "lon": 13.1683, "days": [5, 9], "price": "~140–160 €/os.", "age": "OK 13–14 let (min. 20–30 kg, souhlas rodiče)", "desc": "Tandemové lety nad Furlanskem (Monte Cuarnan) nebo přes hranici z legendární Kobaly nad Sočou (~150–160 €, od 6–8 let). Nutná přítomnost rodiče na startu.", "url": None},
         ],
         "days": [
             {"day": 1, "date": "Ne 18. 7.", "title": "Příjezd z Prahy do Aquileie", "plan": "Příjezd k moři (Ne mimo sobotní kolony), check-in v agriturismu se snídaní, podvečerní procházka římskou Aquileií (UNESCO).", "route": [PRAGUE, (45.7697, 13.3708)], "poi_ids": ["va-p-aquileia"]},
@@ -1284,6 +1288,11 @@ VARIANTS = [
             {"id": "vb-p-franja", "cat": "ww2", "name": "Partyzánská nemocnice Franja (soutěska Pasica)", "lat": 46.1539, "lon": 14.0289, "days": [7], "price": "Standardní vstupné (ověřit otevření!)", "age": "Bez omezení", "desc": "Legendární tajná nemocnice z 2. světové války ukrytá v úzké skalní soutěsce Pasica — unikátní památka evropského odboje. (Před odjezdem ověřit stav po případných opravách.)", "url": None},
             {"id": "vb-p-vogel", "cat": "priroda", "name": "Horský den Sorica / Ratitovec nebo Vogel", "lat": 46.2633, "lon": 13.8358, "days": [7], "price": "Zdarma (túra) / lanovka Vogel", "age": "Bez omezení", "desc": "Chladný horský hřeben s 360° výhledy na Julské Alpy a Triglav.", "url": None},
             {"id": "vb-p-kamen", "cat": "hrad", "name": "Grad Kamen (Begunje) & Bledský hrad", "lat": 46.3842, "lon": 14.2053, "days": [9], "price": "Kamen zdarma / Bled dle ceníku", "age": "Bez omezení", "desc": "Tichá skalní zřícenina Kamen a pohlednicový Bledský hrad na závěr dovolené.", "url": None},
+            {"id": "vb-p-canovella", "cat": "more", "local_tip": True, "name": "Místní tip: Canovella de' Zoppoli, I Filtri & Costa dei Barbari", "lat": 45.7556, "lon": 13.6531, "days": [2], "price": "Zdarma / 40 HP člun", "age": "Bez omezení (pozor bóra; část Barbari naturistická)", "desc": "Oblíbené místní zátoky pod útesy Costiera Triestina: malý přístav s kioskem Canovella, oblázkové I Filtri a divoká Costa dei Barbari nejlépe z vody (40 HP člun / kajak).", "url": None},
+            {"id": "vb-p-rosandra", "cat": "priroda", "local_tip": True, "name": "Místní tip: Val Rosandra (Glinščica) — skalní tůně místních", "lat": 45.6164, "lon": 13.8617, "days": [3], "price": "Zdarma", "age": "Bez omezení", "desc": "Vápencový kaňon přímo za Terstem s vodopády a chladnými přírodními tůněmi (pozze), kam chodí místní na letní osvěžení.", "url": None},
+            {"id": "vb-p-sora", "cat": "priroda", "local_tip": True, "name": "Místní tip: Řeka Sora (Puštal, Podlubnik & tůně u Gorenje vasi)", "lat": 46.1614, "lon": 14.3075, "days": [5], "price": "Zdarma", "age": "Bez omezení", "desc": "Koupání místních v řece Soře u Ďáblova mostu v Puštalu, Podlubniku a v klidných prodnatých tůních Poljanské Sory nad Gorenjou vasí.", "url": None},
+            {"id": "vb-p-dovzan", "cat": "priroda", "local_tip": True, "name": "Místní tip: Dovžanova soteska (Tržič) & bývalý radar Pasja ravan", "lat": 46.3853, "lon": 14.3264, "days": [7, 9], "price": "Zdarma", "age": "Bez omezení", "desc": "Chráněná geologická soutěska bez davů se skalními věžemi (Dovžanova soteska) a tichý hřeben Pasja ravan (1 029 m) se zbytky bývalé vojenské základny.", "url": None},
+            {"id": "vb-p-paragliding", "cat": "adrenalin", "local_tip": True, "name": "Místní tip: Tandem paragliding Vogel & Vodni park Bohinj", "lat": 46.2636, "lon": 13.8122, "days": [8], "price": "~150–190 €/os. (let) / bazén dle ceníku", "age": "OK od 10 let (souhlas rodiče)", "desc": "Tandemové lety z Vogelu nad Bohinjským jezerem (nutná přítomnost rodiče na startu). K dešti/večeru krytý Vodni park Bohinj se 2 tobogány (velký venkovní až Aquasplash Lignano ~45 min).", "url": None},
         ],
         "days": [
             {"day": 1, "date": "Ne 18. 7.", "title": "Příjezd z Prahy do Krasu nad Terstem", "plan": "Příjezd mimo sobotní kolony, ubytování v zeleném Krasu (se snídaní), podvečerní procházka útesovou Rilke stezkou u Duina.", "route": [PRAGUE, (45.7647, 13.6669)], "poi_ids": ["vb-p-duino"]},
@@ -1416,6 +1425,10 @@ VARIANTS = [
             {"id": "vc-p-trecime", "cat": "priroda", "name": "Lago di Misurina & Tre Cime di Lavaredo", "lat": 46.6187, "lon": 12.3028, "days": [8], "price": "Mýtná silnice / parkování (rezervace!)", "age": "Bez omezení", "desc": "Nejznámější silueta Dolomit — celodenní vysokohorská okružní túra bez úmorných veder (~2 300 m n. m.).", "url": None},
             {"id": "vc-p-umbal", "cat": "priroda", "name": "Umbalfälle (Virgental, Vysoké Taury)", "lat": 47.0189, "lon": 12.2631, "days": [9], "price": "Parkování", "age": "Bez omezení", "desc": "Dramatické ledovcové kaskády ve Virgentalu — klidný přírodní klenot mimo hlavní davy.", "url": None},
             {"id": "vc-p-sappada", "cat": "priroda", "name": "Sappada & soutěska Acquatona (záložní Den 9)", "lat": 46.5656, "lon": 12.6836, "days": [9], "price": "Zdarma", "age": "Bez omezení", "desc": "Tradiční dřevěná horská vesnice na italské straně Karnských Alp.", "url": None},
+            {"id": "vc-p-aquafollie", "cat": "adrenalin", "local_tip": True, "name": "Místní tip: Aquafollie Caorle (Boomerang, Vortex, Kamikaze)", "lat": 45.6056, "lon": 12.8856, "days": [3], "price": "Dle sezónního ceníku", "age": "Skvělé pro 13–14leté", "desc": "Rodinný aquapark v Caorle s moderními adrenalinovými atrakcemi: 15m half-pipe Boomerang na nafukovačce, dvojitý vír Vortex a Kamikaze.", "url": None},
+            {"id": "vc-p-villgraten", "cat": "priroda", "local_tip": True, "name": "Místní tip: Villgratental & Innervillgraten (Oberstalleralm)", "lat": 46.8197, "lon": 12.3578, "days": [6], "price": "Zdarma", "age": "Bez omezení (Bergsteigerdorf bez lanovek)", "desc": "Autentické horské údolí vědomě bez masových lanovek a mega-hotelů — dřevěné salaše Oberstalleralm/Unterstalleralm a přírodní Kneipp v ledovcových potocích.", "url": None},
+            {"id": "vc-p-defereggen", "cat": "priroda", "local_tip": True, "name": "Místní tip: Defereggental (St. Jakob) & divoké břehy řeky Isel", "lat": 46.9169, "lon": 12.3303, "days": [9], "price": "Zdarma", "age": "Bez omezení", "desc": "Klidná boční dolina bez turistických davů — štěrkové břehy neregulované ledovcové řeky Isel a vysokohorská jezera u Staller Sattel (např. Uggl See).", "url": None},
+            {"id": "vc-p-paragliding", "cat": "adrenalin", "local_tip": True, "name": "Místní tip: Paragliding Zettersfeld & Dolomitenbad Lienz (90m tobogán)", "lat": 46.8639, "lon": 12.7850, "days": [7], "price": "~159–229 €/os. (let) / bazén dle ceníku", "age": "OK od 5 let / 1 m (souhlas rodiče)", "desc": "Tandemové lety nad Lienzskými Dolomity (Airtime Austria, klasik ~159 €, akční ~179–229 €). Vedle ve městě Dolomitenbad Lienz s 90m LED tobogánem s časomírou!", "url": None},
         ],
         "days": [
             {"day": 1, "date": "Ne 18. 7.", "title": "Příjezd do Brussy / Vallevecchia", "plan": "Příjezd k moři mimo sobotní kolony, ubytování u rezervace se snídaní, podvečerní koupání na divoké pláži Vallevecchia.", "route": [PRAGUE, (45.6611, 12.9508), (45.6231, 12.9614)], "poi_ids": ["vc-p-vallevecchia"]},
@@ -1548,6 +1561,11 @@ VARIANTS = [
             {"id": "vd-p-romedio", "cat": "hrad", "name": "Skalní poustevna San Romedio (soutěska)", "lat": 46.3669, "lon": 11.1097, "days": [7], "price": "Zdarma", "age": "Bez omezení", "desc": "Dramatický komplex pěti kostelů nalepený na 70m skalní věži — nádherná přístupová cesta vytesaná ve skále.", "url": None},
             {"id": "vd-p-tovel", "cat": "priroda", "name": "Lago di Tovel (Brentské Dolomity)", "lat": 46.2611, "lon": 10.9489, "days": [8], "price": "Placené parkování (v létě rezervace)", "age": "Bez omezení", "desc": "Křišťálové horské jezero v 1 178 m n. m. v srdci NP Adamello-Brenta — okruh lesem a odpolední koupání/piknik.", "url": None},
             {"id": "vd-p-molveno", "cat": "priroda", "name": "Lago di Molveno & Castel Stenico", "lat": 46.1389, "lon": 10.9628, "days": [9], "price": "Jezero zdarma / hrad dle ceníku", "age": "Bez omezení", "desc": "Jedno z nejhezčích italských horských jezer přímo pod masivem Brenty + středověký hrad Stenico na závěr.", "url": None},
+            {"id": "vd-p-scanno", "cat": "more", "local_tip": True, "name": "Místní tip: Scanno Cavallari, Rifugio Il Ghebo & Sacca Scardovari", "lat": 45.0414, "lon": 12.3711, "days": [2], "price": "40 HP člun + ryby na písku", "age": "Přístup výhradně lodí", "desc": "3 km divokých písečných dun bez silnic (čerstvé ryby s nohama v písku v Rifugio Il Ghebo) a podvečerní Sacca degli Scardovari s rybářskými cavane a plameňáky.", "url": None},
+            {"id": "vd-p-sangallo", "cat": "hrad", "local_tip": True, "name": "Místní tip: Eremo di San Gallo & Castel d'Altaguardia", "lat": 46.3789, "lon": 11.0619, "days": [7], "price": "Zdarma", "age": "Bez omezení (mimo davy)", "desc": "Poustevna ze 6. stol. vytesaná ve skále přímo nad Lago di Santa Giustina (jen pěšky sady) + zřícenina nejvyššího hradu Trentina nad Bresimem bez autobusů.", "url": None},
+            {"id": "vd-p-tret", "cat": "priroda", "local_tip": True, "name": "Místní tip: Lago di Tret (San Felice) & Cascate di Valorz", "lat": 46.4692, "lon": 11.1586, "days": [8], "price": "Zdarma", "age": "Bez omezení", "desc": "Tiché lesní jezero v Alta Val di Non jako klidnější náhrada za Tovel a méně navštěvované vodopády Cascate di Valorz v údolí Val di Rabbi.", "url": None},
+            {"id": "vd-p-paragliding", "cat": "adrenalin", "local_tip": True, "name": "Místní tip: Tandem paragliding Molveno / Paganella", "lat": 46.1436, "lon": 10.9669, "days": [9], "price": "~135–189 €/os.", "age": "OK 13–80 let (souhlas rodiče)", "desc": "Lety nad tyrkysovým Lago di Molveno a Brentskými Dolomity — přímo věková kategorie 13–80 let (Easy ~135–155 €, Thermal/video ~165–189 €).", "url": None},
+            {"id": "vd-p-caneva", "cat": "adrenalin", "local_tip": True, "name": "Místní tip: Caneva Aquapark (Lazise, Garda — Stukas Boom)", "lat": 45.4811, "lon": 10.7272, "days": [4], "price": "Dle sezónního ceníku", "age": "Top aquapark pro 13–14leté", "desc": "Absolutní jednička pro teenagery v celé oblasti: pirátský areál s propadlištěm Stukas Boom, Twin Peaks, Black Hole 2 a Crazy River (ideálně při přejezdu nebo z Ledra).", "url": None},
         ],
         "days": [
             {"day": 1, "date": "Ne 18. 7.", "title": "Příjezd do Delty del Po & Rosolina Mare", "plan": "Cesta přes Brenner a Veronu (~8–8,5 h), ubytování v klidu přírodního parku se snídaní a podvečerní koupání v Rosolina Mare.", "route": [PRAGUE, (45.0044, 12.2122), (45.1072, 12.3275)], "poi_ids": ["vd-p-rosolina"]},
@@ -2457,7 +2475,7 @@ function mountVariantView(root, DATA, opts) {
     return `
       ${thumb}
       <div class="hc-body">
-        <span class="pop-cat" style="background:${m.color};font-size:10px;padding:1px 6px;">${m.emoji} ${escHtml(m.catLabel)}</span>
+        <span class="pop-cat" style="background:${m.color};font-size:10px;padding:1px 6px;">${m.emoji} ${escHtml(m.catLabel)}</span>${m.localTip ? ' <span class="pop-cat" style="background:#0f766e;font-size:10px;padding:1px 6px;">🌿 Místní tip</span>' : ''}
         <div class="hc-title">${escHtml(m.name)}</div>
         ${avail}
         ${metaParts.length ? `<div class="hc-meta">${escHtml(metaParts.join(' · '))}</div>` : ''}
@@ -2486,7 +2504,7 @@ function mountVariantView(root, DATA, opts) {
     return `
       ${thumbHtml}
       ${srcNote}
-      <span class="pop-cat" style="background:${m.color}">${m.emoji} ${escHtml(m.catLabel)}</span>
+      <span class="pop-cat" style="background:${m.color}">${m.emoji} ${escHtml(m.catLabel)}</span>${m.localTip ? ' <span class="pop-cat" style="background:#0f766e;margin-left:4px;">🌿 Místní tip</span>' : ''}
       <div class="pop-title">${escHtml(m.name)}</div>
       ${availHtml}
       ${metaParts.length ? `<div class="pop-meta">${escHtml(metaParts.join(' · '))}</div>` : ''}
@@ -2524,6 +2542,7 @@ function mountVariantView(root, DATA, opts) {
     DATA.markers.forEach(m => {
       const catOk = activeCat === 'all' ||
         (activeCat === 'accom' && (m.cat === 'z1' || m.cat === 'z2')) ||
+        (activeCat === 'local' && !!m.localTip) ||
         m.cat === activeCat;
       const dayOk = activeDay === 'all' || m.days.includes(activeDay);
       if (activeDay === 'all' && m.cat === 'praha' && fitMode !== 'prague') return;
@@ -3199,6 +3218,7 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
             "availBadge": None,
             "url": p["url"], "urlLabel": "Oficiální web" if p["url"] else None,
             "thumb": thumbs.get(p["id"]), "photoUrl": None,
+            "localTip": bool(p.get("local_tip")),
         })
 
     day_routes = []
@@ -3381,9 +3401,10 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
             if p["url"]:
                 links.append(f'<a href="{esc(p["url"])}" target="_blank" rel="noopener">Web</a>')
             day_lbl = ", ".join(f"Den {x}" for x in p["days"])
+            tip_badge = '<span class="pill" style="background:#0f766e;margin-right:5px;">🌿 Místní tip</span>' if p.get("local_tip") else ""
             rows.append(f"""
             <tr>
-              <td><strong>{esc(p["name"])}</strong><br><span class="muted">{esc(day_lbl)}</span>{render_rate_box_html("poi", p["id"], compact=True)}</td>
+              <td>{tip_badge}<strong>{esc(p["name"])}</strong><br><span class="muted">{esc(day_lbl)}</span>{render_rate_box_html("poi", p["id"], compact=True)}</td>
               <td style="font-size:13.5px;">{esc(p["desc"])}</td>
               <td style="white-space:nowrap;font-size:13px;">{esc(p["price"])}<br><span class="muted">{esc(p["age"])}</span></td>
               <td><div style="display:flex;flex-wrap:wrap;gap:4px;">{"".join(links)}</div></td>
@@ -3410,15 +3431,20 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
         day_buttons.append(f'<button type="button" class="btn day" data-day="{d["day"]}">Den {d["day"]}</button>')
 
     n_ac = len(v["accommodations"])
+    local_cnt = sum(1 for p in v["pois"] if p.get("local_tip"))
     cat_buttons = [
         '<button type="button" class="btn active" data-cat="all">Vše</button>',
         f'<button type="button" class="btn" data-cat="accom">🏠☕ Ubytování ({n_ac})</button>',
+    ]
+    if local_cnt:
+        cat_buttons.append(f'<button type="button" class="btn" data-cat="local">🌿 Místní tipy ({local_cnt})</button>')
+    cat_buttons.extend([
         '<button type="button" class="btn" data-cat="adrenalin">🌊 Canyoning / Kajaky</button>',
         '<button type="button" class="btn" data-cat="hrad">🏰 Hrady</button>',
         '<button type="button" class="btn" data-cat="ww2">🪖 2. sv. válka</button>',
         '<button type="button" class="btn" data-cat="priroda">⛰️ Hory &amp; jezera</button>',
         '<button type="button" class="btn" data-cat="more">🏖️ Moře</button>',
-    ]
+    ])
 
     checklist_html = "".join(f"<li>{esc(item)}</li>" for item in v["checklist"])
 
