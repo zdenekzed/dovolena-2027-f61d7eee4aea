@@ -69,10 +69,11 @@ def booking_url(
     zone: str,
     z1_dates: tuple[str, str] = ("2027-07-18", "2027-07-24"),
     z2_dates: tuple[str, str] = ("2027-07-24", "2027-07-27"),
+    no_rooms: int = 2,
+    direct_url: str | None = None,
 ) -> str:
     checkin, checkout = z1_dates if zone == "z1" else z2_dates
-    params = [
-        ("ss", query),
+    common = [
         ("checkin", checkin),
         ("checkout", checkout),
         ("group_adults", "4"),
@@ -81,10 +82,65 @@ def booking_url(
         ("age", "13"),
         ("age", "14"),
         ("age", "14"),
-        ("no_rooms", "2"),
+        ("no_rooms", str(no_rooms)),
+        ("selected_currency", "EUR"),
+    ]
+    if direct_url:
+        sep = "&" if "?" in direct_url else "?"
+        return direct_url + sep + urllib.parse.urlencode(common)
+    params = [("ss", query)] + common
+    return "https://www.booking.com/searchresults.html?" + urllib.parse.urlencode(params)
+
+
+def booking_region_url(region_query: str, checkin: str, checkout: str, no_rooms: int = 1) -> str:
+    params = [
+        ("ss", region_query),
+        ("checkin", checkin),
+        ("checkout", checkout),
+        ("group_adults", "4"),
+        ("group_children", "4"),
+        ("age", "13"),
+        ("age", "13"),
+        ("age", "14"),
+        ("age", "14"),
+        ("no_rooms", str(no_rooms)),
         ("selected_currency", "EUR"),
     ]
     return "https://www.booking.com/searchresults.html?" + urllib.parse.urlencode(params)
+
+
+def airbnb_region_url(region_slug: str, checkin: str, checkout: str) -> str:
+    params = [
+        ("checkin", checkin),
+        ("checkout", checkout),
+        ("adults", "4"),
+        ("children", "4"),
+    ]
+    return f"https://www.airbnb.cz/s/{urllib.parse.quote(region_slug)}/homes?" + urllib.parse.urlencode(params)
+
+
+def holidu_region_url(region_slug: str, checkin: str, checkout: str) -> str:
+    params = [
+        ("checkin", checkin),
+        ("checkout", checkout),
+        ("adults", "4"),
+        ("children", "4"),
+        ("childrenAges", "13,13,14,14"),
+    ]
+    return f"https://www.holidu.com/s/{urllib.parse.quote(region_slug)}?" + urllib.parse.urlencode(params)
+
+
+def gmaps_search_url(query: str) -> str:
+    return "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(query)
+
+
+def default_zone_rooms(v: dict, zone: str) -> int:
+    # Self-catering 6-night mountain zones default to 1 whole house/chalet;
+    # breakfast 3-night zones default to 2 rooms/units.
+    is_rev = v.get("group") == "reversed"
+    if is_rev:
+        return 2 if zone == "z1" else 1
+    return 1 if zone == "z1" else 2
 
 
 def gmaps_url(lat: float, lon: float) -> str:
@@ -104,96 +160,242 @@ def gmaps_dir_url(route_pts: list[tuple[float, float]]) -> str:
 
 IMG_DIR = OUT_DIR / "img"
 
-# Mapování poi_id -> (hlavní Wikipedia název, fallback název) pro stažení 330px náhledů z Wikimedia Commons
-THUMB_SOURCES: dict[str, tuple[str, ...]] = {
+# Mapování klíče -> (tuple kandidátů: str pro EN Wikipedia nebo (lang, title)) pro stažení náhledů z Wikimedia Commons
+THUMB_SOURCES: dict[str, tuple[str | tuple[str, str], ...]] = {
+    "praha": (("en", "Prague"),),
     # Varianta 1
+    "v1-p-timau": (("it", "Pal_Piccolo"), ("it", "Timau"), ("de", "Kleiner_Pal")),
+    "v1-p-opera4": (("it", "Vallo_Alpino"), ("it", "Ugovizza"), ("it", "Malborghetto-Valbruna")),
     "v1-p-sauris": ("Sauris",),
-    "v1-p-duino": ("Castello_di_Duino", "Duino"),
-    "v1-p-predjama": ("Predjama_Castle",),
-    "v1-p-skocjan": ("Škocjan_Caves",),
+    "v1-p-riocosa": (("it", "Val_d'Arzino"), ("it", "Torrente_Arzino"), ("it", "Vito_d'Asio")),
+    "v1-p-cavazzo": (("it", "Lago_di_Cavazzo"), ("en", "Lake_Cavazzo")),
+    "v1-p-valalba": (("it", "Riserva_naturale_della_Val_Alba"), ("it", "Moggio_Udinese"), ("en", "Carnic_Alps")),
+    "v1-p-gemona": (("it", "Castello_di_Gemona"), ("it", "Gemona_del_Friuli"), ("en", "Gemona_del_Friuli")),
+    "v1-p-carnia44": (("en", "Ampezzo"), ("en", "Carnia")),
     "v1-p-cividale": ("Cividale_del_Friuli",),
+    "v1-p-skocjan": ("Škocjan_Caves",),
+    "v1-p-predjama": ("Predjama_Castle",),
+    "v1-p-duino": ("Castello_di_Duino", "Duino"),
     "v1-p-sistiana": ("Miramare_Castle",),
     # Varianta 2
-    "v2-p-risnjak": ("Risnjak_National_Park",),
+    "v2-p-bajer": (("en", "Gorski_Kotar"), ("hr", "Lokvarsko_jezero")),
+    "v2-p-vrazji": (("hr", "Zeleni_vir"), ("hr", "Skrad")),
+    "v2-p-brod": (("hr", "Brod_na_Kupi"), ("en", "Brod_na_Kupi")),
+    "v2-p-brsec": (("en", "Brseč"), ("hr", "Brseč")),
     "v2-p-trsat": ("Trsat_Castle",),
+    "v2-p-risnjak": ("Risnjak_National_Park",),
+    "v2-p-kamacnik": (("en", "Vrbovsko"), ("en", "Gorski_Kotar")),
     "v2-p-krk": ("Vrbnik", "Krk"),
+    "v2-p-gacka": (("en", "Gacka"), ("hr", "Gacka")),
     "v2-p-snez": ("Snežnik_Castle",),
+    "v2-p-rakov": (("sl", "Rakov_Škocjan"), ("en", "Rakov_Škocjan")),
     "v2-p-pivka": ("Park_of_Military_History_Pivka", "Pivka"),
+    "v2-p-prem": (("sl", "Grad_Prem"), ("en", "Prem,_Ilirska_Bistrica")),
+    "v2-p-grmecica": (("en", "Bohinj"), ("en", "Lake_Bohinj")),
     "v2-p-bohinj": ("Lake_Bohinj",),
     # Varianta 3
+    "v3-p-vecka": (("en", "Starigrad,_Zadar_County"), ("hr", "Starigrad_(Zadarska_županija)")),
     "v3-p-paklenica": ("Paklenica",),
     "v3-p-zrmanja": ("Zrmanja",),
-    "v3-p-nehaj": ("Nehaj_Fortress",),
-    "v3-p-velebit": ("Northern_Velebit_National_Park", "Velebit"),
+    "v3-p-novigrad": (("en", "Novigrad,_Zadar_County"), ("hr", "Novigrad_(Zadarska_županija)")),
     "v3-p-pag": ("Pag_(island)", "Pag"),
     "v3-p-nin": ("Nin,_Croatia", "Nin"),
+    "v3-p-tulove": (("hr", "Tulove_grede"), ("en", "Velebit")),
+    "v3-p-tesla": (("en", "Nikola_Tesla_Memorial_Center"), ("en", "Smiljan")),
+    "v3-p-sinac": (("hr", "Gacka"), ("en", "Otočac")),
+    "v3-p-zavratnica": (("hr", "Zavratnica"), ("en", "Zavratnica")),
+    "v3-p-nehaj": ("Nehaj_Fortress",),
+    "v3-p-velebit": ("Northern_Velebit_National_Park", "Velebit"),
+    "v3-p-sokolac": (("en", "Brinje"), ("hr", "Sokolac_(Brinje)")),
     # Varianta 4
     "v4-p-motovun": ("Motovun",),
     "v4-p-ucka": ("Učka",),
+    "v4-p-kozljak": (("en", "Učka"), ("hr", "Kožljak")),
+    "v4-p-buzet7": (("en", "Buzet"), ("hr", "Buzet")),
+    "v4-p-hum": (("en", "Hum,_Croatia"), ("hr", "Hum_(Buzet)")),
+    "v4-p-kamenjak": (("hr", "Rt_Kamenjak"), ("en", "Premantura")),
     "v4-p-pazin": ("Pazin_Castle", "Pazin"),
     "v4-p-dvigrad": ("Dvigrad",),
+    "v4-p-rabac": (("en", "Rabac"), ("hr", "Rabac")),
+    "v4-p-grimani": (("en", "Svetvinčenat"),),
     "v4-p-pula": ("Pula_Arena",),
+    "v4-p-puntachristo": (("en", "Pula"), ("hr", "Pula")),
     "v4-p-brijuni": ("Brijuni",),
     # Varianta A (Grado -> Julské Alpy)
-    "va-p-grado": ("Grado,_Friuli-Venezia_Giulia", "Barbana_(island)"),
     "va-p-aquileia": ("Aquileia",),
+    "va-p-grado": ("Grado,_Friuli-Venezia_Giulia", "Barbana_(island)"),
+    "va-p-marano": (("it", "Marano_Lagunare"), ("en", "Marano_Lagunare")),
     "va-p-duino": ("Castello_di_Duino", "Duino"),
+    "va-p-sistiana": (("it", "Sistiana"), ("en", "Miramare_Castle")),
+    "va-p-forthensel": (("it", "Malborghetto-Valbruna"), ("it", "Forte_Hensel")),
     "va-p-fusine": ("Laghi_di_Fusine", "Tarvisio"),
+    "va-p-predil": (("it", "Lago_del_Predil"), ("en", "Lake_Predil")),
     "va-p-pericnik": ("Peričnik_Falls", "Vrata_Valley", "Triglav_National_Park"),
+    "va-p-kamen": (("sl", "Grad_Kamen"), ("en", "Begunje_na_Gorenjskem")),
     "va-p-bled": ("Bled_Castle", "Lake_Bled"),
+    "va-p-zelenci": (("en", "Zelenci"), ("sl", "Zelenci")),
     # Varianta B (Duino -> Bohinj & Rupnikova linie)
     "vb-p-duino": ("Castello_di_Duino", "Duino"),
+    "vb-p-sistiana": (("it", "Sistiana"), ("en", "Duino")),
     "vb-p-miramare": ("Miramare_Castle",),
-    "vb-p-predjama": ("Predjama_Castle",),
+    "vb-p-kleine": (("it", "Kleine_Berlin"), ("en", "Trieste")),
+    "vb-p-golivrh": (("sl", "Rupnikova_linija"), ("en", "Rupnik_Line")),
     "vb-p-skofja": ("Škofja_Loka_Castle", "Škofja_Loka"),
     "vb-p-franja": ("Franja_Partisan_Hospital",),
+    "vb-p-vogel": (("en", "Vogel_(mountain)"), ("sl", "Vogel")),
+    "vb-p-predjama": ("Predjama_Castle",),
     "vb-p-bohinj": ("Lake_Bohinj",),
     # Varianta C (Caorle -> Osttirol & Dolomity)
+    "vc-p-vallevecchia": (("it", "Caorle"), ("en", "Caorle")),
     "vc-p-caorle": ("Caorle",),
+    "vc-p-concordia": (("it", "Concordia_Sagittaria"), ("en", "Portogruaro")),
+    "vc-p-portobuffole": (("it", "Portobuffolé"), ("en", "Portobuffolé")),
     "vc-p-heinfels": ("Heinfels_Castle", "Heinfels", "Sillian"),
-    "vc-p-bruck": ("Schloss_Bruck_(Lienz)", "Lienz"),
+    "vc-p-vallo": (("it", "Passo_di_Monte_Croce_di_Comelico"), ("it", "Vallo_Alpino")),
+    "vc-p-dobbiaco": (("it", "Dobbiaco"), ("en", "Toblach")),
     "vc-p-braies": ("Lago_di_Braies",),
+    "vc-p-galitzen": (("de", "Galitzenklamm"), ("en", "Lienz")),
+    "vc-p-bruck": ("Schloss_Bruck_(Lienz)", "Lienz"),
     "vc-p-trecime": ("Tre_Cime_di_Lavaredo",),
+    "vc-p-umbal": (("de", "Umbalfälle"), ("en", "Virgen")),
     "vc-p-sappada": ("Sappada",),
     # Varianta D (Delta del Po -> Trentino)
-    "vd-p-chioggia": ("Chioggia",),
+    "vd-p-rosolina": (("it", "Rosolina"), ("en", "Po_Delta")),
+    "vd-p-boat": (("it", "Delta_del_Po"), ("en", "Po_Delta")),
     "vd-p-mesola": ("Mesola", "Po_Delta"),
+    "vd-p-chioggia": ("Chioggia",),
+    "vd-p-beseno": (("it", "Castel_Beseno"), ("en", "Castel_Beseno")),
+    "vd-p-buonconsiglio": ("Buonconsiglio_Castle", "Trento"),
+    "vd-p-novella": (("it", "Lago_di_Santa_Giustina"), ("it", "Val_di_Non")),
+    "vd-p-riosass": (("it", "Fondo_(Borgo_d'Anaunia)"), ("it", "Val_di_Non")),
     "vd-p-ledro": ("Lago_di_Ledro", "Ledro"),
+    "vd-p-fortegarda": (("it", "Forte_Garda"), ("en", "Riva_del_Garda")),
     "vd-p-thun": ("Thun_Castle", "Ton,_Trentino", "Val_di_Non"),
     "vd-p-romedio": ("San_Romedio", "Val_di_Non"),
-    "vd-p-buonconsiglio": ("Buonconsiglio_Castle", "Trento"),
+    "vd-p-tovel": (("en", "Lake_Tovel"), ("it", "Lago_di_Tovel")),
+    "vd-p-molveno": (("en", "Lake_Molveno"), ("it", "Lago_di_Molveno")),
+    # Lokality pro ubytování (fallback náhledy okolí z Wikimedia Commons)
+    "loc-sutrio": (("en", "Sutrio"), ("it", "Sutrio")),
+    "loc-comeglians": (("en", "Comeglians"), ("it", "Comeglians")),
+    "loc-natisone": (("it", "Valli_del_Natisone"), ("en", "Cividale_del_Friuli")),
+    "loc-mrkopalj": (("en", "Mrkopalj"), ("en", "Delnice"), ("en", "Gorski_Kotar")),
+    "loc-ilirska": (("en", "Ilirska_Bistrica"), ("sl", "Ilirska_Bistrica")),
+    "loc-obrovac": (("en", "Obrovac,_Croatia"), ("hr", "Obrovac")),
+    "loc-otocac": (("en", "Otočac"), ("hr", "Otočac")),
+    "loc-istria": (("en", "Gračišće"), ("en", "Pazin")),
+    "loc-gozd": (("en", "Gozd_Martuljek"), ("sl", "Gozd_Martuljek")),
+    "loc-sgonico": (("en", "Sgonico"), ("it", "Sgonico")),
+    "loc-gorenjavas": (("en", "Gorenja_Vas,_Gorenja_Vas–Poljane"), ("sl", "Sorica")),
+    "loc-kartitsch": (("en", "Kartitsch"), ("de", "Kartitsch")),
+    "loc-sillian": (("en", "Sillian"), ("de", "Sillian")),
+    "loc-cles": (("en", "Cles"), ("it", "Cles")),
+}
+
+# Aliasy sdílených míst (reuse už stažených souborů v img/ bez duplicit)
+THUMB_ALIAS: dict[str, str] = {
+    "v2-p-predjama2": "v1-p-predjama",
+    "va-p-opera4": "v1-p-opera4",
+    "va-p-grmecica": "v2-p-grmecica",
+    "va-p-bohinj": "v2-p-bohinj",
+    "vb-p-skocjan": "v1-p-skocjan",
+    "vb-p-grmecica": "v2-p-grmecica",
+    "vb-p-kamen": "va-p-kamen",
+}
+
+# Mapování accommodation_id -> lokální Wikimedia fallback klíč (všechna 48 ubytování mají náhled i offline)
+ACCOM_LOCALITY_THUMBS: dict[str, str] = {
+    "v1-z1-1": "loc-sutrio",
+    "v1-z1-2": "loc-comeglians",
+    "v1-z1-3": "v1-p-sauris",
+    "v1-z2-1": "loc-natisone",
+    "v1-z2-2": "loc-natisone",
+    "v1-z2-3": "v1-p-cividale",
+    "v2-z1-1": "loc-mrkopalj",
+    "v2-z1-2": "loc-mrkopalj",
+    "v2-z1-3": "v2-p-bajer",
+    "v2-z2-1": "loc-ilirska",
+    "v2-z2-2": "loc-ilirska",
+    "v2-z2-3": "v1-p-predjama",
+    "v3-z1-1": "loc-obrovac",
+    "v3-z1-2": "loc-obrovac",
+    "v3-z1-3": "v3-p-paklenica",
+    "v3-z2-1": "loc-otocac",
+    "v3-z2-2": "loc-otocac",
+    "v3-z2-3": "loc-otocac",
+    "v4-z1-1": "v4-p-buzet7",
+    "v4-z1-2": "loc-istria",
+    "v4-z1-3": "loc-istria",
+    "v4-z2-1": "loc-istria",
+    "v4-z2-2": "loc-istria",
+    "v4-z2-3": "loc-istria",
+    "va-z1-1": "va-p-aquileia",
+    "va-z1-2": "va-p-aquileia",
+    "va-z1-3": "va-p-aquileia",
+    "va-z2-1": "loc-gozd",
+    "va-z2-2": "loc-gozd",
+    "va-z2-3": "loc-gozd",
+    "vb-z1-1": "vb-p-sistiana",
+    "vb-z1-2": "loc-sgonico",
+    "vb-z1-3": "vb-p-sistiana",
+    "vb-z2-1": "loc-gorenjavas",
+    "vb-z2-2": "loc-gorenjavas",
+    "vb-z2-3": "loc-gorenjavas",
+    "vc-z1-1": "vc-p-caorle",
+    "vc-z1-2": "vc-p-caorle",
+    "vc-z1-3": "vc-p-caorle",
+    "vc-z2-1": "loc-kartitsch",
+    "vc-z2-2": "loc-kartitsch",
+    "vc-z2-3": "loc-sillian",
+    "vd-z1-1": "vd-p-boat",
+    "vd-z1-2": "vd-p-boat",
+    "vd-z1-3": "vd-p-boat",
+    "vd-z2-1": "loc-cles",
+    "vd-z2-2": "vd-p-ledro",
+    "vd-z2-3": "loc-cles",
 }
 
 
 def ensure_thumbnails() -> dict[str, str]:
-    """Stáhne 330px náhledy z Wikipedia REST API do img/<poi_id>.jpg (funguje i offline)."""
+    """Stáhne náhledy z multi-jazyčného Wikipedia REST API do img/<key>.jpg (funguje i offline)."""
     IMG_DIR.mkdir(parents=True, exist_ok=True)
+    ua = "Dovolena2027Planner/1.0 (https://github.com/zdenekzed; personal trip planner)"
     result: dict[str, str] = {}
-    for poi_id, titles in THUMB_SOURCES.items():
-        dst = IMG_DIR / f"{poi_id}.jpg"
+    for key, entries in THUMB_SOURCES.items():
+        dst = IMG_DIR / f"{key}.jpg"
         if dst.exists() and dst.stat().st_size > 2000:
-            result[poi_id] = f"img/{poi_id}.jpg"
+            result[key] = f"img/{key}.jpg"
             continue
-        for title in titles:
-            api = f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(title)}"
-            req = urllib.request.Request(api, headers={"User-Agent": "dovolena-2027-planner/1.0"})
-            try:
-                time.sleep(0.15)
-                with urllib.request.urlopen(req, timeout=10) as r:
-                    data = json.loads(r.read().decode("utf-8"))
-                thumb_url = data.get("thumbnail", {}).get("source")
-                if not thumb_url:
-                    continue
-                img_req = urllib.request.Request(thumb_url, headers={"User-Agent": "dovolena-2027-planner/1.0"})
-                with urllib.request.urlopen(img_req, timeout=12) as ir:
-                    raw = ir.read()
-                if len(raw) > 2000:
-                    dst.write_bytes(raw)
-                    result[poi_id] = f"img/{poi_id}.jpg"
-                    print(f"  [IMG] {poi_id}.jpg ({len(raw)//1024} KB) <- {title}")
+        for entry in entries:
+            lang, title = entry if isinstance(entry, tuple) else ("en", entry)
+            api = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(title)}"
+            req = urllib.request.Request(api, headers={"User-Agent": ua})
+            for attempt in range(2):
+                try:
+                    time.sleep(0.25)
+                    with urllib.request.urlopen(req, timeout=10) as r:
+                        data = json.loads(r.read().decode("utf-8"))
+                    thumb_url = data.get("thumbnail", {}).get("source")
+                    if not thumb_url:
+                        break
+                    img_req = urllib.request.Request(thumb_url, headers={"User-Agent": ua})
+                    with urllib.request.urlopen(img_req, timeout=14) as ir:
+                        raw = ir.read()
+                    if len(raw) > 2000:
+                        dst.write_bytes(raw)
+                        result[key] = f"img/{key}.jpg"
+                        print(f"  [IMG] {key}.jpg ({len(raw)//1024} KB) <- {lang}:{title}")
+                        break
+                except Exception as exc:
+                    if "429" in str(exc) and attempt == 0:
+                        time.sleep(2.0)
+                        continue
+                    print(f"  [IMG WARN] {key} ({lang}:{title}): {exc}")
                     break
-            except Exception as exc:
-                print(f"  [IMG WARN] {poi_id} ({title}): {exc}")
+            if key in result:
+                break
+    for alias_id, target_id in THUMB_ALIAS.items():
+        if target_id in result:
+            result[alias_id] = result[target_id]
     return result
 
 
@@ -291,6 +493,8 @@ VARIANTS = [
         "z1_target": "21 000 – 27 000 Kč celkem za 8 os. (cca 140–180 €/noc)",
         "z2_label": "Val Natisone / Cividale del Friuli (3 noci: So 24. 7. – Út 27. 7., se snídaní)",
         "z2_target": "16 000 – 21 000 Kč celkem za 8 os. (cca 210–275 €/noc)",
+        "z1_region": {"q": "Carnia, Sutrio, Italy", "slug": "Carnia--Italy"},
+        "z2_region": {"q": "Cividale del Friuli, Italy", "slug": "Cividale-del-Friuli--Italy"},
         "z1_rep": (46.5122, 13.1333),
         "z2_rep": (46.0933, 13.4317),
         "accommodations": [
@@ -308,6 +512,7 @@ VARIANTS = [
                 "desc": "Zrekonstruované kamenné a dřevěné domy v tichých osadách pod Monte Zoncolan. Vlastní kuchyně, naprostý klid, výborné zázemí pro túry v Karnských Alpách i rychlý výjezd do Tolmezza.",
                 "tip": "V přímé poptávce uvést 8 osob, 6 nocí Ne–So a preferenci 2 koupelen.",
                 "url": "https://www.albergodiffuso.it/", "url_label": "albergodiffuso.it",
+                "photo_url": "https://wi-stretch.s3.eu-west-1.amazonaws.com/stretch-s3-albergodiffuso/images/original/45da0ca9-166e-4884-811e-a64eb93e9c85/acae0019b4af8b20189289903a6eebabc5291aaf.jpg",
                 "booking_q": "Albergo Diffuso Comeglians",
             },
             {
@@ -316,6 +521,7 @@ VARIANTS = [
                 "desc": "Alpské dřevěné chalety a tradiční domy s kuchyní přímo u tyrkysového Lago di Sauris a Zipline Sauris — nejvýše položená a nejchladnější základna. (Bonus na samotě: Chalet Navauce Raveo nebo Agriturismo Bosco di Museis Cercivento.)",
                 "tip": "Poptat větší chalet nebo 2 propojené jednotky napřímo na webu.",
                 "url": "https://www.albergodiffusosauris.com/", "url_label": "albergodiffusosauris.com",
+                "photo_url": "https://www.albergodiffusosauris.com/wp-content/uploads/2024/04/BorgoSanLorenzo_estate_EmmaBarreca-scaled.jpg",
                 "booking_q": "Albergo Diffuso Sauris",
             },
             {
@@ -323,7 +529,7 @@ VARIANTS = [
                 "lat": 46.1292, "lon": 13.4872, "price": "~210–260 €/noc celkem (2 jedn.)",
                 "desc": "Přímo v zeleném údolí Natisone, velká zahrada, terasa a výhled na hory. Hodnocení kolem 9/10; část jednotek má i vlastní kuchyňku a zahrádku. K moři a jeskyním ~45–55 min.",
                 "tip": "Rezervovat 2 rodinné jednotky pro 4 + 4 a potvrdit snídani.",
-                "url": None, "url_label": None,
+                "url": "https://agriturismomontedelre.it/2024/index.html", "url_label": "agriturismomontedelre.it",
                 "booking_q": "Agriturismo Monte Del Re San Pietro al Natisone",
             },
             {
@@ -331,7 +537,7 @@ VARIANTS = [
                 "lat": 46.0461, "lon": 13.4792, "price": "~220–275 €/noc celkem (2 pokoje)",
                 "desc": "Tichá vinařská oblast hned u slovinských hranic se zahradou a hodnocením nad 9,5/10. Vyhlášená bohatá domácí snídaně z místních surovin a velmi vstřícní majitelé.",
                 "tip": "Včas poptat dostupnost 2 rodinných apartmánů pro 8 osob.",
-                "url": None, "url_label": None,
+                "url": "https://www.scribanovini.it/", "url_label": "scribanovini.it",
                 "booking_q": "Agriturismo Scribano Prepotto",
             },
             {
@@ -345,7 +551,7 @@ VARIANTS = [
         ],
         "pois": [
             {"id": "v1-p-timau", "cat": "ww2", "name": "Pal Piccolo / Freikofel (Timau) — zákopy 1. sv. v.", "lat": 46.5844, "lon": 12.9992, "days": [2], "price": "Zdarma (horská túra)", "age": "Bez omezení", "desc": "Otevřené muzeum horských zákopů 1. světové války v Karnských Alpách. Chladný horský den s výhledy na Rakousko i Itálii.", "url": None},
-            {"id": "v1-p-opera4", "cat": "ww2", "name": "Forte Beisner – Opera 4 (Ugovizza, Vallo Alpino)", "lat": 46.5142, "lon": 13.4728, "days": [2], "price": "Dle vypsaného termínu", "age": "Bez omezení", "desc": "Velitelský podzemní bunkr italského Alpského valu ze 30. let, později využívaný NATO do r. 1992. Přístupný pouze s průvodcem na předchozí rezervaci (LandScapes / Frontiera Est).", "url": "https://www.malborghettovalbruna.ud.it/"},
+            {"id": "v1-p-opera4", "cat": "ww2", "name": "Forte Beisner – Opera 4 (Ugovizza, Vallo Alpino)", "lat": 46.5142, "lon": 13.4728, "days": [2], "price": "Dle vypsaného termínu", "age": "Bez omezení", "desc": "Velitelský podzemní bunkr italského Alpského valu ze 30. let, později využívaný NATO do r. 1992. Přístupný pouze s průvodcem na předchozí rezervaci (LandScapes / Frontiera Est).", "url": "https://www.landscapesvalcanale.eu/"},
             {"id": "v1-p-sauris", "cat": "adrenalin", "name": "Lago di Sauris & Zipline Sauris", "lat": 46.4533, "lon": 12.7253, "days": [3], "price": "~35–39 €/os. (zipline)", "age": "Od 10 let, 35–120 kg", "desc": "Tyrkysové alpské jezero obklopené dřevěnou vesnicí Sauris di Sopra a parádní přelet na zipline nad jezerem a údolím.", "url": "https://www.ziplinesauris.com/"},
             {"id": "v1-p-riocosa", "cat": "adrenalin", "name": "Canyoning Rio Pielungo / Rio Cosa (Val d'Arzino)", "lat": 46.2789, "lon": 12.9317, "days": [4], "price": "~70 €/os. (vč. výbavy)", "age": "OK od 12 let (plavec)", "desc": "Hravý krasový kaňon s přírodními skluzavkami, skoky do tůní, jeskyněmi a slaňováním. Záložní volba za hranicí: slovinský Sušec (10–12+). POZOR: ban pod 14–15 let na Rio Simon a Val Raccolana!", "url": None},
             {"id": "v1-p-cavazzo", "cat": "priroda", "name": "Lago di Cavazzo & bunkry Vallo Alpino", "lat": 46.3319, "lon": 13.0631, "days": [4], "price": "Zdarma", "age": "Bez omezení", "desc": "Největší přírodní jezero Furlanska na odpolední koupání + v okolních svazích betonové objekty a ústí chodeb Vallo Alpino (exteriéry volně, dovnitř jen s opatrností a čelovkou).", "url": None},
@@ -381,7 +587,7 @@ VARIANTS = [
             "Leden–únor 2027: poslat přímý e-mail na Borgo Soandri / Comeglians / Sauris (Ne 18. 7. – So 24. 7.) a na agriturisma ve Val Natisone (So 24. 7. – Út 27. 7.) — ušetří 10–15 % provize.",
             "Písemně ověřit celkovou cenu vč. úklidu a pobytové taxy, počet koupelen pro 8 osob a u 2. základny podobu snídaně.",
             "Březen–květen 2027: rezervovat canyoning Rio Pielungo / Cosa a písemně potvrdit věkový limit 12+ pro 13leté dítě (vyhnout se Rio Simon a Val Raccolana!).",
-            "Ověřit letní termíny komentovaných prohlídek bunkru Opera 4 (Ugovizza) na malborghettovalbruna.ud.it a případně včas zamluvit slot na Škocjanské jeskyně.",
+            "Ověřit letní termíny komentovaných prohlídek bunkru Opera 4 (Ugovizza) na landscapesvalcanale.eu a případně včas zamluvit slot na Škocjanské jeskyně.",
             "Červen 2027: dálniční známky AT + SI a offline mapy. Stačí občanské průkazy, platí běžný EU roaming.",
         ],
     },
@@ -407,56 +613,76 @@ VARIANTS = [
         "z1_target": "23 000 – 30 000 Kč celkem za 8 os. (cca 155–205 €/noc — standardní chalupy s vířivkou/zahradou)",
         "z2_label": "Slovinská Notranjska / Brkini / Pivka (3 noci: So 24. 7. – Út 27. 7., se snídaní)",
         "z2_target": "15 000 – 19 000 Kč celkem za 8 os. (cca 200–255 €/noc za 2 rodinné pokoje/apartmány)",
+        "z1_region": {"q": "Gorski Kotar, Croatia", "slug": "Gorski-Kotar--Croatia"},
+        "z2_region": {"q": "Pivka, Slovenia", "slug": "Pivka--Slovenia"},
+        "z1_note": "Ověřeno živě 30. 12. 2026: všechna 3 vypsaná ubytování jsou volná (jako 1 celý dům / chalupa). Původní Chalet Alpin Mrkopalj zatím nemá otevřený letní kalendář 2027 (otevřeno jen do února 2027).",
+        "z2_note": "Ověřeno živě 30. 12. 2026: všechna 3 vypsaná ubytování jsou volná se snídaní. Původní tipy: Pri Andrejevih je pro 8 osob z větší části vyprodané (zbývá 1 pokoj), Pri Požarju je pouze pro dospělé a nemá otevřený letní kalendář 2027. Další volná alternativa se snídaní: Farm Stay Ivankotovi (Prem, 1 393 €, 9,8/10).",
         "z1_rep": (45.3156, 14.8556),
         "z2_rep": (45.6542, 14.1847),
         "accommodations": [
             {
                 "id": "v2-z1-1", "zone": "z1", "name": "Chalet Calla", "place": "Sunger / Mrkopalj",
-                "lat": 45.3236, "lon": 14.8225, "price": "~160–210 €/noc celkem",
+                "lat": 45.3236, "lon": 14.8225, "price": "2 805 € celkem / 6 nocí (125 m², vířivka + sauna)",
                 "desc": "Horská chalupa až pro 8 osob v tichém borovém lese na samotě — soukromí, plná kuchyň, venkovní vyhřívaná vířivka, finská sudová sauna, krb a společenská konoba pro dvě rodiny.",
-                "tip": "Přímý dotaz na check-in v neděli a celkovou cenu vč. úklidu (Airbnb / Booking).",
+                "tip": "Dražší, ale špičkově hodnocená (10/10) — na Bookingu hledat jako 1 celý dům (no_rooms=1).",
                 "url": None, "url_label": None,
                 "booking_q": "Chalet Calla Sunger Mrkopalj",
+                "booking_direct": "https://www.booking.com/hotel/hr/chalet-calla.cs.html",
+                "avail_badge": "✅ Volné 18.–24. 7. · 2 805 € · 10/10",
+                "rooms": 1,
             },
             {
-                "id": "v2-z1-2", "zone": "z1", "name": "Chalet Alpin Mrkopalj", "place": "Mrkopalj",
-                "lat": 45.3156, "lon": 14.8556, "price": "~165–215 €/noc celkem",
-                "desc": "Prostorný horský dům se 4 ložnicemi a 3 koupelnami, plně vybavenou kuchyní, venkovním krbem, terasou a vířivkou — velmi pohodlné zázemí pro dvě 4členné rodiny.",
-                "tip": "Včas ověřit konfiguraci postelí pro 8 osob a konečnou cenu za 6 nocí.",
+                "id": "v2-z1-2", "zone": "z1", "name": "Kuća za odmor Curl", "place": "Delnice",
+                "lat": 45.3981, "lon": 14.8009, "price": "1 004 € celkem / 6 nocí (celý dům pro 8 os.)",
+                "desc": "Výborně hodnocený celý prázdninový dům (10/10) v zeleném centru Gorského Kotaru — skvělá cena výrazně pod rozpočtem a perfektní poloha na NP Risnjak, Kvarner i soutěsky.",
+                "tip": "Skvělý poměr cena/hodnocení pro 2 rodiny na 6 nocí (rezervovat jako 1 celý dům).",
                 "url": None, "url_label": None,
-                "booking_q": "Chalet Alpin Mrkopalj",
+                "booking_q": "Kuca za odmor Curl Delnice",
+                "booking_direct": "https://www.booking.com/hotel/hr/apartman-curl.cs.html",
+                "avail_badge": "✅ Volné 18.–24. 7. · 1 004 € · 10/10",
+                "rooms": 1,
             },
             {
                 "id": "v2-z1-3", "zone": "z1", "name": "Pine & Oak Holiday Home", "place": "Fužine",
-                "lat": 45.3050, "lon": 14.7144, "price": "~155–205 €/noc celkem",
-                "desc": "Útulná dřevěná chalupa se zahradou, grilem a soukromou venkovní vířivkou u horského jezera Bajer — jen ~30 min dolů k moři na Kvarneru. (Pozor: luxusní wellness vily s krytým bazénem jako Villa Luiv či Villa Stella Verde bývají přes 300 €/noc.)",
-                "tip": "Ověřit přesnou kapacitu pro 8 osob na červenec 2027.",
+                "lat": 45.3050, "lon": 14.7144, "price": "1 033–1 087 € celkem / 6 nocí (bezplatné storno, vířivka)",
+                "desc": "Útulná dřevěná chalupa se zahradou, grilem a soukromou venkovní vířivkou u horského jezera Bajer — jen ~30 min dolů k moři na Kvarneru. (Pozor: na Bookingu zadávat jako 1 celý dům!)",
+                "tip": "Ověřená volná chalupa s bezplatným stornem; velmi dobrá cena pod 200 €/noc.",
                 "url": None, "url_label": None,
                 "booking_q": "Pine & Oak Holiday Home Fuzine",
+                "booking_direct": "https://www.booking.com/hotel/hr/casa-arriba-fuzine1.cs.html",
+                "avail_badge": "✅ Volné 18.–24. 7. · 1 033 € · 9,3/10",
+                "rooms": 1,
             },
             {
                 "id": "v2-z2-1", "zone": "z2", "name": "Domačija Bubec", "place": "Ilirska Bistrica",
-                "lat": 45.5667, "lon": 14.2450, "price": "~195–245 €/noc celkem",
+                "lat": 45.5667, "lon": 14.2450, "price": "765 € celkem / 3 noci (bezplatné storno, snídaně)",
                 "desc": "Výborně hodnocená venkovská usedlost s domácí snídaní (vlastní pršut, farmářská vejce) a pstruhovou farmou na místě. Klid v přírodě, ~35 min k moři i ~20 min k Vojenskému muzeu Pivka.",
-                "tip": "Rezervovat 2 rodinné pokoje / apartmány vedle sebe.",
-                "url": None, "url_label": None,
+                "tip": "Top poměr cena/kvalita se snídaní a bezplatným stornem — ověřeno volné pro 8 os.",
+                "url": "https://domacija-bubec.si/", "url_label": "domacija-bubec.si",
+                "photo_url": "https://domacija-bubec.si/wp-content/uploads/2023/06/Slide1_new.jpg",
                 "booking_q": "Domacija Bubec Ilirska Bistrica",
+                "booking_direct": "https://www.booking.com/hotel/si/domacija-bubec.cs.html",
+                "avail_badge": "✅ Volné 24.–27. 7. · 765 € · 9,5/10",
             },
             {
-                "id": "v2-z2-2", "zone": "z2", "name": "Turistična kmetija Pri Andrejevih", "place": "Narin (u Pivky)",
-                "lat": 45.6542, "lon": 14.1847, "price": "~200–255 €/noc celkem",
-                "desc": "Rodinný statek v přírodě s venkovním bazénem, restaurací a bohatou domácí snídaní jen pár minut od Vojenského muzea Pivka a pevnosti Primož.",
-                "tip": "Výborná logistika na nedělní muzeum v Pivce i úterní odjezd domů.",
-                "url": None, "url_label": None,
-                "booking_q": "Tourist farm Pri Andrejevih Narin Pivka",
+                "id": "v2-z2-2", "zone": "z2", "name": "Pension Patrik", "place": "Hrušica (10 km od Ilirské Bistrice)",
+                "lat": 45.5403, "lon": 14.1211, "price": "900 € celkem / 3 noci (se snídaní)",
+                "desc": "Rodinný penzion v klidné krajině Brkini s vlastní kuchyní, snídaní v ceně a pohodlným dojezdem do Pivky, Ilirské Bistrice i k moři.",
+                "tip": "Spolehlivá alternativa, pokud by Domačija Bubec mezitím obsadila.",
+                "url": "https://www.pensionpatrik.com/", "url_label": "pensionpatrik.com",
+                "booking_q": "Pension Patrik Hrusica",
+                "booking_direct": "https://www.booking.com/hotel/si/pension-patrik.cs.html",
+                "avail_badge": "✅ Volné 24.–27. 7. · 900 € · 9,1/10",
             },
             {
-                "id": "v2-z2-3", "zone": "z2", "name": "Turistična kmetija Pri Požarju", "place": "Knežak (u Pivky)",
-                "lat": 45.6194, "lon": 14.2439, "price": "~195–245 €/noc celkem",
-                "desc": "Autentická slovinská farma se špičkovou domácí snídaní v tichých lesích pod Snežnikem. (Alternativa blíže k jezeru: Tourist Farm Strle, Cerknica.)",
-                "tip": "Poptat napřímo nebo přes Booking pro 8 osob.",
+                "id": "v2-z2-3", "zone": "z2", "name": "Bed & Breakfast Adelsberg Inn", "place": "Postojna (u Predjamy a Pivky)",
+                "lat": 45.7873, "lon": 14.1593, "price": "1 239 € celkem / 3 noci (se snídaní; 1 166 € bez)",
+                "desc": "Skvěle položený B&B penzion mezi Predjamským hradem a Vojenským muzeem Pivka, blízko dálničního nájezdu na úterní rychlý návrat domů.",
+                "tip": "Dobrá záloha blíže k Postojně a Predjamě (možno se snídaní i bez ní).",
                 "url": None, "url_label": None,
-                "booking_q": "Turisticna kmetija Pri Pozarju Knezak",
+                "booking_q": "Bed and Breakfast Adelsberg Inn Postojna",
+                "booking_direct": "https://www.booking.com/hotel/si/apartmaji-kraa-na.cs.html",
+                "avail_badge": "✅ Volné 24.–27. 7. · 1 239 € · 9,2/10",
             },
         ],
         "pois": [
@@ -526,6 +752,8 @@ VARIANTS = [
         "z1_target": "21 000 – 28 000 Kč celkem za 8 os. (cca 140–190 €/noc — vyhnout se drahým vilám u pláže)",
         "z2_label": "Údolí řeky Gacka / Otočac (3 noci: So 24. 7. – Út 27. 7., se snídaní)",
         "z2_target": "13 000 – 17 000 Kč celkem za 8 os. (cca 175–225 €/noc — nejlevnější snídaně)",
+        "z1_region": {"q": "Starigrad Paklenica, Croatia", "slug": "Starigrad-Paklenica--Croatia"},
+        "z2_region": {"q": "Otocac, Gacka, Croatia", "slug": "Otocac--Croatia"},
         "z1_rep": (44.1986, 15.6819),
         "z2_rep": (44.8692, 15.2375),
         "accommodations": [
@@ -642,6 +870,8 @@ VARIANTS = [
         "z1_target": "23 000 – 30 000 Kč celkem za 8 os. (cca 155–205 €/noc — mimo drahé západní pobřeží)",
         "z2_label": "Střední Istrie: Cerovlje / Pazin / Sv. Petar u Šumi (3 noci: So 24. 7. – Út 27. 7., agroturizam se snídaní)",
         "z2_target": "15 000 – 19 000 Kč celkem za 8 os. (cca 200–255 €/noc)",
+        "z1_region": {"q": "Pazin, Istria, Croatia", "slug": "Pazin--Croatia"},
+        "z2_region": {"q": "Cerovlje, Pazin, Croatia", "slug": "Central-Istria--Croatia"},
         "z1_rep": (45.2439, 13.9142),
         "z2_rep": (45.2914, 14.0511),
         "accommodations": [
@@ -674,7 +904,8 @@ VARIANTS = [
                 "lat": 45.2914, "lon": 14.0511, "price": "~195–245 €/noc celkem",
                 "desc": "Tradiční kamenný statek v přírodě, bohatá domácí snídaně v kamenné konobě z bio surovin, malá farma a turistické trasy hned od domu.",
                 "tip": "Rezervovat 2 rodinné pokoje se snídaní.",
-                "url": None, "url_label": None,
+                "url": "https://www.stara-stala.com/", "url_label": "stara-stala.com",
+                "photo_url": "https://www.stara-stala.com/images/2021/12/08/dscf0024.jpg",
                 "booking_q": "Agroturism Stara Stala Borut",
             },
             {
@@ -768,56 +999,77 @@ VARIANTS = [
         "z1_target": "16 000 – 20 000 Kč celkem za 8 os. (cca 210–265 €/noc za 2 rodinné pokoje / apartmány)",
         "z2_label": "Gozd Martuljek / Mojstrana / Valbruna (6 nocí: St 21. 7. – Út 27. 7., vlastní vaření)",
         "z2_target": "24 000 – 29 000 Kč celkem za 8 os. (cca 160–195 €/noc — mimo drahé centrum Kranjské Gory)",
+        "z1_region": {"q": "Aquileia, Grado, Italy", "slug": "Aquileia--Italy"},
+        "z2_region": {"q": "Kranjska Gora, Gozd Martuljek, Slovenia", "slug": "Kranjska-Gora--Slovenia"},
+        "z1_note": "Ověřeno živě 30. 12. 2026: všechna 3 vypsaná ubytování jsou volná pro 8 os. Původní tipy: Al Rosari je pro 8 osob vyprodané (zbývají jen 2 pokoje pro 4 os.), Ai Due Leoni zatím nemá otevřený letní kalendář 2027 (otevřeno jen do ledna 2027 — lze zkusit později napřímo přes ai-due-leoni.it).",
+        "z2_note": "Ověřeno živě 30. 12. 2026: všechna 3 vypsaná ubytování jsou volná pro 8 os. Původní tipy: Baita Alpenrose je 21.–27. 7. vyprodaná (červen volný); Apartments Trata (trataresort.si) a Chalet Mia (chalet-mia.com) zatím neotevřely letní kalendář 2027 na Bookingu — vyplatí se je poptat napřímo.",
         "z1_rep": (45.7697, 13.3708),
         "z2_rep": (46.4836, 13.8350),
         "accommodations": [
             {
-                "id": "va-z1-1", "zone": "z1", "name": "Agriturismo Ai Due Leoni", "place": "Aquileia (12 min do Grada)",
-                "lat": 45.7745, "lon": 13.3680, "price": "~210–255 €/noc celkem (2 pokoje)",
-                "desc": "Klidná venkovská usedlost se zahradou a domácí snídaní 12 min autem od přístavů v Gradu a 5 min od památek UNESCO v Aquileii.",
-                "tip": "Poptat napřímo 2 rodinné pokoje pro 4+4 na termín Ne 18. 7. – St 21. 7. 2027.",
-                "url": None, "url_label": None,
-                "booking_q": "Agriturismo Ai Due Leoni Aquileia",
+                "id": "va-z1-1", "zone": "z1", "name": "Agriturismo Mulino Delle Tolle", "place": "Bagnaria Arsa (12,7 km od Aquileie)",
+                "lat": 45.8607, "lon": 13.2902, "price": "882 € celkem / 3 noci (2× čtyřlůžkový pokoj se snídaní)",
+                "desc": "Stylový historický mlýn se zahradou, bazénem a domácí snídaní — pohodlné 2 čtyřlůžkové pokoje pro dvě rodiny, kousek od Aquileie i laguny Marano/Grado.",
+                "tip": "Skvělý poměr cena/hodnocení (9,3/10) a 2 jasně potvrzené pokoje pro 4+4 se snídaní.",
+                "url": "https://www.mulinodelletolle.it/", "url_label": "mulinodelletolle.it",
+                "photo_url": "https://static.wixstatic.com/media/f5c301_2eb326c4e837415191f77645805921c4~mv2_d_5493_3674_s_4_2.jpg/v1/fill/w_1200,h_802,al_c/f5c301_2eb326c4e837415191f77645805921c4~mv2_d_5493_3674_s_4_2.jpg",
+                "booking_q": "Agriturismo Mulino Delle Tolle Bagnaria Arsa",
+                "booking_direct": "https://www.booking.com/hotel/it/agriturismo-mulino-delle-tolle.cs.html",
+                "avail_badge": "✅ Volné 18.–21. 7. · 882 € · 9,3/10",
             },
             {
-                "id": "va-z1-2", "zone": "z1", "name": "Agriturismo Al Rosari", "place": "Aquileia",
-                "lat": 45.7662, "lon": 13.3775, "price": "~215–265 €/noc celkem (2 jedn.)",
-                "desc": "Tichá rodinná farma na okraji Aquileie s bohatou domácí snídaní, zahradou a soukromým parkováním pro 2 auta.",
-                "tip": "Ověřit složení snídaně a dostupnost pro 8 osob bez přistýlek.",
+                "id": "va-z1-2", "zone": "z1", "name": "Agriturismo Pelos", "place": "Ruda (8,7 km od Aquileie)",
+                "lat": 45.8382, "lon": 13.4019, "price": "883 € celkem / 3 noci (8 os.)",
+                "desc": "Tichá rodinná venkovská usedlost kousek od Aquileie a ostrova Grado, výborné hodnocení hostů (9,4/10) a snadné parkování pro dvě auta.",
+                "tip": "Na Bookingu potvrzeno volné pro 8 osob za velmi příznivou cenu.",
                 "url": None, "url_label": None,
-                "booking_q": "Agriturismo Al Rosari Aquileia",
+                "booking_q": "Agriturismo Pelos Ruda",
+                "booking_direct": "https://www.booking.com/hotel/it/agriturismo-pelos.cs.html",
+                "avail_badge": "✅ Volné 18.–21. 7. · 883 € · 9,4/10",
             },
             {
                 "id": "va-z1-3", "zone": "z1", "name": "Agriturismo Ballaminut", "place": "Terzo di Aquileia",
-                "lat": 45.7988, "lon": 13.3442, "price": "~210–260 €/noc celkem (2 jedn.)",
-                "desc": "Tradiční statek s domácími koláči a marmeládami ke snídani a výborným dosahem jak na lagunu Grado, tak do Marano Lagunare. (Alternativa mezi vinicemi: Agriturismo La Rosta, Cervignano.)",
-                "tip": "Vhodná základna i pro půjčení 40 HP člunu v Aprilia Marittima / Marano.",
+                "lat": 45.7988, "lon": 13.3442, "price": "855 € celkem / 3 noci (2 pokoje se snídaní + apt., bezplatné storno)",
+                "desc": "Tradiční statek s domácími koláči a marmeládami ke snídani a výborným dosahem jak na lagunu Grado, tak do Marano Lagunare.",
+                "tip": "Nejlevnější z ověřených voleb (855 € vč. bezplatného storna) — vhodné i pro 40 HP člun.",
                 "url": "https://www.ballaminut.it/", "url_label": "ballaminut.it",
+                "photo_url": "https://www.ballaminut.it/wp-content/uploads/2021/12/WhatsApp-Image-2021-12-08-at-11.10.44-300x444.jpeg",
                 "booking_q": "Agriturismo Ballaminut Terzo di Aquileia",
+                "booking_direct": "https://www.booking.com/hotel/it/agriturismo-ballaminut.cs.html",
+                "avail_badge": "✅ Volné 18.–21. 7. · 855 € · 8,9/10",
             },
             {
-                "id": "va-z2-1", "zone": "z2", "name": "Chalet Mia – Family Cottage", "place": "Gozd Martuljek (SI)",
-                "lat": 46.4836, "lon": 13.8350, "price": "~170–215 €/noc celkem",
-                "desc": "Prostorná rodinná chalupa až pro 8 osob pod masivem Martuljek se zahradou, terasou, grilem a klidem mimo rušné centrum Kranjské Gory.",
-                "tip": "Při včasné přímé poptávce na 6 nocí (St 21. 7. – Út 27. 7.) si ohlídat konečnou cenu vč. úklidu.",
-                "url": None, "url_label": None,
-                "booking_q": "Chalet Mia Family Cottage Gozd Martuljek",
+                "id": "va-z2-1", "zone": "z2", "name": "Sobe v Gozdu", "place": "Gozd Martuljek (SI)",
+                "lat": 46.4836, "lon": 13.8350, "price": "2 002 € celkem / 6 nocí (3ložnicový dům 85 m², kuchyň)",
+                "desc": "Útulný horský dům v tichém prostředí pod štíty Martuljek s vlastní kuchyní, zahradou a perfektní polohou mimo rušné centrum Kranjské Gory.",
+                "tip": "Výborně hodnocené (9,6/10), ověřeno volné pro 8 os. jako 1 celý dům (no_rooms=1).",
+                "url": "https://sobevgozdu.com/", "url_label": "sobevgozdu.com",
+                "photo_url": "https://sobevgozdu.com/wp-content/uploads/2023/06/cropped-IMG_5509-scaled-2.jpg",
+                "booking_q": "Sobe v Gozdu Gozd Martuljek",
+                "booking_direct": "https://www.booking.com/hotel/si/sobe-v-gozdu.cs.html",
+                "avail_badge": "✅ Volné 21.–27. 7. · 2 002 € · 9,6/10",
+                "rooms": 1,
             },
             {
-                "id": "va-z2-2", "zone": "z2", "name": "Apartments Trata", "place": "Gozd Martuljek (SI)",
-                "lat": 46.4848, "lon": 13.8295, "price": "~160–205 €/noc celkem (2 apt.)",
-                "desc": "Dva sousední apartmány na okraji Triglavského NP s velkou loukou, letní kuchyní a grilem — pohodlné soukromí pro dvě 4členné rodiny.",
-                "tip": "Rezervovat 2 sousední jednotky pro 4 + 4; ideální poměr cena/poloha.",
+                "id": "va-z2-2", "zone": "z2", "name": "Apartments Ela", "place": "Rateče / Kranjska Gora (SI)",
+                "lat": 46.4977, "lon": 13.7158, "price": "2 220 € celkem / 6 nocí (3ložnicový mezonet 130 m², kuchyň)",
+                "desc": "Velmi prostorný mezonetový apartmán (130 m²) s kuchyní přímo u prameniště Zelenci, Planice a hranice do Itálie (Laghi di Fusine, Opera 4).",
+                "tip": "Hodnocení 9,7/10 — ideální prostor pro dvě 4členné rodiny.",
                 "url": None, "url_label": None,
-                "booking_q": "Apartments Trata Gozd Martuljek",
+                "booking_q": "Apartments Ela Ratece Kranjska Gora",
+                "booking_direct": "https://www.booking.com/hotel/si/apartments-ela.cs.html",
+                "avail_badge": "✅ Volné 21.–27. 7. · 2 220 € · 9,7/10",
+                "rooms": 1,
             },
             {
-                "id": "va-z2-3", "zone": "z2", "name": "Baita Alpenrose", "place": "Ugovizza / Malborghetto-Valbruna (IT)",
-                "lat": 46.5105, "lon": 13.4685, "price": "~165–210 €/noc celkem",
-                "desc": "Horský dům/chalet pro 8 osob na italské straně hned vedle bunkru Opera 4, s vlastní kuchyní, zahradou a saunou — jen ~15 min od Kranjské Gory.",
-                "tip": "Výborný tah, pokud jsou ceny na slovinské straně u Kranjské Gory příliš vysoko.",
-                "url": None, "url_label": None,
-                "booking_q": "Baita Alpenrose Ugovizza Malborghetto",
+                "id": "va-z2-3", "zone": "z2", "name": "Byt ZOJA Kranjska Gora", "place": "Kranjska Gora (SI)",
+                "lat": 46.4502, "lon": 13.8434, "price": "2 749 € Airbnb / 2 801 € Booking celkem (6 nocí, 8 os.)",
+                "desc": "Moderní prostorný apartmán přímo v Kranjské Goře, skvěle hodnocený na Airbnb (4,89/5) i Bookingu (9,6/10) — záložní volba, pokud jsou levnější domy obsazené.",
+                "tip": "Na Airbnb vychází o něco levněji než na Bookingu (~52 € rozdíl).",
+                "url": "https://www.airbnb.cz/rooms/764308830055755856", "url_label": "Airbnb (4,89/5)",
+                "booking_q": "ZOJA Kranjska Gora",
+                "avail_badge": "✅ Volné 21.–27. 7. · 2 749 € · 9,6/10",
+                "rooms": 1,
             },
         ],
         "pois": [
@@ -827,7 +1079,7 @@ VARIANTS = [
             {"id": "va-p-duino", "cat": "ww2", "name": "Castello di Duino + německý bunkr Kriegsmarine (1943)", "lat": 45.7722, "lon": 13.6039, "days": [3], "price": "Bunkr v ceně vstupenky na hrad", "age": "Bez omezení", "desc": "Hrad na vápencovém útesu nad mořem a pod ním 400 m² německého bunkru vytesaného 18 m do skály r. 1943. Navazuje útesová Rilke stezka.", "url": "https://www.castellodiduino.it/"},
             {"id": "va-p-sistiana", "cat": "more", "name": "Sistiana (zátoka pod útesy)", "lat": 45.7711, "lon": 13.6286, "days": [3], "price": "Zdarma (parkování placené)", "age": "Bez omezení", "desc": "Odpolední koupání a šnorchlování pod bílými vápencovými útesy ~25 min od Aquileie.", "url": None},
             {"id": "va-p-forthensel", "cat": "hrad", "name": "Fort Hensel (Malborghetto)", "lat": 46.5067, "lon": 13.4375, "days": [4], "price": "Exteriéry volně / muzeum dle webu", "age": "Bez omezení", "desc": "Monumentální rakousko-uherská pevnost z 19. století/1. sv. v. přímo u cesty do Julských Alp.", "url": None},
-            {"id": "va-p-opera4", "cat": "ww2", "name": "Forte Beisner – Opera 4 (Ugovizza, Vallo Alpino)", "lat": 46.5142, "lon": 13.4728, "days": [4, 5], "price": "Dle vypsaného termínu", "age": "Bez omezení (rezervovat!)", "desc": "Velitelský podzemní bunkr italského Alpského valu ze 30. let, později využívaný NATO do r. 1992. Komentovaná prohlídka přes Frontiera Est / Malborghetto-Valbruna.", "url": "https://www.malborghettovalbruna.ud.it/"},
+            {"id": "va-p-opera4", "cat": "ww2", "name": "Forte Beisner – Opera 4 (Ugovizza, Vallo Alpino)", "lat": 46.5142, "lon": 13.4728, "days": [4, 5], "price": "Dle vypsaného termínu", "age": "Bez omezení (rezervovat!)", "desc": "Velitelský podzemní bunkr italského Alpského valu ze 30. let, později využívaný NATO do r. 1992. Komentovaná prohlídka přes Frontiera Est / Malborghetto-Valbruna.", "url": "https://www.landscapesvalcanale.eu/"},
             {"id": "va-p-fusine", "cat": "priroda", "name": "Laghi di Fusine (ledovcová jezera)", "lat": 46.4792, "lon": 13.6711, "days": [5], "price": "Parkování v létě placené", "age": "Bez omezení", "desc": "Dvě smaragdová ledovcová jezera pod severními stěnami Mangartu — okruh lesem ve stínu.", "url": None},
             {"id": "va-p-predil", "cat": "adrenalin", "name": "Lago del Predil — kajaky & SUP", "lat": 46.4222, "lon": 13.5639, "days": [5], "price": "Dle půjčovny (kajaky/SUP)", "age": "Bez omezení", "desc": "Průzračné horské jezero pod průsmykem Predil obklopené štíty Julských Alp, ideální na odpolední pádlování a koupání.", "url": None},
             {"id": "va-p-pericnik", "cat": "priroda", "name": "Dolina Vrata, vodopád Peričnik & Martuljški slapovi", "lat": 46.4389, "lon": 13.8936, "days": [6], "price": "Parkování (Vrata / Peričnik)", "age": "Bez omezení", "desc": "Ikonický dvoustupňový vodopád Peričnik (dá se projít přímo za vodní clonou!) + ledovcová dolina pod severní stěnou Triglavu.", "url": None},
@@ -897,56 +1149,78 @@ VARIANTS = [
         "z1_target": "16 000 – 20 000 Kč celkem za 8 os. (cca 210–265 €/noc za 2 rodinné pokoje)",
         "z2_label": "Gorenjska: Poljanska dolina / Sorica / Nomenj u Bohinje (6 nocí: St 21. 7. – Út 27. 7., vlastní vaření)",
         "z2_target": "22 000 – 28 000 Kč celkem za 8 os. (cca 150–195 €/noc — levnější než Kranjska Gora!)",
+        "z1_region": {"q": "Duino Aurisina, Sistiana, Italy", "slug": "Duino-Aurisina--Italy"},
+        "z2_region": {"q": "Bohinj, Gorenja Vas, Slovenia", "slug": "Bohinj--Slovenia"},
+        "z1_note": "Původní tipy vyřazeny po živé kontrole 30. 12. 2026: Agriturismo Ostrouska je pouze pro dospělé (nepovoluje děti), Agriturismo Bajta je pro 8 osob vyprodané (zbývají 2 pokoje pro 4 os.), Terra del Carso není aktivní na Bookingu.",
+        "z2_note": "Ověřeno živě 30. 12. 2026: všechna 3 vypsaná ubytování jsou volná jako 1 celý dům / apartmán (no_rooms=1). Původní Farmhouse Chalet Apartments (Nomenj) je sice volné, ale za 4 500–5 895 € výrazně nad rozpočtem.",
         "z1_rep": (45.7647, 13.6669),
         "z2_rep": (46.1061, 14.1472),
         "accommodations": [
             {
-                "id": "vb-z1-1", "zone": "z1", "name": "Agriturismo Ostrouska", "place": "Sgonico (Kras nad Terstem)",
-                "lat": 45.7364, "lon": 13.7489, "price": "~210–255 €/noc celkem (2 pokoje)",
-                "desc": "Klidná krasová usedlost se zahradou a italskou snídaní, cca 15 min k moři i k jeskyni Grotta Gigante — v noci příjemně chladnější než u pláže.",
-                "tip": "Poptat napřímo 2 rodinné pokoje pro 4+4 (Ne 18. 7. – St 21. 7.).",
-                "url": None, "url_label": None,
-                "booking_q": "Agriturismo Ostrouska Sgonico",
+                "id": "vb-z1-1", "zone": "z1", "name": "Hotel Alla Dolina", "place": "Sistiana (4,7 km od Duina)",
+                "lat": 45.7716, "lon": 13.6373, "price": "1 323 € celkem / 3 noci (1×2L + 2×3L se snídaní)",
+                "desc": "Příjemný menší hotel se zahradou a snídaní v ceně přímo nad zátokou Sistiana — pěšky/pár minut k přístavu na 40 HP čluny i k hradu Duino.",
+                "tip": "Ověřeno volné pro 8 osob (3 pokoje se snídaní, hodnocení 9,2/10).",
+                "url": "https://www.hoteldolina.it/", "url_label": "hoteldolina.it",
+                "booking_q": "Hotel Alla Dolina Sistiana",
+                "booking_direct": "https://www.booking.com/hotel/it/alla-dolina.cs.html",
+                "avail_badge": "✅ Volné 18.–21. 7. · 1 323 € · 9,2/10",
             },
             {
-                "id": "vb-z1-2", "zone": "z1", "name": "Agriturismo Terra del Carso", "place": "Duino-Aurisina",
-                "lat": 45.7647, "lon": 13.6669, "price": "~215–265 €/noc celkem (2 jedn.)",
-                "desc": "Tradiční hospodářství jen pár minut nad zátokou Sistiana a hradem Duino, výborná snídaně z místních surovin a naprostý klid.",
-                "tip": "Nejlepší poloha pro pěší i lodní výlety kolem útesů Duina.",
-                "url": None, "url_label": None,
-                "booking_q": "Agriturismo Terra del Carso Duino Aurisina",
+                "id": "vb-z1-2", "zone": "z1", "name": "Crocevia – Locanda carsica contemporanea", "place": "Aurisina / Terstský Kras (1,9 km)",
+                "lat": 45.7504, "lon": 13.6709, "price": "1 477 € celkem / 3 noci (se snídaní)",
+                "desc": "Moderní boutique krasová locanda se snídaní v tichém prostředí jen pár minut od útesů, zámku Miramare i jeskyní.",
+                "tip": "Skvělé hodnocení (9,3/10) a stylové zázemí pro 2 rodiny.",
+                "url": "https://crocevia173.it/it/", "url_label": "crocevia173.it",
+                "photo_url": "https://crocevia173.it/neb/cnts/11767/316159.jpeg",
+                "booking_q": "Crocevia Locanda carsica contemporanea",
+                "booking_direct": "https://www.booking.com/hotel/it/crocevia-locanda-carsica-contemporanea.cs.html",
+                "avail_badge": "✅ Volné 18.–21. 7. · 1 477 € · 9,3/10",
             },
             {
-                "id": "vb-z1-3", "zone": "z1", "name": "Agriturismo Bajta / Agriturismo Radovic", "place": "Sales (Duino-Aurisina)",
-                "lat": 45.7478, "lon": 13.7208, "price": "~210–260 €/noc celkem",
-                "desc": "Autentické krasové statky se špičkovými domácími produkty a klidnou zahradou mimo turistický ruch Terstu.",
-                "tip": "Doporučení: včas porovnat dostupnost obou statků v obci Sales.",
+                "id": "vb-z1-3", "zone": "z1", "name": "Villa_a.mare", "place": "Aurisina (u útesů)",
+                "lat": 45.7530, "lon": 13.6660, "price": "3 133 € celkem / 3 noci (3ložnicová vila 130 m², kuchyň)",
+                "desc": "Prostorná 3ložnicová vila přímo nad mořem v Aurisině s vlastním vařením — jediné volné soukromé bydlení v těsném okolí útesů.",
+                "tip": "Dražší vila přímo u moře; pro levnější variantu se snídaní zvažte Agriturismo Ballaminut (855 €, 20 min západně).",
                 "url": None, "url_label": None,
-                "booking_q": "Agriturismo Bajta Sales Duino Aurisina",
+                "booking_q": "Villa a mare Aurisina",
+                "booking_direct": "https://www.booking.com/hotel/it/villa-a-mare-sorgenti-di-aurisina.cs.html",
+                "avail_badge": "✅ Volné 18.–21. 7. · 3 133 € · 8,3/10",
+                "rooms": 1,
             },
             {
                 "id": "vb-z2-1", "zone": "z2", "name": "Holiday Home Na Vasi", "place": "Gorenja Vas (Poljanska dolina)",
-                "lat": 46.1061, "lon": 14.1472, "price": "~150–190 €/noc celkem",
+                "lat": 46.1061, "lon": 14.1472, "price": "738–840 € celkem / 6 nocí (celý dům, 1 jedn.)",
                 "desc": "Klidný venkovský dům přímo v srdci Rupnikovy linie: ~15 min k podzemní pevnosti Goli vrh, ~25 min do Škofja Loky a ~40 min k Bohinji.",
-                "tip": "Velmi bezpečně drží celý 9denní rozpočet hluboko pod limitem 50 tis. Kč. (Alternativa s bazénem: Apartments Pri Boštjanovcu.)",
+                "tip": "Ověřeno volné (na Bookingu zadat no_rooms=1!). Velmi bezpečně drží celý rozpočet hluboko pod limitem.",
                 "url": None, "url_label": None,
                 "booking_q": "Holiday Home Na Vasi Gorenja Vas",
+                "booking_direct": "https://www.booking.com/hotel/si/na-vasi.cs.html",
+                "avail_badge": "✅ Volné 21.–27. 7. · 738–840 € · 9,1/10",
+                "rooms": 1,
             },
             {
                 "id": "vb-z2-2", "zone": "z2", "name": "Pr Fajfarju", "place": "Spodnja Sorica (nad 800 m n. m.)",
-                "lat": 46.2156, "lon": 14.0358, "price": "~155–195 €/noc celkem",
+                "lat": 46.2156, "lon": 14.0358, "price": "798–1 005 € celkem / 6 nocí (celý dům, 1 jedn.)",
                 "desc": "Zrekonstruovaný horský dům/chalet mezi Bohinjí a Škofja Lokou s balkony a svěžím horským vzduchem bez letních veder.",
-                "tip": "Skvělý kompromis pro kratší dojezd na canyoning Grmečica i do Škofja Loky.",
+                "tip": "Absolutní favorit cena/hodnocení (9,7/10) — ověřeno volné jako 1 celý dům!",
                 "url": None, "url_label": None,
                 "booking_q": "Pr Fajfarju Spodnja Sorica",
+                "booking_direct": "https://www.booking.com/hotel/si/pr-fajfarju.cs.html",
+                "avail_badge": "✅ Volné 21.–27. 7. · 798–1 005 € · 9,7/10",
+                "rooms": 1,
             },
             {
-                "id": "vb-z2-3", "zone": "z2", "name": "Farmhouse Chalet Apartments", "place": "Nomenj (u Bohinjské Bistrice)",
-                "lat": 46.2775, "lon": 13.9986, "price": "~165–210 €/noc celkem (2 apt.)",
-                "desc": "Tradiční dřevěná chalupa s apartmány kousek od Bohinjského jezera a přímo u výchozího bodu na canyoning Grmečica.",
-                "tip": "Ověřit, zda lze spojit 2 apartmány se zahradou pro 8 osob za konečnou cenu do 210 €/noc.",
-                "url": None, "url_label": None,
-                "booking_q": "Farmhouse Chalet Apartments Nomenj",
+                "id": "vb-z2-3", "zone": "z2", "name": "Apartments Pri Boštjanovcu", "place": "Gorenja Vas (Poljanska dolina)",
+                "lat": 46.1051, "lon": 14.1448, "price": "1 679 € celkem / 6 nocí (4ložnicový apt. 80 m², bazén)",
+                "desc": "Turistická farma s bazénem a velkým 4ložnicovým apartmánem (80 m²) přímo v Poljanské dolině kousek od pevnosti Goli vrh.",
+                "tip": "Skvělý upgrade s bazénem a výborným hodnocením (9,5/10).",
+                "url": "https://www.turisticnakmetija.si/sl/", "url_label": "turisticnakmetija.si",
+                "photo_url": "https://www.turisticnakmetija.si/wp-content/uploads/2016/03/DSC_1408-1400x933.jpg",
+                "booking_q": "Apartments Pri Bostjanovcu Gorenja Vas",
+                "booking_direct": "https://www.booking.com/hotel/si/apartment-pri-bostjanovcu.cs.html",
+                "avail_badge": "✅ Volné 21.–27. 7. · 1 679 € · 9,5/10",
+                "rooms": 1,
             },
         ],
         "pois": [
@@ -1024,6 +1298,8 @@ VARIANTS = [
         "z1_target": "16 000 – 20 000 Kč celkem za 8 os. (cca 205–265 €/noc — venkov bez hotelových letovisek)",
         "z2_label": "Osttirol: Kartitsch / Sillian (6 nocí: St 21. 7. – Út 27. 7., vlastní vaření)",
         "z2_target": "23 000 – 29 000 Kč celkem za 8 os. (cca 155–205 €/noc — dostupnější než Cortina!)",
+        "z1_region": {"q": "Caorle, Brussa, Italy", "slug": "Caorle--Italy"},
+        "z2_region": {"q": "Kartitsch, Sillian, Osttirol, Austria", "slug": "Sillian--Austria"},
         "z1_rep": (45.6611, 12.9508),
         "z2_rep": (46.7267, 12.4822),
         "accommodations": [
@@ -1041,6 +1317,7 @@ VARIANTS = [
                 "desc": "Tradiční benátský statek u hranice přírodní rezervace Vallevecchia — ideální venkovský klid s domácí snídaní.",
                 "tip": "Skvělý poměr cena/poloha mimo přelidněné Bibione a Caorle.",
                 "url": "https://www.agriturismocalealta.it/", "url_label": "agriturismocalealta.it",
+                "photo_url": "https://www.agriturismocalealta.it/wp-content/uploads/2015/12/9.jpg",
                 "booking_q": "Agriturismo Ca Lealta Brussa",
             },
             {
@@ -1056,7 +1333,8 @@ VARIANTS = [
                 "lat": 46.7267, "lon": 12.4822, "price": "~155–200 €/noc celkem",
                 "desc": "Tichý horský dům se zahradou a terasou v chladném údolí Gailtal / Osttirol, jen ~30 min od Lago di Braies i Dobbiaca (a NE v Korutanech!).",
                 "tip": "Poptat napřímo pro 8 osob na 6 nocí (St 21. 7. – Út 27. 7.).",
-                "url": None, "url_label": None,
+                "url": "https://waldruhe.at/site/en/", "url_label": "waldruhe.at",
+                "photo_url": "https://waldruhe.at/site/assets/img/hotel/waldruhe_old.jpg",
                 "booking_q": "Die Waldruhe Kartitsch",
             },
             {
@@ -1072,7 +1350,8 @@ VARIANTS = [
                 "lat": 46.7486, "lon": 12.4189, "price": "~170–215 €/noc celkem",
                 "desc": "Moderní chalet/apartmány s kuchyní, saunou a venkovním krbem přímo u hranic s Jižním Tyrolskem. (Italská alternativa: Chalet Le Coccole, Sappada.)",
                 "tip": "Perfektní poloha na výjezdy do Dobbiaca, Braies i pod Tre Cime.",
-                "url": None, "url_label": None,
+                "url": "https://chalet-west.at/", "url_label": "chalet-west.at",
+                "photo_url": "https://chaletwest5813.live-website.com/wp-content/uploads/2024/11/Chalet-West-Urlaub-Osttirol-Sudtirol-1-scaled.jpg",
                 "booking_q": "Chalet West Sillian",
             },
         ],
@@ -1150,6 +1429,8 @@ VARIANTS = [
         "z1_target": "15 000 – 19 000 Kč celkem za 8 os. (cca 190–245 €/noc — naprostý klid přírodního parku)",
         "z2_label": "Trentino: Val di Non / Val di Ledro (6 nocí: St 21. 7. – Út 27. 7., vlastní vaření)",
         "z2_target": "21 000 – 27 000 Kč celkem za 8 os. (cca 140–190 €/noc — výrazně levnější než Garda či Dolomity)",
+        "z1_region": {"q": "Delta del Po, Rosolina, Italy", "slug": "Rosolina--Italy"},
+        "z2_region": {"q": "Val di Non, Trentino, Italy", "slug": "Val-di-Non--Italy"},
         "z1_rep": (45.0044, 12.2122),
         "z2_rep": (46.3653, 11.0339),
         "accommodations": [
@@ -1159,6 +1440,7 @@ VARIANTS = [
                 "desc": "Historický venkovský dvůr přímo na břehu Pádu pár minut od Porto Viro, domácí snídaně, zahrada a kola k zapůjčení.",
                 "tip": "Výborná poloha na výjezdy do Porto Levante i na jih ke hradu Mesola.",
                 "url": "https://www.lapresa.it/", "url_label": "lapresa.it",
+                "photo_url": "https://www.lapresa.it/wp-content/themes/lapresa/images/prenotazioni-agriturismo-lapresa.jpg",
                 "booking_q": "Agriturismo La Presa Taglio di Po",
             },
             {
@@ -1167,6 +1449,7 @@ VARIANTS = [
                 "desc": "Foresteria přírodního parku obklopená piniovým lesem a lagunou s italskou snídaní v ceně — klidné zázemí kousek od Rosolina Mare.",
                 "tip": "Ideální pro rychlý dojezd k Chioggii i do přístavů v deltě.",
                 "url": "https://www.venetodeltapo.it/", "url_label": "venetodeltapo.it",
+                "photo_url": "https://www.venetodeltapo.it/wp-content/uploads/2023/03/museo-della-bonifica_-veneto-delta-del-po.jpg",
                 "booking_q": "Rifugio Natura Delta Po Rosolina",
             },
             {
@@ -1175,6 +1458,7 @@ VARIANTS = [
                 "desc": "Rodinná farma s domácími koláči a marmeládami v tiché krajině ramen Pádu a rybářských údolí.",
                 "tip": "Poptat napřímo 2 rodinné jednotky pro 4+4 na termín Ne 18. 7. – St 21. 7.",
                 "url": "https://www.agriturismolafraterna.it/", "url_label": "agriturismolafraterna.it",
+                "photo_url": "https://www.agriturismolafraterna.it/wp-content/uploads/2026/08/Agriturismo-La-Fraterna-Alloggiare-nel-Delta-del-Po-Via-Mentone-13-45015-Porto-Tolle-RO-25-400x267.jpg",
                 "booking_q": "Agriturismo La Fraterna Porto Viro",
             },
             {
@@ -1317,7 +1601,16 @@ a { color:#1a4d9c; }
 .map-zoom button:hover { background:#fff; }
 .map-attrib { position:absolute; right:6px; bottom:4px; z-index:11; background:rgba(255,255,255,.82); padding:1px 6px; border-radius:4px; font-size:10.5px; color:#334155; pointer-events:none; }
 .map-tip { position:absolute; z-index:15; background:rgba(31,41,51,.93); color:#fff; font-size:12px; padding:4px 8px; border-radius:6px; pointer-events:none; max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none; box-shadow:0 2px 8px rgba(0,0,0,.22); }
-.map-popup { position:absolute; z-index:20; width:min(300px, calc(100% - 24px)); background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px 13px; box-shadow:0 8px 28px rgba(0,0,0,.22); font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; display:none; pointer-events:auto; cursor:auto; user-select:text; }
+.map-hover-card { position:absolute; z-index:18; width:248px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:0; overflow:hidden; box-shadow:0 8px 24px rgba(15,23,42,.22); font:12.5px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; display:none; pointer-events:none; }
+.map-hover-card.open { display:block; }
+.map-hover-card .hc-img { width:100%; height:112px; object-fit:cover; display:block; background:#e2e8f0; }
+.map-hover-card .hc-body { padding:8px 10px 9px; }
+.map-hover-card .hc-title { font-weight:700; font-size:13px; color:var(--ink); margin:2px 0 2px; line-height:1.25; }
+.map-hover-card .hc-avail { display:inline-block; font-size:10.5px; font-weight:700; color:#065f46; background:#d1fae5; padding:1px 6px; border-radius:8px; margin:2px 0 3px; }
+.map-hover-card .hc-meta { font-size:11px; color:var(--muted); margin-bottom:3px; }
+.map-hover-card .hc-desc { font-size:11.5px; color:#334155; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.map-hover-card .hc-foot { font-size:10.5px; color:#1a4d9c; font-weight:600; margin-top:5px; }
+.map-popup { position:absolute; z-index:20; width:min(310px, calc(100% - 24px)); background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px 13px; box-shadow:0 8px 28px rgba(0,0,0,.22); font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; display:none; pointer-events:auto; cursor:auto; user-select:text; }
 .map-popup.open { display:block; }
 .pop-close { position:absolute; top:6px; right:8px; width:24px; height:24px; border:0; background:#f1f3f5; border-radius:50%; cursor:pointer; font:700 15px/1 sans-serif; color:#475569; }
 .pop-close:hover { background:#e2e8f0; color:#0f172a; }
@@ -1331,16 +1624,28 @@ a { color:#1a4d9c; }
 .pin span { transform:rotate(45deg); font-size:15px; line-height:1; }
 .pin-sm { width:26px; height:26px; }
 .pin-sm span { font-size:13px; }
+.pin-photo { position:relative; width:34px; height:34px; border-radius:9px; border:2px solid #fff; box-shadow:0 2px 7px rgba(15,23,42,.36); background:#e2e8f0; overflow:visible; transition:transform .14s; }
+.pin-photo img { width:100%; height:100%; object-fit:cover; border-radius:7px; display:block; }
+.pin-photo .pp-em { position:absolute; right:-5px; bottom:-5px; width:16px; height:16px; border-radius:50%; background:#fff; border:1px solid rgba(0,0,0,.22); display:flex; align-items:center; justify-content:center; font-size:9.5px; line-height:1; box-shadow:0 1px 3px rgba(0,0,0,.24); }
+.pin-photo.pp-sm { width:28px; height:28px; border-radius:8px; }
+.pin-photo.pp-sm img { border-radius:6px; }
+.pin-photo.pp-ac { width:36px; height:36px; border-radius:50%; }
+.pin-photo.pp-ac img { border-radius:50%; }
+.mk-btn.is-ac { z-index:6; }
 .pop-cat { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; color:#fff; margin-bottom:4px; }
 .pop-title { font-weight:700; font-size:14.5px; margin:2px 24px 3px 0; color:var(--ink); }
-.pop-meta { font-size:12px; color:var(--muted); margin-bottom:5px; }
-.pop-desc { margin:4px 0 7px; color:#334155; }
+.pop-avail { display:inline-block; font-size:11.5px; font-weight:700; color:#065f46; background:#d1fae5; border:1px solid #6ee7b7; padding:2px 7px; border-radius:8px; margin:2px 0 4px; }
+.pop-meta { font-size:12px; color:var(--muted); margin-bottom:4px; }
+.pop-desc { margin:4px 0 6px; color:#334155; max-height:76px; overflow-y:auto; font-size:12.5px; }
 .pop-links { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
 .pop-links a { display:inline-flex; align-items:center; padding:3px 8px; border-radius:6px; background:#f1f3f5; color:#1a4d9c; text-decoration:none; font-size:12px; font-weight:600; border:1px solid var(--line); }
 .pop-links a:hover { background:#e2e8f0; }
 .pop-links a.bk { background:#003580; color:#fff; border-color:#003580; }
 .pop-links a.bk:hover { background:#00265c; }
-.pop-thumb { width:100%; height:118px; object-fit:cover; border-radius:7px; margin:2px 0 6px; display:block; border:1px solid var(--line); }
+.pop-links a.ab { background:#fff1f2; color:#be123c; border-color:#fecdd3; }
+.pop-links a.ab:hover { background:#ffe4e6; }
+.pop-thumb { width:100%; height:106px; object-fit:cover; border-radius:7px; margin:2px 0 5px; display:block; border:1px solid var(--line); background:#e2e8f0; }
+.pop-src { font-size:10px; color:var(--muted); margin:-3px 0 4px; }
 
 /* Photo medallion strips */
 .medallion-strip { display:flex; gap:10px; overflow-x:auto; padding:10px 2px 4px; margin-top:8px; border-top:1px solid var(--line); }
@@ -1360,13 +1665,32 @@ a { color:#1a4d9c; }
 .tabpanel[hidden] { display:none; }
 
 /* Cards & Tables */
+.avail-bar { background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:11px 13px; margin:10px 0 12px; display:flex; flex-direction:column; gap:8px; }
+.avail-bar .avail-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; }
+.avail-bar label { display:inline-flex; align-items:center; gap:5px; font-weight:600; color:#334155; }
+.avail-bar input[type="date"], .avail-bar select { font:inherit; font-size:13px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; color:var(--ink); min-height:34px; }
+.avail-bar .avail-links { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.avail-bar .avail-links a { display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:4px 10px; border-radius:7px; text-decoration:none; font-size:12.5px; font-weight:700; border:1px solid var(--line); background:#fff; color:#1a4d9c; }
+.avail-bar .avail-links a.bk-reg { background:#003580; border-color:#003580; color:#fff; }
+.avail-bar .avail-links a.bk-reg:hover { background:#00265c; }
+.avail-bar .avail-links a.ab-reg { background:#e11d48; border-color:#e11d48; color:#fff; }
+.avail-bar .avail-links a.ab-reg:hover { background:#be123c; }
+.avail-bar .avail-links a.ho-reg { background:#0b6e4f; border-color:#0b6e4f; color:#fff; }
+.avail-bar .avail-links a.ho-reg:hover { background:#095a40; }
+.avail-hint { font-size:12px; color:var(--muted); margin:0; }
+
 .cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:10px; }
-.ac-card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; }
+.ac-card { border:1px solid var(--line); border-radius:10px; padding:0; overflow:hidden; background:#fff; display:flex; flex-direction:column; justify-content:space-between; }
 .ac-card.z1 { border-top:4px solid #0b6e4f; }
 .ac-card.z2 { border-top:4px solid #7c3aed; }
+.ac-photo { position:relative; width:100%; aspect-ratio:16/9; background:#e2e8f0; overflow:hidden; }
+.ac-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.ac-photo .photo-badge { position:absolute; top:8px; left:8px; background:rgba(15,23,42,.78); color:#fff; font-size:11px; font-weight:600; padding:2px 8px; border-radius:10px; backdrop-filter:blur(2px); }
+.ac-body { padding:13px 15px 6px; flex:1; }
 .ac-card h4 { margin:0 0 2px; font-size:15.5px; }
+.ac-avail { display:inline-block; font-size:11.5px; font-weight:700; color:#065f46; background:#d1fae5; border:1px solid #6ee7b7; padding:2px 8px; border-radius:10px; margin:5px 0 2px; }
 .ac-price { display:inline-block; font-size:12.5px; font-weight:700; padding:2px 8px; border-radius:10px; margin:6px 0; background:#f1f3f5; color:var(--ink); }
-.ac-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.ac-links { display:flex; flex-wrap:wrap; gap:6px; padding:8px 15px 14px; }
 .ac-links a, .ac-links button { font:inherit; font-size:12.5px; font-weight:600; min-height:34px; padding:4px 9px; border-radius:6px; border:1px solid var(--line); background:#fff; color:#1a4d9c; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
 .ac-links a:hover, .ac-links button:hover { background:#f1f3f5; }
 .ac-links a.bk { background:#003580; border-color:#003580; color:#fff; }
@@ -1386,6 +1710,62 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap
 .var-card h3 { margin:2px 0; font-size:17px; }
 .var-card .go { margin-top:auto; padding-top:8px; font-weight:700; font-size:13.5px; color:var(--accent); }
 
+/* Rating & Shortlist Export */
+.rate-box { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); }
+.rate-box.compact { margin-top:5px; padding-top:4px; border-top:0; gap:4px; }
+.rate-box.inline { margin-top:0; padding-top:0; border-top:0; }
+.rate-like { font:inherit; font-size:12px; font-weight:600; min-height:28px; padding:2px 9px; border:1px solid var(--line); border-radius:14px; background:#fff; color:#334155; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; transition:background .12s,border-color .12s,color .12s; }
+.rate-like:hover { background:#fef3c7; border-color:#f59e0b; }
+.rate-like.active { background:#fef3c7; border-color:#d97706; color:#92400e; }
+.rate-stars { display:inline-flex; align-items:center; gap:1px; }
+.rate-star { border:0; background:none; padding:0 2px; font-size:18px; line-height:1; color:#cbd5e1; cursor:pointer; transition:color .1s,transform .1s; min-width:22px; min-height:26px; }
+.rate-box.compact .rate-star { font-size:16px; min-width:20px; min-height:24px; padding:0 1px; }
+.rate-star:hover { transform:scale(1.15); color:#fbbf24; }
+.rate-star.on { color:#f59e0b; }
+.rate-note { display:none; width:100%; font:inherit; font-size:12px; padding:4px 8px; border:1px solid #fcd34d; border-radius:6px; background:#fffbeb; color:var(--ink); margin-top:2px; }
+.rate-box.is-liked .rate-note { display:block; }
+.rate-box.inline.is-liked .rate-note { width:220px; margin-top:0; }
+.ac-card.is-liked, .var-card.is-liked { border-color:#f59e0b; box-shadow:0 0 0 2px rgba(245,158,11,.22); }
+tr.is-liked td { background:#fffbeb; }
+.variant-rate-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:#fff; border:1px solid var(--line); border-left:4px solid #f59e0b; border-radius:10px; padding:9px 14px; margin:8px 0 12px; }
+.variant-rate-bar .vr-label { font-size:13.5px; font-weight:700; color:var(--ink); }
+.var-card-link { text-decoration:none; color:inherit; }
+.var-card-link:hover h3 { color:var(--accent); text-decoration:underline; }
+
+#prefs-fab { position:fixed; right:18px; bottom:18px; z-index:900; font:inherit; font-size:13.5px; font-weight:700; min-height:44px; padding:9px 16px; border-radius:24px; border:1px solid #cbd5e1; background:#1f2933; color:#fff; cursor:pointer; box-shadow:0 6px 22px rgba(15,23,42,.28); display:inline-flex; align-items:center; gap:7px; transition:transform .12s,background .15s; }
+#prefs-fab:hover { transform:translateY(-1px); background:#0f172a; }
+#prefs-fab.has-items { background:#0b6e4f; border-color:#065f46; }
+#prefs-fab.has-items:hover { background:#095a40; }
+
+#prefs-modal { position:fixed; inset:0; z-index:1000; background:rgba(15,23,42,.52); display:none; align-items:center; justify-content:center; padding:16px; }
+#prefs-modal.open { display:flex; }
+.prefs-dialog { width:min(760px, 100%); max-height:90vh; background:#fff; border-radius:14px; box-shadow:0 20px 60px rgba(15,23,42,.35); display:flex; flex-direction:column; overflow:hidden; }
+.prefs-head { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--line); background:#f8fafc; }
+.prefs-head h3 { margin:0; font-size:17px; }
+.prefs-close { width:32px; height:32px; border:0; border-radius:50%; background:#e2e8f0; color:#334155; font:700 18px/1 sans-serif; cursor:pointer; }
+.prefs-close:hover { background:#cbd5e1; }
+.prefs-body { padding:14px 18px; overflow-y:auto; flex:1; }
+.prefs-global label { display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px; }
+.prefs-global textarea { width:100%; font:inherit; font-size:13px; min-height:58px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; resize:vertical; }
+.prefs-group { margin-top:14px; }
+.prefs-group h4 { margin:0 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+.prefs-item { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin-bottom:6px; background:#fff; }
+.prefs-item-info { min-width:180px; flex:1; }
+.prefs-item-info strong { font-size:13.5px; display:block; }
+.prefs-item-info small { font-size:11.5px; color:var(--muted); display:block; }
+.prefs-item-note { font-size:12px; color:#92400e; background:#fffbeb; border-radius:5px; padding:2px 6px; margin-top:3px; display:inline-block; }
+.prefs-item-actions { display:flex; align-items:center; gap:6px; }
+.prefs-del { border:1px solid var(--line); background:#fff; color:#64748b; width:26px; height:26px; border-radius:6px; cursor:pointer; font-weight:700; }
+.prefs-del:hover { background:#fdecea; color:#a12622; border-color:#fca5a5; }
+.prefs-empty { padding:20px 14px; text-align:center; color:var(--muted); background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; margin-top:12px; font-size:13.5px; }
+.prefs-foot { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 18px; border-top:1px solid var(--line); background:#f8fafc; }
+.prefs-foot .btn.primary { background:#0b6e4f; border-color:#0b6e4f; color:#fff; }
+.prefs-foot .btn.primary:hover { background:#095a40; }
+.prefs-foot .btn.danger { color:#a12622; border-color:#fca5a5; margin-left:auto; }
+.prefs-foot .btn.danger:hover { background:#fdecea; }
+.prefs-msg { font-size:12px; font-weight:600; color:#0b6e4f; }
+.ac-rate-wrap { padding:0 15px; }
+
 @media (max-width:720px) {
   header { padding:14px 14px 10px; }
   header h1 { font-size:18px; overflow-wrap:anywhere; }
@@ -1403,11 +1783,19 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap
   .tabs button { font-size:13px; padding:6px 10px; }
   .btn.kml { margin-left:0; width:100%; justify-content:center; }
   .cards-grid { grid-template-columns:1fr; }
+  .pin-photo { width:34px; height:34px; border-radius:9px; }
+  .pin-photo.pp-sm { width:30px; height:30px; }
+  .pin-photo.pp-ac { width:36px; height:36px; }
+  .pin-photo .pp-em { width:16px; height:16px; font-size:9.5px; right:-4px; bottom:-4px; }
+  .map-hover-card { display:none !important; }
   .map-status { flex-direction:column; align-items:flex-start; }
   .legend-bar { gap:6px; font-size:11.5px; }
+  #prefs-fab { right:12px; bottom:12px; font-size:12.5px; padding:8px 13px; min-height:40px; }
+  .rate-box.inline.is-liked .rate-note { width:100%; }
+  .prefs-foot .btn.danger { margin-left:0; }
 }
 @media print {
-  .controls-row, .tabs, nav.pages { display:none; }
+  .controls-row, .tabs, nav.pages, #prefs-fab, #prefs-modal, .rate-box, .variant-rate-bar { display:none !important; }
   .tabpanel[hidden] { display:block !important; }
 }
 """
@@ -1498,6 +1886,7 @@ function createMercatorMap(target, opts) {
     '<div class="map-markers"></div>' +
     '<div class="map-zoom"><button type="button" data-z="1" aria-label="Přiblížit">+</button><button type="button" data-z="-1" aria-label="Oddálit">−</button></div>' +
     '<div class="map-tip"></div>' +
+    '<div class="map-hover-card"></div>' +
     '<div class="map-popup"><button type="button" class="pop-close" aria-label="Zavřít">×</button><div class="pop-body"></div></div>' +
     '<div class="map-attrib">Esri World Street · OSRM</div>';
 
@@ -1507,6 +1896,7 @@ function createMercatorMap(target, opts) {
   const svgRoutes = el.querySelector('.map-routes');
   const markersEl = el.querySelector('.map-markers');
   const tipEl = el.querySelector('.map-tip');
+  const hoverCardEl = el.querySelector('.map-hover-card');
   const popupEl = el.querySelector('.map-popup');
   const popBody = el.querySelector('.pop-body');
   const attribEl = el.querySelector('.map-attrib');
@@ -1704,27 +2094,78 @@ function createMercatorMap(target, opts) {
     const left = Math.max(12, Math.min(w - pw - 12, sx - pw / 2));
     const ph = popupEl.offsetHeight || 190;
     let top = sy - ph - 38;
-    if (top < 12) top = Math.min(h - ph - 12, sy + 10);
+    if (top < 12) top = sy + 14;
+    top = Math.max(12, Math.min(h - ph - 12, top));
     popupEl.style.left = Math.round(left) + 'px';
-    popupEl.style.top = Math.round(Math.max(12, top)) + 'px';
+    popupEl.style.top = Math.round(top) + 'px';
+  }
+
+  function hideHover() {
+    hoverCardEl.classList.remove('open');
+    hoverCardEl.innerHTML = '';
+  }
+
+  function showHover(m, sx, sy) {
+    if (!m.hoverHtml) return;
+    if (popupEl.classList.contains('open') && state.openId === m.id) return;
+    hoverCardEl.innerHTML = m.hoverHtml;
+    hoverCardEl.classList.add('open');
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const cw = hoverCardEl.offsetWidth || 248;
+    const ch = hoverCardEl.offsetHeight || 195;
+    let left = sx + 22;
+    if (left + cw > w - 10) left = sx - cw - 22;
+    if (left < 10) left = Math.max(10, Math.min(w - cw - 10, sx - cw / 2));
+    let top = sy - ch * 0.65;
+    if (top < 10) top = 10;
+    if (top + ch > h - 10) top = Math.max(10, h - ch - 10);
+    hoverCardEl.style.left = Math.round(left) + 'px';
+    hoverCardEl.style.top = Math.round(top) + 'px';
   }
 
   function drawMarkers() {
     const w = el.clientWidth || 800, h = el.clientHeight || 520;
     markersEl.innerHTML = '';
     const frag = document.createDocumentFragment();
+    const placed = [];
     state.markers.forEach(m => {
-      const [sx, sy] = toScreen(m.lat, m.lon);
+      let [sx, sy] = toScreen(m.lat, m.lon);
       if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) return;
+      // Gently fan out markers that would otherwise sit right on top of each other
+      let ox = 0, oy = 0;
+      for (let ring = 0; ring < 2; ring++) {
+        const collision = placed.some(pt => Math.hypot((sx + ox) - pt[0], (sy + oy) - pt[1]) < 24);
+        if (!collision) break;
+        const rad = 24 + ring * 20;
+        let found = false;
+        for (let k = 0; k < 8; k++) {
+          const ang = (k * Math.PI) / 4;
+          const cx = Math.cos(ang) * rad, cy = Math.sin(ang) * rad;
+          if (!placed.some(pt => Math.hypot((sx + cx) - pt[0], (sy + cy) - pt[1]) < 24)) {
+            ox = cx; oy = cy; found = true; break;
+          }
+        }
+        if (found) break;
+      }
+      const dx = sx + ox, dy = sy + oy;
+      placed.push([dx, dy]);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'mk-btn';
-      btn.style.left = sx.toFixed(1) + 'px';
-      btn.style.top = sy.toFixed(1) + 'px';
+      btn.className = 'mk-btn' + (m.isAc ? ' is-ac' : '');
+      btn.style.left = dx.toFixed(1) + 'px';
+      btn.style.top = dy.toFixed(1) + 'px';
       btn.title = m.title || m.name || '';
       btn.innerHTML = m.html;
+      btn.addEventListener('pointerenter', ev => {
+        if (ev.pointerType === 'touch' || dragging) return;
+        showHover(m, dx, dy);
+      });
+      btn.addEventListener('pointerleave', () => hideHover());
+      btn.addEventListener('focus', () => showHover(m, dx, dy));
+      btn.addEventListener('blur', () => hideHover());
       btn.addEventListener('click', ev => {
         ev.stopPropagation();
+        hideHover();
         if (m.onClick) m.onClick();
         else if (m.popupHtml) api.openPopup(m.id, [m.lat, m.lon], m.popupHtml);
       });
@@ -1783,10 +2224,12 @@ function createMercatorMap(target, opts) {
       draw();
     },
     openPopup(id, coord, html) {
+      hideHover();
       state.openId = id;
       activePopupCoord = coord;
       popBody.innerHTML = html;
       popupEl.classList.add('open');
+      if (window.syncPrefsUI) window.syncPrefsUI();
       positionPopup();
     },
     closePopup() {
@@ -1823,6 +2266,7 @@ function createMercatorMap(target, opts) {
       if (Math.hypot(dx, dy) <= 4) return;
       dragStart.moved = true;
       dragging = true;
+      hideHover();
       el.classList.add('dragging');
       try { el.setPointerCapture(dragStart.pointerId); } catch (_) {}
     }
@@ -1892,10 +2336,86 @@ function mountVariantView(root, DATA, opts) {
     }
   }
 
+  function buildBookingHref(m, checkin, checkout, noRooms) {
+    const p = new URLSearchParams();
+    if (!m.bookingDirect) p.append('ss', m.bookingQ || m.name);
+    p.append('checkin', checkin);
+    p.append('checkout', checkout);
+    p.append('group_adults', '4');
+    p.append('group_children', '4');
+    p.append('age', '13'); p.append('age', '13'); p.append('age', '14'); p.append('age', '14');
+    p.append('no_rooms', String(noRooms));
+    p.append('selected_currency', 'EUR');
+    if (m.bookingDirect) {
+      const sep = m.bookingDirect.includes('?') ? '&' : '?';
+      return m.bookingDirect + sep + p.toString();
+    }
+    return 'https://www.booking.com/searchresults.html?' + p.toString();
+  }
+  function buildBookingRegionHref(q, checkin, checkout, noRooms) {
+    const p = new URLSearchParams();
+    p.append('ss', q);
+    p.append('checkin', checkin);
+    p.append('checkout', checkout);
+    p.append('group_adults', '4');
+    p.append('group_children', '4');
+    p.append('age', '13'); p.append('age', '13'); p.append('age', '14'); p.append('age', '14');
+    p.append('no_rooms', String(noRooms));
+    p.append('selected_currency', 'EUR');
+    return 'https://www.booking.com/searchresults.html?' + p.toString();
+  }
+  function buildAirbnbHref(slug, checkin, checkout) {
+    const p = new URLSearchParams({ checkin, checkout, adults: '4', children: '4' });
+    return 'https://www.airbnb.cz/s/' + encodeURIComponent(slug) + '/homes?' + p.toString();
+  }
+  function buildHoliduHref(slug, checkin, checkout) {
+    const p = new URLSearchParams({ checkin, checkout, adults: '4', children: '4', childrenAges: '13,13,14,14' });
+    return 'https://www.holidu.com/s/' + encodeURIComponent(slug) + '?' + p.toString();
+  }
+
+  let photoPins = true;
+
+  function imgTag(cls, m) {
+    const src = m.photoUrl || m.thumb;
+    if (!src) return '';
+    const fb = (m.photoUrl && m.thumb) ? ` data-fb="${escHtml(m.thumb)}" onerror="this.onerror=null;if(this.dataset.fb)this.src=this.dataset.fb;"` : '';
+    const ref = m.photoUrl ? ' referrerpolicy="no-referrer"' : '';
+    return `<img class="${cls}" src="${escHtml(src)}" alt="${escHtml(m.name)}"${ref}${fb}>`;
+  }
+
   function pinHtml(m) {
+    const imgSrc = m.photoUrl || m.thumb;
+    if (photoPins && imgSrc) {
+      const cls = (m.cat === 'z1' || m.cat === 'z2') ? 'pp-ac' : ((m.cat === 'praha' || m.cat === 'priroda' || m.cat === 'more') ? 'pp-sm' : '');
+      const fb = (m.photoUrl && m.thumb) ? ` data-fb="${escHtml(m.thumb)}" onerror="this.onerror=null;if(this.dataset.fb)this.src=this.dataset.fb;"` : '';
+      const ref = m.photoUrl ? ' referrerpolicy="no-referrer"' : '';
+      return `<div class="pin-photo ${cls}" style="border-color:${m.color}"><img src="${escHtml(imgSrc)}" alt=""${ref}${fb}><span class="pp-em">${m.emoji}</span></div>`;
+    }
     const sm = (m.cat === 'praha' || m.cat === 'priroda' || m.cat === 'more') ? ' pin-sm' : '';
     return `<div class="pin${sm}" style="background:${m.color}"><span>${m.emoji}</span></div>`;
   }
+
+  function makeHoverHtml(m) {
+    const thumb = imgTag('hc-img', m);
+    const avail = m.availBadge ? `<div class="hc-avail">${escHtml(m.availBadge)}</div>` : '';
+    const metaParts = [];
+    if (m.place) metaParts.push(m.place);
+    if (m.price) metaParts.push(m.price);
+    if (m.cat !== 'z1' && m.cat !== 'z2' && m.cat !== 'praha' && m.days && m.days.length) {
+      metaParts.push(m.days.map(d => 'Den ' + d).join(', '));
+    }
+    return `
+      ${thumb}
+      <div class="hc-body">
+        <span class="pop-cat" style="background:${m.color};font-size:10px;padding:1px 6px;">${m.emoji} ${escHtml(m.catLabel)}</span>
+        <div class="hc-title">${escHtml(m.name)}</div>
+        ${avail}
+        ${metaParts.length ? `<div class="hc-meta">${escHtml(metaParts.join(' · '))}</div>` : ''}
+        <div class="hc-desc">${escHtml(m.desc)}</div>
+        <div class="hc-foot">Klikni pro odkazy a detail →</div>
+      </div>`;
+  }
+
   function makePopupHtml(m) {
     const metaParts = [];
     if (m.place) metaParts.push(m.place);
@@ -1903,18 +2423,26 @@ function mountVariantView(root, DATA, opts) {
     if (m.age) metaParts.push(m.age);
     const links = [];
     if (m.booking) links.push(`<a class="bk" href="${escHtml(m.booking)}" target="_blank" rel="noopener">Booking 2027</a>`);
+    if (m.airbnb) links.push(`<a class="ab" href="${escHtml(m.airbnb)}" target="_blank" rel="noopener">Airbnb oblast</a>`);
+    if (m.holidu) links.push(`<a href="${escHtml(m.holidu)}" target="_blank" rel="noopener">Holidu oblast</a>`);
     if (m.url) links.push(`<a href="${escHtml(m.url)}" target="_blank" rel="noopener">${escHtml(m.urlLabel || 'Web')}</a>`);
     links.push(`<a href="${escHtml(m.mapycz)}" target="_blank" rel="noopener">Mapy.cz</a>`);
     links.push(`<a href="${escHtml(m.gmaps)}" target="_blank" rel="noopener">Google Maps</a>`);
     const days = (m.cat === 'z1' || m.cat === 'z2' || m.cat === 'praha') ? '' : `<div class="pop-meta">🗓️ ${m.days.map(d => 'Den ' + d).join(', ')}</div>`;
-    const thumbHtml = m.thumb ? `<img class="pop-thumb" src="${escHtml(m.thumb)}" alt="${escHtml(m.name)}">` : '';
+    const thumbHtml = imgTag('pop-thumb', m);
+    const srcNote = m.photoUrl ? '<div class="pop-src">📷 Oficiální web ubytování (záloha: Wikimedia)</div>' : (m.thumb ? '<div class="pop-src">🗺️ Foto: Wikimedia Commons (CC BY-SA)</div>' : '');
+    const availHtml = m.availBadge ? `<div class="pop-avail">${escHtml(m.availBadge)}</div>` : '';
+    const rateHtml = m.cat === 'praha' ? '' : (window.renderRateBoxHtml ? window.renderRateBoxHtml((m.cat === 'z1' || m.cat === 'z2') ? 'accom' : 'poi', m.id, true) : '');
     return `
       ${thumbHtml}
+      ${srcNote}
       <span class="pop-cat" style="background:${m.color}">${m.emoji} ${escHtml(m.catLabel)}</span>
       <div class="pop-title">${escHtml(m.name)}</div>
+      ${availHtml}
       ${metaParts.length ? `<div class="pop-meta">${escHtml(metaParts.join(' · '))}</div>` : ''}
       ${days}
       <div class="pop-desc">${escHtml(m.desc)}</div>
+      ${rateHtml}
       <div class="pop-links">${links.join('')}</div>`;
   }
 
@@ -1951,8 +2479,8 @@ function mountVariantView(root, DATA, opts) {
       if (activeDay === 'all' && m.cat === 'praha' && fitMode !== 'prague') return;
       if (catOk && dayOk) {
         markersToShow.push({
-          id: m.id, lat: m.lat, lon: m.lon, title: m.name,
-          html: pinHtml(m), popupHtml: makePopupHtml(m)
+          id: m.id, lat: m.lat, lon: m.lon, title: m.name, isAc: (m.cat === 'z1' || m.cat === 'z2'),
+          html: pinHtml(m), hoverHtml: makeHoverHtml(m), popupHtml: makePopupHtml(m)
         });
         if (activeDay !== 'all' || fitMode === 'prague' || m.cat !== 'praha') boundsPts.push([m.lat, m.lon]);
       }
@@ -1987,6 +2515,50 @@ function mountVariantView(root, DATA, opts) {
     bordersOn = !bordersOn;
     e.currentTarget.classList.toggle('active', bordersOn);
     map.setBorders(bordersOn);
+  });
+  const btnPhotopins = root.querySelector('.btn-photopins');
+  if (btnPhotopins) {
+    btnPhotopins.addEventListener('click', e => {
+      photoPins = !photoPins;
+      e.currentTarget.classList.toggle('active', photoPins);
+      e.currentTarget.textContent = photoPins ? '🖼️ Fotopiny' : '📍 Ikony';
+      render(null);
+    });
+  }
+
+  // On-demand availability bar updater (syncs Booking/Airbnb/Holidu links across bar, cards, and map markers)
+  root.querySelectorAll('.avail-bar').forEach(bar => {
+    const zone = bar.dataset.zone;
+    const regQ = bar.dataset.regionQ;
+    const regSlug = bar.dataset.regionSlug;
+    const inEl = bar.querySelector('[data-avail-in]');
+    const outEl = bar.querySelector('[data-avail-out]');
+    const rmEl = bar.querySelector('[data-avail-rooms]');
+    const bkReg = bar.querySelector('[data-avail-bk]');
+    const abReg = bar.querySelector('[data-avail-ab]');
+    const hoReg = bar.querySelector('[data-avail-ho]');
+    function syncZoneLinks() {
+      const ci = inEl.value;
+      const co = outEl.value;
+      const nr = parseInt(rmEl.value, 10) || 1;
+      if (!ci || !co || co <= ci) return;
+      if (bkReg) bkReg.href = buildBookingRegionHref(regQ, ci, co, nr);
+      if (abReg) abReg.href = buildAirbnbHref(regSlug, ci, co);
+      if (hoReg) hoReg.href = buildHoliduHref(regSlug, ci, co);
+      root.querySelectorAll(`.ac-card.${zone} a.bk`).forEach(a => {
+        const cardId = a.dataset.acId;
+        const m = markerById[cardId];
+        if (!m) return;
+        const effRooms = m.roomsOverride ? nr : nr;
+        a.href = buildBookingHref(m, ci, co, effRooms);
+        m.booking = a.href;
+        m.airbnb = buildAirbnbHref(regSlug, ci, co);
+        m.holidu = buildHoliduHref(regSlug, ci, co);
+      });
+    }
+    inEl.addEventListener('change', syncZoneLinks);
+    outEl.addEventListener('change', syncZoneLinks);
+    rmEl.addEventListener('change', syncZoneLinks);
   });
 
   root.querySelectorAll('[data-cat]').forEach(btn => {
@@ -2069,8 +2641,435 @@ function mountVariantView(root, DATA, opts) {
   });
 
   render('region');
+  if (window.syncPrefsUI) window.syncPrefsUI();
   return () => map.destroy();
 }
+"""
+
+
+def render_rate_box_html(item_type: str, item_id: str, compact: bool = False, inline: bool = False) -> str:
+    cls = "rate-box"
+    if compact:
+        cls += " compact"
+    if inline:
+        cls += " inline"
+    stars = "".join(
+        f'<button type="button" class="rate-star" data-star="{i}" aria-label="{i} z 5 hvězdiček" title="{i}/5">★</button>'
+        for i in range(1, 6)
+    )
+    return (
+        f'<div class="{cls}" data-rate-type="{esc(item_type)}" data-rate-id="{esc(item_id)}">'
+        f'<button type="button" class="rate-like" aria-pressed="false">🤍 Líbí se</button>'
+        f'<span class="rate-stars" role="group" aria-label="Hodnocení 1 až 5 hvězdiček">{stars}</span>'
+        f'<input type="text" class="rate-note" placeholder="Krátká poznámka (proč se líbí / co ověřit)..." maxlength="140">'
+        f'</div>'
+    )
+
+
+def build_prefs_catalog() -> dict:
+    variants_map: dict = {}
+    accoms_map: dict = {}
+    pois_map: dict = {}
+    for v in VARIANTS:
+        z1_dates = v.get("z1_dates", ("2027-07-18", "2027-07-24"))
+        z2_dates = v.get("z2_dates", ("2027-07-24", "2027-07-27"))
+        z1_def_rooms = default_zone_rooms(v, "z1")
+        z2_def_rooms = default_zone_rooms(v, "z2")
+        variants_map[v["id"]] = {
+            "id": v["id"],
+            "short_title": v["short_title"],
+            "title": v["title"],
+            "country": v["country"],
+            "budget_stay_total": v["budget_stay_total"],
+        }
+        for ac in v["accommodations"]:
+            z = ac["zone"]
+            dates = z1_dates if z == "z1" else z2_dates
+            nr = ac.get("rooms", z1_def_rooms if z == "z1" else z2_def_rooms)
+            accoms_map[ac["id"]] = {
+                "id": ac["id"],
+                "variant_id": v["id"],
+                "variant_title": v["short_title"],
+                "zone": z,
+                "dates": [dates[0], dates[1]],
+                "name": ac["name"],
+                "place": ac["place"],
+                "price": ac["price"],
+                "booking_url": booking_url(ac["booking_q"], z, z1_dates, z2_dates, no_rooms=nr, direct_url=ac.get("booking_direct")),
+                "official_url": ac["url"],
+                "avail_badge": ac.get("avail_badge"),
+            }
+        for p in v["pois"]:
+            pois_map[p["id"]] = {
+                "id": p["id"],
+                "variant_id": v["id"],
+                "variant_title": v["short_title"],
+                "cat": p["cat"],
+                "name": p["name"],
+                "days": p["days"],
+                "price": p["price"],
+            }
+    return {
+        "variants": variants_map,
+        "accommodations": accoms_map,
+        "pois": pois_map,
+    }
+
+
+PREFS_JS = r"""
+(function initPrefsSystem() {
+  const STORE_KEY = 'dovolena2027_prefs_v1';
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object' && obj.items && typeof obj.items === 'object') {
+          return { items: obj.items, globalNote: typeof obj.globalNote === 'string' ? obj.globalNote : '' };
+        }
+      }
+    } catch (_) {}
+    return { items: {}, globalNote: '' };
+  }
+
+  let prefs = loadPrefs();
+  function savePrefs() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(prefs)); } catch (_) {}
+  }
+
+  function escP(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  window.renderRateBoxHtml = function(type, id, compact) {
+    let stars = '';
+    for (let i = 1; i <= 5; i++) {
+      stars += `<button type="button" class="rate-star" data-star="${i}" aria-label="${i} z 5 hvězdiček" title="${i}/5">★</button>`;
+    }
+    return `<div class="rate-box${compact ? ' compact' : ''}" data-rate-type="${escP(type)}" data-rate-id="${escP(id)}">`
+      + `<button type="button" class="rate-like" aria-pressed="false">🤍 Líbí se</button>`
+      + `<span class="rate-stars" role="group" aria-label="Hodnocení 1 až 5 hvězdiček">${stars}</span>`
+      + `<input type="text" class="rate-note" placeholder="Krátká poznámka (proč se líbí / co ověřit)..." maxlength="140">`
+      + `</div>`;
+  };
+
+  function getCatalogEntry(type, id) {
+    if (typeof PREFS_CATALOG === 'undefined') return null;
+    if (type === 'variant') return PREFS_CATALOG.variants[id] || null;
+    if (type === 'accom') return PREFS_CATALOG.accommodations[id] || null;
+    if (type === 'poi') return PREFS_CATALOG.pois[id] || null;
+    return null;
+  }
+
+  function buildExportPayload() {
+    const vars = [], accs = [], pois = [];
+    Object.keys(prefs.items).forEach(id => {
+      const st = prefs.items[id];
+      if (!st || !st.liked) return;
+      const meta = getCatalogEntry(st.type, id) || { id };
+      const rec = Object.assign({}, meta, {
+        stars: Number(st.stars) || 0,
+        note: (st.note || '').trim(),
+      });
+      if (st.type === 'variant') vars.push(rec);
+      else if (st.type === 'accom') accs.push(rec);
+      else if (st.type === 'poi') pois.push(rec);
+    });
+    const byStars = (a, b) => (b.stars - a.stars) || String(a.name || a.short_title || '').localeCompare(String(b.name || b.short_title || ''), 'cs');
+    vars.sort(byStars);
+    accs.sort(byStars);
+    pois.sort(byStars);
+    return {
+      schema: 'dovolena-2027-vyber-v1',
+      exported_at: new Date().toISOString(),
+      trip_dates: { start: '2027-07-18', end: '2027-07-27', guests: '4 dospělí + 4 děti (13, 13, 14, 14)' },
+      global_note: (prefs.globalNote || '').trim(),
+      summary: {
+        total_selected: vars.length + accs.length + pois.length,
+        variants_count: vars.length,
+        accommodations_count: accs.length,
+        pois_count: pois.length,
+      },
+      variants: vars,
+      accommodations: accs,
+      pois: pois,
+    };
+  }
+
+  const fab = document.createElement('button');
+  fab.id = 'prefs-fab';
+  fab.type = 'button';
+  fab.textContent = '⭐ Výběr (0)';
+  document.body.appendChild(fab);
+
+  const modal = document.createElement('div');
+  modal.id = 'prefs-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', 'Náš výběr pro finální vyhledávání');
+  modal.innerHTML = `
+    <div class="prefs-dialog">
+      <div class="prefs-head">
+        <h3>⭐ Náš výběr pro finální vyhledávání</h3>
+        <button type="button" class="prefs-close" aria-label="Zavřít">×</button>
+      </div>
+      <div class="prefs-body">
+        <div class="prefs-global">
+          <label for="prefs-global-note">Společná poznámka pro agenta (rozpočet, bazén, vzdálenost, co preferujeme...)</label>
+          <textarea id="prefs-global-note" placeholder="Např.: Nejraději varianta B nebo 2, bazén nebo vířivka, do 45 tis. Kč celkem..."></textarea>
+        </div>
+        <div id="prefs-list"></div>
+      </div>
+      <div class="prefs-foot">
+        <button type="button" class="btn primary" id="prefs-download">⬇️ Stáhnout JSON pro agenta</button>
+        <button type="button" class="btn" id="prefs-copy">📋 Kopírovat JSON</button>
+        <label class="btn" style="cursor:pointer;">⬆️ Načíst JSON<input type="file" id="prefs-import" accept=".json,application/json" style="display:none;"></label>
+        <span class="prefs-msg" id="prefs-msg"></span>
+        <button type="button" class="btn danger" id="prefs-clear">🗑️ Vymazat výběr</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  const globalNoteEl = modal.querySelector('#prefs-global-note');
+  const listEl = modal.querySelector('#prefs-list');
+  const msgEl = modal.querySelector('#prefs-msg');
+
+  function showMsg(txt) {
+    msgEl.textContent = txt;
+    setTimeout(() => { if (msgEl.textContent === txt) msgEl.textContent = ''; }, 3500);
+  }
+
+  function renderModalList() {
+    const data = buildExportPayload();
+    if (document.activeElement !== globalNoteEl) {
+      globalNoteEl.value = prefs.globalNote || '';
+    }
+    if (data.summary.total_selected === 0) {
+      listEl.innerHTML = '<div class="prefs-empty">Zatím není nic vybráno.<br>U jakékoli <strong>varianty</strong>, <strong>ubytování</strong>, <strong>výletního místa</strong> nebo přímo v <strong>popupu na mapě</strong> klikni na <em>🤍 Líbí se</em> nebo vyber <em>★ 1–5 hvězdiček</em>.</div>';
+      return;
+    }
+    function renderGroup(title, arr, type) {
+      if (!arr.length) return '';
+      const itemsHtml = arr.map(it => {
+        const label = type === 'variant' ? (it.short_title || it.title || it.id) : (it.name || it.id);
+        let sub = '';
+        if (type === 'variant') sub = [it.country, it.budget_stay_total].filter(Boolean).join(' · ');
+        else if (type === 'accom') sub = [it.variant_title, it.place, it.price].filter(Boolean).join(' · ');
+        else sub = [it.variant_title, (it.days && it.days.length ? it.days.map(d => 'Den ' + d).join(', ') : ''), it.price].filter(Boolean).join(' · ');
+        let starsHtml = '';
+        for (let i = 1; i <= 5; i++) {
+          starsHtml += `<button type="button" class="rate-star${i <= it.stars ? ' on' : ''}" data-modal-rate="${i}" data-id="${escP(it.id)}" data-type="${type}" aria-label="${i} z 5">★</button>`;
+        }
+        const noteHtml = it.note ? `<span class="prefs-item-note">📝 ${escP(it.note)}</span>` : '';
+        return `<div class="prefs-item">`
+          + `<div class="prefs-item-info"><strong>${escP(label)}</strong><small>${escP(sub)}</small>${noteHtml}</div>`
+          + `<div class="prefs-item-actions"><span class="rate-stars">${starsHtml}</span>`
+          + `<button type="button" class="prefs-del" data-modal-del="${escP(it.id)}" title="Odebrat">×</button></div>`
+          + `</div>`;
+      }).join('');
+      return `<div class="prefs-group"><h4>${title} (${arr.length})</h4>${itemsHtml}</div>`;
+    }
+    listEl.innerHTML =
+      renderGroup('Varianty', data.variants, 'variant') +
+      renderGroup('Ubytování', data.accommodations, 'accom') +
+      renderGroup('Výletní místa', data.pois, 'poi');
+  }
+
+  function syncPrefsUI() {
+    let count = 0;
+    Object.keys(prefs.items).forEach(k => { if (prefs.items[k] && prefs.items[k].liked) count++; });
+    fab.classList.toggle('has-items', count > 0);
+    fab.textContent = count > 0 ? `⭐ Výběr (${count}) · Export JSON` : '⭐ Výběr (0)';
+
+    document.querySelectorAll('.rate-box[data-rate-id]').forEach(box => {
+      const id = box.dataset.rateId;
+      const st = prefs.items[id];
+      const liked = !!(st && st.liked);
+      const stars = liked ? (Number(st.stars) || 0) : 0;
+      box.classList.toggle('is-liked', liked);
+      const likeBtn = box.querySelector('.rate-like');
+      if (likeBtn) {
+        likeBtn.classList.toggle('active', liked);
+        likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        likeBtn.textContent = liked ? (stars > 0 ? `❤️ ${stars}/5` : '❤️ Vybráno') : '🤍 Líbí se';
+      }
+      box.querySelectorAll('.rate-star').forEach(sb => {
+        sb.classList.toggle('on', parseInt(sb.dataset.star, 10) <= stars);
+      });
+      const noteEl = box.querySelector('.rate-note');
+      if (noteEl && document.activeElement !== noteEl) {
+        noteEl.value = liked ? (st.note || '') : '';
+      }
+      const card = box.closest('.ac-card, .var-card, tr');
+      if (card) card.classList.toggle('is-liked', liked);
+    });
+
+    if (modal.classList.contains('open')) {
+      renderModalList();
+    }
+  }
+  window.syncPrefsUI = syncPrefsUI;
+
+  document.addEventListener('click', e => {
+    const likeBtn = e.target.closest('.rate-like');
+    if (likeBtn) {
+      e.stopPropagation();
+      const box = likeBtn.closest('.rate-box');
+      if (!box) return;
+      const id = box.dataset.rateId, type = box.dataset.rateType;
+      if (prefs.items[id] && prefs.items[id].liked) {
+        delete prefs.items[id];
+      } else {
+        prefs.items[id] = { type, liked: true, stars: 0, note: '' };
+      }
+      savePrefs();
+      syncPrefsUI();
+      return;
+    }
+
+    const starBtn = e.target.closest('.rate-box .rate-star');
+    if (starBtn) {
+      e.stopPropagation();
+      const box = starBtn.closest('.rate-box');
+      if (!box) return;
+      const id = box.dataset.rateId, type = box.dataset.rateType;
+      const n = parseInt(starBtn.dataset.star, 10);
+      const cur = prefs.items[id];
+      if (cur && cur.liked && cur.stars === n) {
+        cur.stars = 0;
+      } else {
+        prefs.items[id] = { type, liked: true, stars: n, note: cur ? (cur.note || '') : '' };
+      }
+      savePrefs();
+      syncPrefsUI();
+      return;
+    }
+
+    const modalStar = e.target.closest('[data-modal-rate]');
+    if (modalStar) {
+      const id = modalStar.dataset.id, type = modalStar.dataset.type;
+      const n = parseInt(modalStar.dataset.modalRate, 10);
+      const cur = prefs.items[id] || { type, liked: true, stars: 0, note: '' };
+      cur.liked = true;
+      cur.stars = (cur.stars === n) ? 0 : n;
+      prefs.items[id] = cur;
+      savePrefs();
+      syncPrefsUI();
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-modal-del]');
+    if (delBtn) {
+      e.stopPropagation();
+      delete prefs.items[delBtn.dataset.modalDel];
+      savePrefs();
+      syncPrefsUI();
+      return;
+    }
+  }, true);
+
+  document.addEventListener('input', e => {
+    const noteEl = e.target.closest('.rate-note');
+    if (noteEl) {
+      const box = noteEl.closest('.rate-box');
+      if (!box) return;
+      const id = box.dataset.rateId, type = box.dataset.rateType;
+      if (!prefs.items[id]) prefs.items[id] = { type, liked: true, stars: 0, note: '' };
+      prefs.items[id].note = noteEl.value;
+      savePrefs();
+    }
+  });
+
+  globalNoteEl.addEventListener('input', () => {
+    prefs.globalNote = globalNoteEl.value;
+    savePrefs();
+  });
+
+  fab.addEventListener('click', () => {
+    modal.classList.add('open');
+    renderModalList();
+  });
+  modal.querySelector('.prefs-close').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) modal.classList.remove('open'); });
+
+  modal.querySelector('#prefs-download').addEventListener('click', () => {
+    const json = JSON.stringify(buildExportPayload(), null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'dovolena-2027-vyber.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    showMsg('✅ Staženo dovolena-2027-vyber.json');
+  });
+
+  modal.querySelector('#prefs-copy').addEventListener('click', async () => {
+    const json = JSON.stringify(buildExportPayload(), null, 2);
+    try {
+      await navigator.clipboard.writeText(json);
+      showMsg('✅ Zkopírováno! Vlož do chatu.');
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = json;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showMsg('✅ Zkopírováno! Vlož do chatu.'); } catch (__) { showMsg('⚠️ Použij tlačítko Stáhnout JSON'); }
+      ta.remove();
+    }
+  });
+
+  modal.querySelector('#prefs-import').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || '{}'));
+        let added = 0;
+        if (typeof data.global_note === 'string') prefs.globalNote = data.global_note;
+        [['variants', 'variant'], ['accommodations', 'accom'], ['pois', 'poi']].forEach(([k, type]) => {
+          if (Array.isArray(data[k])) {
+            data[k].forEach(it => {
+              if (!it || !it.id) return;
+              prefs.items[it.id] = { type, liked: true, stars: Number(it.stars) || 0, note: String(it.note || '') };
+              added++;
+            });
+          }
+        });
+        savePrefs();
+        syncPrefsUI();
+        showMsg(`✅ Načteno ${added} položek`);
+      } catch (_) {
+        showMsg('⚠️ Neplatný JSON soubor');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  modal.querySelector('#prefs-clear').addEventListener('click', () => {
+    if (!Object.keys(prefs.items).length && !prefs.globalNote) return;
+    if (!window.confirm('Opravdu vymazat celý výběr a poznámky?')) return;
+    prefs = { items: {}, globalNote: '' };
+    savePrefs();
+    syncPrefsUI();
+    showMsg('Výběr vymazán');
+  });
+
+  window.addEventListener('storage', e => {
+    if (e.key === STORE_KEY) {
+      prefs = loadPrefs();
+      syncPrefsUI();
+    }
+  });
+
+  syncPrefsUI();
+})();
 """
 
 
@@ -2097,13 +3096,24 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
         "lat": PRAGUE[0], "lon": PRAGUE[1], "days": [1, 10],
         "price": "", "age": "", "desc": "Odjezd v neděli 18. 7. 2027, návrat v úterý 27. 7. 2027.",
         "gmaps": gmaps_url(*PRAGUE), "mapycz": mapycz_url(*PRAGUE),
-        "booking": None, "url": None, "urlLabel": None, "thumb": None,
+        "booking": None, "bookingDirect": None, "bookingQ": None, "airbnb": None, "holidu": None,
+        "availBadge": None, "url": None, "urlLabel": None, "thumb": thumbs.get("praha"), "photoUrl": None,
     })
+    z1_reg = v.get("z1_region", {"q": v["z1_label"], "slug": "Italy"})
+    z2_reg = v.get("z2_region", {"q": v["z2_label"], "slug": "Slovenia"})
+    z1_def_rooms = default_zone_rooms(v, "z1")
+    z2_def_rooms = default_zone_rooms(v, "z2")
     for ac in v["accommodations"]:
         z = ac["zone"]
         ac_emoji = z1_emoji if z == "z1" else z2_emoji
         ac_label = z1_legend if z == "z1" else z2_legend
         ac_days = list(range(1, transfer_day + 1)) if z == "z1" else list(range(transfer_day, 11))
+        ac_dates = z1_dates if z == "z1" else z2_dates
+        reg = z1_reg if z == "z1" else z2_reg
+        nr = ac.get("rooms", z1_def_rooms if z == "z1" else z2_def_rooms)
+        loc_key = ACCOM_LOCALITY_THUMBS.get(ac["id"])
+        fb_thumb = thumbs.get(loc_key) if loc_key else None
+        bk_href = booking_url(ac["booking_q"], z, z1_dates, z2_dates, no_rooms=nr, direct_url=ac.get("booking_direct"))
         markers.append({
             "id": ac["id"], "cat": z, "emoji": ac_emoji,
             "color": CAT_META[z][1], "catLabel": ac_label,
@@ -2112,10 +3122,18 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
             "days": ac_days,
             "price": ac["price"], "age": "",
             "desc": ac["desc"],
-            "gmaps": gmaps_url(ac["lat"], ac["lon"]),
+            "gmaps": gmaps_search_url(f"{ac['name']} {ac['place']}"),
             "mapycz": mapycz_url(ac["lat"], ac["lon"]),
-            "booking": booking_url(ac["booking_q"], z, z1_dates, z2_dates),
-            "url": ac["url"], "urlLabel": ac["url_label"] or "Oficiální web", "thumb": None,
+            "booking": bk_href,
+            "bookingDirect": ac.get("booking_direct"),
+            "bookingQ": ac["booking_q"],
+            "airbnb": airbnb_region_url(reg["slug"], ac_dates[0], ac_dates[1]),
+            "holidu": holidu_region_url(reg["slug"], ac_dates[0], ac_dates[1]),
+            "availBadge": ac.get("avail_badge"),
+            "roomsOverride": "rooms" in ac,
+            "url": ac["url"], "urlLabel": ac["url_label"] or "Oficiální web",
+            "thumb": fb_thumb,
+            "photoUrl": ac.get("photo_url"),
         })
     for p in v["pois"]:
         cat = p["cat"]
@@ -2127,8 +3145,10 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
             "price": p["price"], "age": p["age"], "desc": p["desc"],
             "gmaps": gmaps_url(p["lat"], p["lon"]),
             "mapycz": mapycz_url(p["lat"], p["lon"]),
-            "booking": None, "url": p["url"], "urlLabel": "Oficiální web" if p["url"] else None,
-            "thumb": thumbs.get(p["id"]),
+            "booking": None, "bookingDirect": None, "bookingQ": None, "airbnb": None, "holidu": None,
+            "availBadge": None,
+            "url": p["url"], "urlLabel": "Oficiální web" if p["url"] else None,
+            "thumb": thumbs.get(p["id"]), "photoUrl": None,
         })
 
     day_routes = []
@@ -2163,29 +3183,78 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
     }
     payload_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
+    # On-demand availability bar HTML
+    def render_avail_bar(zone: str) -> str:
+        dates = z1_dates if zone == "z1" else z2_dates
+        reg = z1_reg if zone == "z1" else z2_reg
+        nr = z1_def_rooms if zone == "z1" else z2_def_rooms
+        sel1 = " selected" if nr == 1 else ""
+        sel2 = " selected" if nr == 2 else ""
+        bk_reg = booking_region_url(reg["q"], dates[0], dates[1], nr)
+        ab_reg = airbnb_region_url(reg["slug"], dates[0], dates[1])
+        ho_reg = holidu_region_url(reg["slug"], dates[0], dates[1])
+        gm_reg = gmaps_search_url(f"ubytování {reg['q']}")
+        return f"""
+      <div class="avail-bar" data-zone="{zone}" data-region-q="{esc(reg['q'])}" data-region-slug="{esc(reg['slug'])}">
+        <div class="avail-controls">
+          <strong style="color:#0f172a;">🔎 Kontrola dostupnosti na přání:</strong>
+          <label>Od <input type="date" data-avail-in value="{dates[0]}"></label>
+          <label>Do <input type="date" data-avail-out value="{dates[1]}"></label>
+          <label>Jednotky <select data-avail-rooms>
+            <option value="1"{sel1}>1 celý dům / chalupa (8 os.)</option>
+            <option value="2"{sel2}>2 pokoje / rodiny (4+4)</option>
+          </select></label>
+        </div>
+        <div class="avail-links">
+          <a class="bk-reg" data-avail-bk href="{esc(bk_reg)}" target="_blank" rel="noopener">🔵 Booking – celá oblast (volná)</a>
+          <a class="ab-reg" data-avail-ab href="{esc(ab_reg)}" target="_blank" rel="noopener">🔴 Airbnb – celá oblast (8 os.)</a>
+          <a class="ho-reg" data-avail-ho href="{esc(ho_reg)}" target="_blank" rel="noopener">🟢 Holidu – domy &amp; chalupy (8 os.)</a>
+          <a href="{esc(gm_reg)}" target="_blank" rel="noopener">📍 Google Maps – oblast</a>
+        </div>
+        <p class="avail-hint">Změnou termínu nebo volby „1 celý dům / 2 pokoje“ se okamžitě přepočítají odkazy na Booking, Airbnb i Holidu (včetně karet níže). Google Hotels podporuje max. 6 hostů, proto zde používáme portály pro 8 osob.</p>
+      </div>"""
+
     # Accommodation cards HTML
     def render_ac_cards(zone: str) -> str:
         out = []
+        nr_def = z1_def_rooms if zone == "z1" else z2_def_rooms
         for ac in v["accommodations"]:
             if ac["zone"] != zone:
                 continue
+            nr = ac.get("rooms", nr_def)
+            bk_href = booking_url(ac["booking_q"], zone, z1_dates, z2_dates, no_rooms=nr, direct_url=ac.get("booking_direct"))
+            loc_key = ACCOM_LOCALITY_THUMBS.get(ac["id"])
+            fb_thumb = thumbs.get(loc_key) if loc_key else ""
+            photo_url = ac.get("photo_url")
+            main_img = photo_url or fb_thumb
+            badge_lbl = "📷 Oficiální web" if photo_url else "🗺️ Okolí (Wikimedia)"
+            if main_img:
+                fb_attr = f' data-fb="{esc(fb_thumb)}" onerror="this.onerror=null;if(this.dataset.fb)this.src=this.dataset.fb;"' if (photo_url and fb_thumb) else ""
+                ref_attr = ' referrerpolicy="no-referrer"' if photo_url else ""
+                photo_html = f'<div class="ac-photo"><img src="{esc(main_img)}" alt="{esc(ac["name"])}" loading="lazy"{ref_attr}{fb_attr}><span class="photo-badge">{badge_lbl}</span></div>'
+            else:
+                photo_html = ""
+            avail_html = f'<div class="ac-avail">{esc(ac["avail_badge"])}</div>' if ac.get("avail_badge") else ""
             links = [
                 f'<button type="button" class="loc" data-focus="{esc(ac["id"])}">📍 Ukázat na mapě</button>',
-                f'<a class="bk" href="{esc(booking_url(ac["booking_q"], zone, z1_dates, z2_dates))}" target="_blank" rel="noopener">Booking 2027 (8 os.)</a>',
+                f'<a class="bk" data-ac-id="{esc(ac["id"])}" href="{esc(bk_href)}" target="_blank" rel="noopener">Booking (tento objekt)</a>',
             ]
             if ac["url"]:
                 links.append(f'<a href="{esc(ac["url"])}" target="_blank" rel="noopener">🌐 {esc(ac["url_label"])}</a>')
             links.append(f'<a href="{esc(mapycz_url(ac["lat"], ac["lon"]))}" target="_blank" rel="noopener">Mapy.cz</a>')
-            links.append(f'<a href="{esc(gmaps_url(ac["lat"], ac["lon"]))}" target="_blank" rel="noopener">Google Maps</a>')
+            links.append(f'<a href="{esc(gmaps_search_url(ac["name"] + " " + ac["place"]))}" target="_blank" rel="noopener">Google Maps (fotky)</a>')
             ac_em = z1_emoji if zone == "z1" else z2_emoji
             out.append(f"""
             <article class="ac-card {zone}">
-              <div>
+              {photo_html}
+              <div class="ac-body">
                 <h4>{ac_em} {esc(ac["name"])}</h4>
                 <div class="muted">{esc(ac["place"])}</div>
+                {avail_html}
                 <div class="ac-price">{esc(ac["price"])}</div>
                 <p style="font-size:13.5px;margin:4px 0;">{esc(ac["desc"])}</p>
                 <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> {esc(ac["tip"])}</p>
+                {render_rate_box_html("accom", ac["id"])}
               </div>
               <div class="ac-links">{"".join(links)}</div>
             </article>""")
@@ -2204,8 +3273,24 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
           <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="{d['day']}">🗺️ Den {d['day']}</button><a class="btn btn-sm" style="text-decoration:none;" href="{esc(gm_dir)}" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
         </tr>""")
 
-    # Photo medallions strip under map
+    # Photo medallions strip under map (ALL accommodations + ALL POIs)
     medallions = []
+    for ac in v["accommodations"]:
+        loc_key = ACCOM_LOCALITY_THUMBS.get(ac["id"])
+        fb = thumbs.get(loc_key) if loc_key else ""
+        src = ac.get("photo_url") or fb
+        if not src:
+            continue
+        em = z1_emoji if ac["zone"] == "z1" else z2_emoji
+        fb_attr = f' data-fb="{esc(fb)}" onerror="this.onerror=null;if(this.dataset.fb)this.src=this.dataset.fb;"' if (ac.get("photo_url") and fb) else ""
+        ref_attr = ' referrerpolicy="no-referrer"' if ac.get("photo_url") else ""
+        sub_lbl = "✅ Volné" if ac.get("avail_badge") else ("Základna 1" if ac["zone"] == "z1" else "Základna 2")
+        medallions.append(
+            f'<button type="button" class="medallion" data-focus="{esc(ac["id"])}" title="{esc(ac["name"])}">'
+            f'<img src="{esc(src)}" alt="{esc(ac["name"])}" loading="lazy"{ref_attr}{fb_attr}>'
+            f'<b>{em} {esc(ac["name"])}</b>'
+            f'<small>{esc(sub_lbl)} · {esc(ac["place"].split(" (")[0])}</small></button>'
+        )
     for p in v["pois"]:
         th = thumbs.get(p["id"])
         if not th:
@@ -2221,7 +3306,7 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
         )
     medallion_html = (
         f'<div class="medallion-strip">{"".join(medallions)}</div>'
-        '<div class="muted" style="font-size:11px;margin-top:3px;">Fotografie: Wikimedia Commons (CC BY-SA) · kliknutím na medailonek skočí mapa na místo.</div>'
+        '<div class="muted" style="font-size:11px;margin-top:3px;">Fotomedailonky: oficiální weby ubytování + Wikimedia Commons (CC BY-SA) · najetím na ikonu v mapě se zobrazí náhled bez kliknutí, kliknutím skočí mapa na detail s odkazy.</div>'
         if medallions else ""
     )
 
@@ -2245,7 +3330,7 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
             day_lbl = ", ".join(f"Den {x}" for x in p["days"])
             rows.append(f"""
             <tr>
-              <td><strong>{esc(p["name"])}</strong><br><span class="muted">{esc(day_lbl)}</span></td>
+              <td><strong>{esc(p["name"])}</strong><br><span class="muted">{esc(day_lbl)}</span>{render_rate_box_html("poi", p["id"], compact=True)}</td>
               <td style="font-size:13.5px;">{esc(p["desc"])}</td>
               <td style="white-space:nowrap;font-size:13px;">{esc(p["price"])}<br><span class="muted">{esc(p["age"])}</span></td>
               <td><div style="display:flex;flex-wrap:wrap;gap:4px;">{"".join(links)}</div></td>
@@ -2284,6 +3369,10 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
     checklist_html = "".join(f"<li>{esc(item)}</li>" for item in v["checklist"])
 
     main_html = f"""
+  <div class="variant-rate-bar">
+    <span class="vr-label">⭐ Líbí se vám tato varianta? Ohodnoťte ji a vyberte konkrétní ubytování / místa (tlačítko Export JSON vpravo dole):</span>
+    {render_rate_box_html("variant", v["id"], inline=True)}
+  </div>
   <div class="kpi">
     <div class="g"><b>{esc(v["budget_stay_total"])}</b><small>Ubytování 9 nocí CELKEM (8 os., cíl ≤ 50 tis.)</small></div>
     <div class="b"><b>{esc(v["budget_act_fam"])}</b><small>Aktivity &amp; vstupy (1 rodina = 4 os.)</small></div>
@@ -2310,6 +3399,7 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
       <button type="button" class="btn btn-sm" data-prov="osm">OSM</button>
       <button type="button" class="btn btn-sm" data-prov="offline">Offline vektor</button>
       <button type="button" class="btn btn-sm active btn-borders">🚧 Hranice</button>
+      <button type="button" class="btn btn-sm active btn-photopins">🖼️ Fotopiny</button>
       <button type="button" class="btn kml btn-kml">⬇️ Stáhnout KML (Mapy.cz / Google Maps)</button>
     </div>
     <div class="map-canvas" aria-label="Interaktivní mapa varianty {esc(v['title'])}"></div>
@@ -2340,12 +3430,16 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
   <div class="tabpanel" data-panel="tab-ubyt" role="tabpanel">
     <section>
       <h2>Základna 1 — {esc(v["z1_label"])}</h2>
-      <p class="muted">Rozpočtový cíl: <strong>{esc(v["z1_target"])}</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>{esc(z1_date_text)}</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <p class="muted">Rozpočtový cíl: <strong>{esc(v["z1_target"])}</strong>. Výchozí termín: <strong>{esc(z1_date_text)}</strong>, 4 dospělí + 4 děti (13, 13, 14, 14 let), EUR.</p>
+      {f'<p class="note info" style="margin:8px 0;">{esc(v["z1_note"])}</p>' if v.get("z1_note") else ""}
+      {render_avail_bar("z1")}
       {render_ac_cards("z1")}
     </section>
     <section>
       <h2>Základna 2 — {esc(v["z2_label"])}</h2>
-      <p class="muted">Rozpočtový cíl: <strong>{esc(v["z2_target"])}</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>{esc(z2_date_text)}</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <p class="muted">Rozpočtový cíl: <strong>{esc(v["z2_target"])}</strong>. Výchozí termín: <strong>{esc(z2_date_text)}</strong>, 4 dospělí + 4 děti (13, 13, 14, 14 let), EUR.</p>
+      {f'<p class="note info" style="margin:8px 0;">{esc(v["z2_note"])}</p>' if v.get("z2_note") else ""}
+      {render_avail_bar("z2")}
       {render_ac_cards("z2")}
     </section>
   </div>
@@ -2384,7 +3478,7 @@ def build_variant_fragment(v: dict, routes_data: dict, thumbs: dict[str, str]) -
     return main_html, payload
 
 
-def build_variant_page(v: dict, routes_data: dict, thumbs: dict[str, str]) -> str:
+def build_variant_page(v: dict, routes_data: dict, thumbs: dict[str, str], prefs_catalog_json: str) -> str:
     main_html, payload = build_variant_fragment(v, routes_data, thumbs)
     payload_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f"""<!doctype html>
@@ -2407,6 +3501,8 @@ def build_variant_page(v: dict, routes_data: dict, thumbs: dict[str, str]) -> st
 <main>{main_html}</main>
 
 <script>
+const PREFS_CATALOG = {prefs_catalog_json};
+{PREFS_JS}
 {VEC_BASE_JS}
 {VARIANT_CONTROLLER_JS}
 const DATA = {payload_json};
@@ -2417,7 +3513,7 @@ mountVariantView(document.querySelector('main'), DATA);
 """
 
 
-def build_index_page(all_routes: dict, thumbs: dict[str, str]) -> str:
+def build_index_page(all_routes: dict, thumbs: dict[str, str], prefs_catalog_json: str) -> str:
     # Overview map payload with Prague + all routes (Praha -> Z1 -> Z2)
     overview_items = []
     for v in VARIANTS:
@@ -2457,17 +3553,18 @@ def build_index_page(all_routes: dict, thumbs: dict[str, str]) -> str:
         mini_html = f'<div class="mini-thumbs">{"".join(mini)}</div>' if mini else ""
         boat_line = f'<p style="font-size:13px;margin:2px 0;"><strong>40 HP člun:</strong> {esc(v["boat_summary"])}</p>' if v.get("boat_summary") else ""
         return f"""
-        <a class="var-card" href="{esc(v["file"])}" data-view="{esc(v["id"])}" style="border-top-color:{v["color"]};">
+        <article class="var-card" style="border-top-color:{v["color"]};">
           <span class="badge" style="background:{badge_bg};color:{badge_ink};">{esc(v["badge"])}</span>
-          <h3>{esc(v["short_title"])}</h3>
+          <a class="var-card-link" href="{esc(v["file"])}" data-view="{esc(v["id"])}"><h3>{esc(v["short_title"])}</h3></a>
           {mini_html}
           <div class="muted">{esc(v["country"])} · tam {r1["km"]} km (~{fmt_dur(r1["min"])}) · zpět {r10["km"]} km (~{fmt_dur(r10["min"])})</div>
           {boat_line}
           <p style="font-size:13.5px;margin:4px 0;"><strong>Adrenalin:</strong> {esc(v["lead_summary"])}</p>
           <p style="font-size:13.5px;margin:2px 0;"><strong>2. sv. válka:</strong> {esc(v["ww2_summary"])}</p>
           <p style="font-size:13.5px;margin:2px 0;"><strong>Ubytko (8 os.):</strong> {esc(v["budget_stay_total"])} · <strong>Aktivity (1 rod.):</strong> {esc(v["budget_act_fam"])}</p>
-          <span class="go" style="color:{v["color"]};">Otevřít mapu, trasy a 6 ubytování →</span>
-        </a>"""
+          {render_rate_box_html("variant", v["id"], compact=True)}
+          <a class="go" href="{esc(v["file"])}" data-view="{esc(v["id"])}" style="color:{v["color"]};text-decoration:none;">Otevřít mapu, trasy a 6 ubytování →</a>
+        </article>"""
 
     rev_variants = [v for v in VARIANTS if v.get("group") == "reversed"]
     orig_variants = [v for v in VARIANTS if v.get("group") != "reversed"]
@@ -2587,6 +3684,8 @@ def build_index_page(all_routes: dict, thumbs: dict[str, str]) -> str:
 {"".join(templates_html)}
 
 <script>
+const PREFS_CATALOG = {prefs_catalog_json};
+{PREFS_JS}
 {VEC_BASE_JS}
 {VARIANT_CONTROLLER_JS}
 const OVERVIEW = {overview_json};
@@ -2673,6 +3772,7 @@ function openView(vid, pushHash = true) {{
     detailEl.hidden = false;
     destroyDetail = mountVariantView(detailEl, ALL_VARIANT_DATA[target], {{ noHash: true }});
   }}
+  if (window.syncPrefsUI) window.syncPrefsUI();
   if (pushHash) {{
     try {{ history.replaceState(null, '', target === 'overview' ? '#overview' : '#' + target); }} catch (_) {{}}
   }}
@@ -2710,6 +3810,7 @@ def main() -> None:
     print("Stahuji / ověřuji náhledy z Wikimedia Commons...")
     thumbs = ensure_thumbnails()
     print(f"  -> k dispozici {len(thumbs)}/{len(THUMB_SOURCES)} fotomedailonků")
+    prefs_catalog_json = json.dumps(build_prefs_catalog(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     all_routes: dict[str, dict[int, dict]] = {}
     fallbacks = 0
 
@@ -2724,12 +3825,12 @@ def main() -> None:
         all_routes[v["id"]] = v_routes
         save_cache(cache)
 
-        html = build_variant_page(v, v_routes, thumbs)
+        html = build_variant_page(v, v_routes, thumbs, prefs_catalog_json)
         out_path = OUT_DIR / v["file"]
         out_path.write_text(html, encoding="utf-8")
         print(f"  -> {out_path.name} ({len(html)//1024} KB)")
 
-    index_html = build_index_page(all_routes, thumbs)
+    index_html = build_index_page(all_routes, thumbs, prefs_catalog_json)
     index_path = OUT_DIR / "index.html"
     index_path.write_text(index_html, encoding="utf-8")
     print(f"  -> index.html ({len(index_html)//1024} KB)")
