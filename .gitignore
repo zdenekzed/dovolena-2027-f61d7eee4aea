@@ -1,4 +1,3 @@
 __pycache__/
-build_maps.py
-routes_cache.json
 .DS_Store
+*.pyc
