@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Varianta 3: Lika / řeka Gacka + Severní Velebit &amp; Paklenica / Zrmanja (HR) — Mapa &amp; itinerář 2027</title>
+<style>
+:root {
+  --bg:#f6f7f9; --card:#fff; --ink:#1f2933; --muted:#616e7c; --line:#e4e7eb; --accent:#0b6e4f;
+  --ok-bg:#e6f4ee; --ok-ink:#0b6e4f; --warn-bg:#fff4e5; --warn-ink:#8a4b00;
+  --bad-bg:#fdecea; --bad-ink:#a12622; --info-bg:#e8f0fe; --info-ink:#1a4d9c;
+  --vio-bg:#f3e8ff; --vio:#7c3aed; --cyan-bg:#e0f2fe; --cyan-ink:#0e7490;
+}
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; max-width:100%; overflow-x:hidden; }
+body { font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--card); border-bottom:1px solid var(--line); padding:18px 28px 12px; max-width:100%; overflow-x:hidden; }
+header .crumb { font-size:12px; color:var(--muted); margin-bottom:2px; }
+header h1 { margin:0 0 4px; font-size:22px; line-height:1.25; }
+header p { margin:0 0 10px; color:var(--muted); max-width:960px; }
+nav.pages { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+nav.pages a { display:inline-flex; align-items:center; min-height:36px; padding:5px 12px; border:1px solid var(--line); border-radius:18px; color:var(--muted); text-decoration:none; font-weight:600; font-size:13px; background:#fff; transition:background .15s,color .15s,border-color .15s; }
+nav.pages a:hover { background:#f1f3f5; color:var(--ink); }
+nav.pages a.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+main { max-width:1320px; margin:0 auto; padding:18px 28px 64px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin-bottom:16px; }
+h2 { margin:0 0 10px; font-size:19px; }
+h3 { margin:14px 0 8px; font-size:15px; }
+p { margin:7px 0; }
+ul, ol { margin:6px 0; padding-left:20px; }
+li { margin:4px 0; }
+a { color:#1a4d9c; }
+.muted { color:var(--muted); font-size:13px; }
+.note { border-left:4px solid; padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
+.ok { background:var(--ok-bg); border-color:var(--accent); color:var(--ok-ink); }
+.warn { background:var(--warn-bg); border-color:#d97706; color:var(--warn-ink); }
+.info { background:var(--info-bg); border-color:#2563eb; color:var(--info-ink); }
+.kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin:10px 0 14px; }
+.kpi div { border:1px solid var(--line); border-radius:10px; padding:11px 14px; background:#fff; }
+.kpi b { display:block; font-size:20px; line-height:1.15; margin-bottom:2px; }
+.kpi small { color:var(--muted); font-size:12px; display:block; }
+.kpi .g b { color:var(--ok-ink); } .kpi .o b { color:var(--warn-ink); } .kpi .v b { color:var(--vio); } .kpi .b b { color:var(--info-ink); }
+
+/* Map section */
+.map-card { padding:14px 16px 16px; }
+.controls-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
+.controls-row .lbl { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; margin-right:4px; }
+.btn { font:inherit; font-size:13px; font-weight:600; min-height:36px; padding:4px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:background .15s,border-color .15s,color .15s; }
+.btn:hover { background:#f1f3f5; }
+.btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.day.active { background:#1f2933; border-color:#1f2933; color:#fff; }
+.btn.secondary { background:#f8fafc; }
+.btn.kml { background:var(--info-bg); border-color:#93c5fd; color:var(--info-ink); margin-left:auto; }
+.btn.kml:hover { background:#dbeafe; }
+.btn-sm { font-size:12px; min-height:32px; padding:3px 9px; border-radius:6px; }
+/* Interactive zero-CDN map */
+.map-canvas, #map { position:relative; width:100%; height:580px; border-radius:10px; border:1px solid var(--line); background:#cfe5f5; overflow:hidden; touch-action:none; cursor:grab; user-select:none; }
+.map-canvas.dragging, #map.dragging { cursor:grabbing; }
+.map-tiles, .map-vector, .map-borders-overlay, .map-routes, .map-markers { position:absolute; inset:0; width:100%; height:100%; }
+.map-tiles { overflow:hidden; pointer-events:none; }
+.map-tiles img { position:absolute; width:256px; height:256px; max-width:none; pointer-events:none; }
+.map-vector, .map-borders-overlay { pointer-events:none; }
+.map-routes { pointer-events:none; }
+.map-routes polyline.hit { pointer-events:stroke; cursor:pointer; }
+.map-markers { pointer-events:none; }
+.mk-btn { position:absolute; padding:0; margin:0; border:0; background:none; cursor:pointer; pointer-events:auto; transform:translate(-50%,-100%); z-index:4; }
+.mk-btn:hover, .mk-btn:focus-visible { z-index:9; outline:none; transform:translate(-50%,-100%) scale(1.14); }
+.map-zoom { position:absolute; top:10px; left:10px; z-index:12; display:flex; flex-direction:column; gap:4px; }
+.map-zoom button { width:34px; height:34px; border:1px solid rgba(0,0,0,.18); border-radius:8px; background:rgba(255,255,255,.95); color:var(--ink); font:700 18px/1 sans-serif; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; }
+.map-zoom button:hover { background:#fff; }
+.map-attrib { position:absolute; right:6px; bottom:4px; z-index:11; background:rgba(255,255,255,.82); padding:1px 6px; border-radius:4px; font-size:10.5px; color:#334155; pointer-events:none; }
+.map-tip { position:absolute; z-index:15; background:rgba(31,41,51,.93); color:#fff; font-size:12px; padding:4px 8px; border-radius:6px; pointer-events:none; max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none; box-shadow:0 2px 8px rgba(0,0,0,.22); }
+.map-popup { position:absolute; z-index:20; width:min(300px, calc(100% - 24px)); background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px 13px; box-shadow:0 8px 28px rgba(0,0,0,.22); font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; display:none; pointer-events:auto; cursor:auto; user-select:text; }
+.map-popup.open { display:block; }
+.pop-close { position:absolute; top:6px; right:8px; width:24px; height:24px; border:0; background:#f1f3f5; border-radius:50%; cursor:pointer; font:700 15px/1 sans-serif; color:#475569; }
+.pop-close:hover { background:#e2e8f0; color:#0f172a; }
+.map-status { margin-top:8px; font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
+.legend-bar { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); margin-top:6px; }
+.legend-item { display:inline-flex; align-items:center; gap:4px; }
+.dot { width:12px; height:12px; border-radius:50%; display:inline-block; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.2); }
+
+/* Custom map pins */
+.pin { width:32px; height:32px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.32); }
+.pin span { transform:rotate(45deg); font-size:15px; line-height:1; }
+.pin-sm { width:26px; height:26px; }
+.pin-sm span { font-size:13px; }
+.pop-cat { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; color:#fff; margin-bottom:4px; }
+.pop-title { font-weight:700; font-size:14.5px; margin:2px 24px 3px 0; color:var(--ink); }
+.pop-meta { font-size:12px; color:var(--muted); margin-bottom:5px; }
+.pop-desc { margin:4px 0 7px; color:#334155; }
+.pop-links { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.pop-links a { display:inline-flex; align-items:center; padding:3px 8px; border-radius:6px; background:#f1f3f5; color:#1a4d9c; text-decoration:none; font-size:12px; font-weight:600; border:1px solid var(--line); }
+.pop-links a:hover { background:#e2e8f0; }
+.pop-links a.bk { background:#003580; color:#fff; border-color:#003580; }
+.pop-links a.bk:hover { background:#00265c; }
+.pop-thumb { width:100%; height:118px; object-fit:cover; border-radius:7px; margin:2px 0 6px; display:block; border:1px solid var(--line); }
+
+/* Photo medallion strips */
+.medallion-strip { display:flex; gap:10px; overflow-x:auto; padding:10px 2px 4px; margin-top:8px; border-top:1px solid var(--line); }
+.medallion { flex:0 0 auto; width:146px; border:1px solid var(--line); border-radius:9px; padding:5px; background:#fff; cursor:pointer; text-align:left; font:inherit; color:var(--ink); transition:border-color .15s,box-shadow .15s,transform .15s; }
+.medallion:hover { border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.09); transform:translateY(-1px); }
+.medallion img { width:100%; height:72px; object-fit:cover; border-radius:6px; display:block; margin-bottom:4px; }
+.medallion b { display:block; font-size:11.5px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.medallion small { display:block; font-size:10.5px; color:var(--muted); }
+.mini-thumbs { display:flex; gap:4px; margin:5px 0 2px; }
+.mini-thumbs img { width:44px; height:32px; object-fit:cover; border-radius:5px; border:1px solid var(--line); display:block; }
+
+/* Sticky tabs */
+.tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:6px 0 14px; position:sticky; top:0; z-index:10; background:var(--bg); padding:6px 0 0; }
+.tabs button { font:inherit; font-size:14px; font-weight:600; min-height:40px; border:0; background:none; color:var(--muted); padding:8px 14px; cursor:pointer; border-bottom:3px solid transparent; }
+.tabs button:hover { color:var(--ink); }
+.tabs button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); }
+.tabpanel[hidden] { display:none; }
+
+/* Cards & Tables */
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:10px; }
+.ac-card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; }
+.ac-card.z1 { border-top:4px solid #0b6e4f; }
+.ac-card.z2 { border-top:4px solid #7c3aed; }
+.ac-card h4 { margin:0 0 2px; font-size:15.5px; }
+.ac-price { display:inline-block; font-size:12.5px; font-weight:700; padding:2px 8px; border-radius:10px; margin:6px 0; background:#f1f3f5; color:var(--ink); }
+.ac-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.ac-links a, .ac-links button { font:inherit; font-size:12.5px; font-weight:600; min-height:34px; padding:4px 9px; border-radius:6px; border:1px solid var(--line); background:#fff; color:#1a4d9c; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.ac-links a:hover, .ac-links button:hover { background:#f1f3f5; }
+.ac-links a.bk { background:#003580; border-color:#003580; color:#fff; }
+.ac-links a.bk:hover { background:#00265c; }
+.ac-links button.loc { background:var(--ok-bg); border-color:#9ccfb8; color:var(--ok-ink); }
+.ac-links button.loc:hover { background:#d1fae5; }
+
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { background:#f1f3f5; font-weight:600; white-space:nowrap; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:10px; color:#fff; white-space:nowrap; }
+.var-card { border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:#fff; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; gap:6px; border-top:5px solid var(--accent); transition:box-shadow .15s, transform .15s; }
+.var-card:hover { box-shadow:0 6px 18px rgba(0,0,0,.08); transform:translateY(-2px); }
+.var-card .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; align-self:flex-start; }
+.var-card h3 { margin:2px 0; font-size:17px; }
+.var-card .go { margin-top:auto; padding-top:8px; font-weight:700; font-size:13.5px; color:var(--accent); }
+
+@media (max-width:720px) {
+  header { padding:14px 14px 10px; }
+  header h1 { font-size:18px; overflow-wrap:anywhere; }
+  header p { font-size:13.5px; }
+  nav.pages a { font-size:12px; padding:4px 10px; }
+  main { padding:10px 10px 44px; max-width:100vw; }
+  section { padding:12px 12px; }
+  .kpi { grid-template-columns:1fr 1fr; gap:8px; }
+  .kpi div { padding:9px 10px; min-width:0; }
+  .kpi b { font-size:16px; overflow-wrap:anywhere; }
+  .controls-row { max-width:100%; }
+  .controls-row .btn { font-size:12px; padding:4px 8px; }
+  .map-canvas, #map { height:400px; }
+  .btn, nav.pages a, .tabs button { min-height:38px; }
+  .tabs button { font-size:13px; padding:6px 10px; }
+  .btn.kml { margin-left:0; width:100%; justify-content:center; }
+  .cards-grid { grid-template-columns:1fr; }
+  .map-status { flex-direction:column; align-items:flex-start; }
+  .legend-bar { gap:6px; font-size:11.5px; }
+}
+@media print {
+  .controls-row, .tabs, nav.pages { display:none; }
+  .tabpanel[hidden] { display:block !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="crumb">Letní dovolená 2027 · 8 osob autem z Prahy · HR (100 % EU / Schengen)</div>
+  <h1>Varianta 3: Lika / řeka Gacka + Severní Velebit &amp; Paklenica / Zrmanja (HR)</h1>
+  <p>Ne 18. 7. – Út 27. 7. 2027 · 10 dní / 9 nocí · 8 osob · nejlevnější ubytování, kajak safari Zrmanja, vrak z r. 1944 v zátoce Zavratnica a bunkr v Paklenici.</p>
+  <nav class="pages"><a href="index.html">Přehled 8 variant</a><a href="varianta-a-grado-julske-alpy.html">A · Grado → Julské Alpy</a><a href="varianta-b-duino-bohinj-rupnik.html">B · Duino → Bohinj &amp; Rupnik. l. ⭐</a><a href="varianta-c-caorle-osttirol-dolomity.html">C · Caorle → Osttirol &amp; Dolomity</a><a href="varianta-d-delta-po-trentino.html">D · Delta del Po → Trentino</a><a href="varianta-1-furlansko.html">1 · Furlansko</a><a href="varianta-2-gorski-kotar-pivka.html">2 · Gorski Kotar + Pivka ⭐</a><a href="varianta-3-lika-gacka-paklenica.html" class="active">3 · Lika / Gacka + Paklenica</a><a href="varianta-4-istrie-kamenjak.html">4 · Vnitrozemí Istrie</a></nav>
+</header>
+
+<main>
+  <div class="kpi">
+    <div class="g"><b>34–45 tis. Kč</b><small>Ubytování 9 nocí CELKEM (8 os., cíl ≤ 50 tis.)</small></div>
+    <div class="b"><b>8,5–13 tis. Kč</b><small>Aktivity &amp; vstupy (1 rodina = 4 os.)</small></div>
+    <div class="v"><b>896.3 km · ~10 h 06 min</b><small>Tam Praha → Z1 · zpět 785.9 km (~9 h 05 min)</small></div>
+    <div class="o"><b>~846 km výlety</b><small>Součet denních tras Dny 2–9 na místě</small></div>
+  </div>
+
+  <section class="map-card">
+    <div class="controls-row">
+      <span class="lbl">Filtr:</span>
+      <button type="button" class="btn active" data-cat="all">Vše</button><button type="button" class="btn" data-cat="accom">🏠☕ Ubytování (6)</button><button type="button" class="btn" data-cat="adrenalin">🌊 Canyoning / Kajaky</button><button type="button" class="btn" data-cat="hrad">🏰 Hrady</button><button type="button" class="btn" data-cat="ww2">🪖 2. sv. válka</button><button type="button" class="btn" data-cat="priroda">⛰️ Hory &amp; jezera</button><button type="button" class="btn" data-cat="more">🏖️ Moře</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Den &amp; trasa:</span>
+      <button type="button" class="btn day active" data-day="all">Celý pobyt</button><button type="button" class="btn day" data-day="1">Den 1</button><button type="button" class="btn day" data-day="2">Den 2</button><button type="button" class="btn day" data-day="3">Den 3</button><button type="button" class="btn day" data-day="4">Den 4</button><button type="button" class="btn day" data-day="5">Den 5</button><button type="button" class="btn day" data-day="6">Den 6</button><button type="button" class="btn day" data-day="7">Den 7</button><button type="button" class="btn day" data-day="8">Den 8</button><button type="button" class="btn day" data-day="9">Den 9</button><button type="button" class="btn day" data-day="10">Den 10</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Pohled:</span>
+      <button type="button" class="btn secondary btn-region">📍 Region</button>
+      <button type="button" class="btn secondary btn-prague">🇨🇿 Celá trasa z Prahy</button>
+      <span class="lbl" style="margin-left:8px;">Podklad:</span>
+      <button type="button" class="btn btn-sm active" data-prov="esri">Esri</button>
+      <button type="button" class="btn btn-sm" data-prov="topo">Topo</button>
+      <button type="button" class="btn btn-sm" data-prov="osm">OSM</button>
+      <button type="button" class="btn btn-sm" data-prov="offline">Offline vektor</button>
+      <button type="button" class="btn btn-sm active btn-borders">🚧 Hranice</button>
+      <button type="button" class="btn kml btn-kml">⬇️ Stáhnout KML (Mapy.cz / Google Maps)</button>
+    </div>
+    <div class="map-canvas" aria-label="Interaktivní mapa varianty Varianta 3: Lika / řeka Gacka + Severní Velebit &amp; Paklenica / Zrmanja (HR)"></div>
+    <div class="map-status">
+      <span class="status-text">Zobrazen celý pobyt — klikni na špendlík pro odkazy na Booking, Mapy.cz a Google Maps.</span>
+      <span class="muted">Reálné silniční trasy z OSRM + vestavěná offline mapa (funguje i bez internetu)</span>
+    </div>
+    <div class="legend-bar">
+      <span class="legend-item"><span class="dot" style="background:#0b6e4f"></span>Ubytování Z1 (6 nocí)</span>
+      <span class="legend-item"><span class="dot" style="background:#7c3aed"></span>Ubytování Z2 (3 noci, snídaně)</span>
+      <span class="legend-item"><span class="dot" style="background:#2563eb"></span>Canyoning / Kajaky / Zipline</span>
+      <span class="legend-item"><span class="dot" style="background:#d97706"></span>Hrady</span>
+      <span class="legend-item"><span class="dot" style="background:#a12622"></span>2. sv. válka</span>
+      <span class="legend-item"><span class="dot" style="background:#15803d"></span>Hory &amp; jezera</span>
+      <span class="legend-item"><span class="dot" style="background:#0891b2"></span>Moře</span>
+      <span class="legend-item"><span style="display:inline-block;width:18px;border-top:2.5px dashed #be123c;"></span>Státní hranice</span>
+    </div>
+    <div class="medallion-strip"><button type="button" class="medallion" data-focus="v3-p-paklenica" title="NP Paklenica &amp; podzemní bunkr („Underground Secrets“)"><img src="img/v3-p-paklenica.jpg" alt="NP Paklenica &amp; podzemní bunkr" loading="lazy"><b>🪖 NP Paklenica &amp; podzemní bunkr</b><small>Den 2, Den 6</small></button><button type="button" class="medallion" data-focus="v3-p-zrmanja" title="Kajak / kanoe safari v kaňonu řeky Zrmanja"><img src="img/v3-p-zrmanja.jpg" alt="Kajak / kanoe safari v kaňonu řeky Zrmanja" loading="lazy"><b>🌊 Kajak / kanoe safari v kaňonu řeky Zrmanja</b><small>Den 3</small></button><button type="button" class="medallion" data-focus="v3-p-pag" title="Ostrov Pag (most zdarma) &amp; solivary"><img src="img/v3-p-pag.jpg" alt="Ostrov Pag" loading="lazy"><b>🏖️ Ostrov Pag</b><small>Den 4</small></button><button type="button" class="medallion" data-focus="v3-p-nin" title="Historický Nin (večerní prohlídka)"><img src="img/v3-p-nin.jpg" alt="Historický Nin" loading="lazy"><b>🏖️ Historický Nin</b><small>Den 4</small></button><button type="button" class="medallion" data-focus="v3-p-nehaj" title="Pevnost Nehaj (Senj)"><img src="img/v3-p-nehaj.jpg" alt="Pevnost Nehaj" loading="lazy"><b>🏰 Pevnost Nehaj</b><small>Den 8</small></button><button type="button" class="medallion" data-focus="v3-p-velebit" title="NP Severní Velebit — Premužićeva staza"><img src="img/v3-p-velebit.jpg" alt="NP Severní Velebit" loading="lazy"><b>⛰️ NP Severní Velebit</b><small>Den 9</small></button></div><div class="muted" style="font-size:11px;margin-top:3px;">Fotografie: Wikimedia Commons (CC BY-SA) · kliknutím na medailonek skočí mapa na místo.</div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Podrobnosti varianty">
+    <button type="button" role="tab" aria-selected="true" data-tab="tab-ubyt">A · Ubytování (6 míst s odkazy)</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-itin">B · Itinerář &amp; trasy autem</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-mista">C · Místa, hrady &amp; 2. sv. válka</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-budget">D · Rozpočet &amp; rezervace</button>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-ubyt" role="tabpanel">
+    <section>
+      <h2>Základna 1 — Zázemí Paklenice / kaňon Zrmanja (6 nocí: Ne 18. 7. – So 24. 7., vlastní vaření)</h2>
+      <p class="muted">Rozpočtový cíl: <strong>21 000 – 28 000 Kč celkem za 8 os. (cca 140–190 €/noc — vyhnout se drahým vilám u pláže)</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>18.–24. 7. 2027</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <div class="cards-grid">
+            <article class="ac-card z1">
+              <div>
+                <h4>🏠 Holiday house Tunjarice</h4>
+                <div class="muted">Obrovac (u kaňonu Zrmanja)</div>
+                <div class="ac-price">~140–190 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Klidný samostatný dům ve vnitrozemí pár minut od kaňonu řeky Zrmanja a ~20 min od moře i vstupu do NP Paklenica.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Přímý dotaz na check-in v neděli a konfiguraci postelí pro 8 osob.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v3-z1-1">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Holiday+house+Tunjarice+Obrovac&amp;checkin=2027-07-18&amp;checkout=2027-07-24&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=15.68190&amp;y=44.19860&amp;z=14&amp;source=coor&amp;id=15.68190,44.19860" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.19860,15.68190" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z1">
+              <div>
+                <h4>🏠 Cozy Home In Obrovac With A Panoramic View</h4>
+                <div class="muted">Obrovac</div>
+                <div class="ac-price">~145–195 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Soukromý prázdninový dům s panoramatickým výhledem na hory a kaňon, kuchyní a terasou úplně mimo pobřežní davy.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Ověřit konečnou cenu za 6 nocí vč. závěrečného úklidu.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v3-z1-2">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Cozy+Home+In+Obrovac+With+A+Panoramic+View&amp;checkin=2027-07-18&amp;checkout=2027-07-24&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=15.68440&amp;y=44.20190&amp;z=14&amp;source=coor&amp;id=15.68440,44.20190" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.20190,15.68440" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z1">
+              <div>
+                <h4>🏠 Villa Bonaluz</h4>
+                <div class="muted">Starigrad-Paklenica</div>
+                <div class="ac-price">~160–205 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Moderní 3ložnicový dům se sezónním bazénem, vířivkou a venkovním krbem blízko NP Paklenica. (Pro víc prostoru a ještě nižší cenu lze 6 nocí přehodit do údolí Gacka: Villa Nikšić, Holiday House Marija či Kuća za odmor Klasan za ~130–190 €/noc.)</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Vyhnout se drahým beachfront vilám u pláže (350+ €/noc); ověřit kapacitu 8 os.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v3-z1-3">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Villa+Bonaluz+Starigrad+Paklenica&amp;checkin=2027-07-18&amp;checkout=2027-07-24&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=15.43830&amp;y=44.29720&amp;z=14&amp;source=coor&amp;id=15.43830,44.29720" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.29720,15.43830" target="_blank" rel="noopener">Google Maps</a></div>
+            </article></div>
+    </section>
+    <section>
+      <h2>Základna 2 — Údolí řeky Gacka / Otočac (3 noci: So 24. 7. – Út 27. 7., se snídaní)</h2>
+      <p class="muted">Rozpočtový cíl: <strong>13 000 – 17 000 Kč celkem za 8 os. (cca 175–225 €/noc — nejlevnější snídaně)</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>24.–27. 7. 2027</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <div class="cards-grid">
+            <article class="ac-card z2">
+              <div>
+                <h4>☕ Guest House Gacka Rogić</h4>
+                <div class="muted">Otočac / Gacka</div>
+                <div class="ac-price">~175–220 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Klidný rodinný penzion u křišťálové řeky Gacka s možností domácí snídaně a rychlým výjezdem k zátoce Zavratnica (~45 min) i na Severní Velebit.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Rezervovat 2 rodinné pokoje / apartmány.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v3-z2-1">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Guest+House+Gacka+Rogic+Otocac&amp;checkin=2027-07-24&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=15.23750&amp;y=44.86920&amp;z=14&amp;source=coor&amp;id=15.23750,44.86920" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.86920,15.23750" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z2">
+              <div>
+                <h4>☕ Guest House Domig</h4>
+                <div class="muted">Otočac / Gacka</div>
+                <div class="ac-price">~175–225 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Rodinné ubytování v zeleném údolí Liky se snídaní a klidným okolím (2 rodinné pokoje vedle sebe).</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Výborný výchozí bod na úterní krátký návrat do Prahy (~7,5 h).</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v3-z2-2">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Guest+House+Domig+Otocac&amp;checkin=2027-07-24&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=15.24170&amp;y=44.86690&amp;z=14&amp;source=coor&amp;id=15.24170,44.86690" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.86690,15.24170" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z2">
+              <div>
+                <h4>☕ Gacka idila / Gacka idila 2</h4>
+                <div class="muted">Otočac / Gacka</div>
+                <div class="ac-price">~165–210 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Tiché venkovské ubytování přímo u řeky a zeleně (žádný hotel). Snídani ověřit / domluvit předem s majitelem. (Alternativa: Gacka-Beautiful Place in Nature.)</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Předem písemně potvrdit zajištění snídaně pro 8 osob.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v3-z2-3">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Gacka+idila+Otocac&amp;checkin=2027-07-24&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=15.27640&amp;y=44.85560&amp;z=14&amp;source=coor&amp;id=15.27640,44.85560" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.85560,15.27640" target="_blank" rel="noopener">Google Maps</a></div>
+            </article></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-itin" role="tabpanel" hidden>
+    <section>
+      <h2>10denní itinerář &amp; reálné silniční trasy (OSRM)</h2>
+      <p class="note info"><strong>Cesta autem:</strong> Vídeň → Maribor → Záhřeb → A1 na sjezd Maslenica / Obrovac · most na Pag zdarma. Kliknutím na <strong>Den N</strong> vpravo se mapa přepne na trasu a body daného dne.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Den</th><th>Plán</th><th class="num">Trasa autem (tam / okruh)</th><th>Mapa</th></tr></thead>
+        <tbody>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 1</strong><br><span class="muted">Ne 18. 7.</span></td>
+          <td><span class="pill" style="background:#1f2933;">Příjezd do Obrovace / Starigradu</span><br><span style="font-size:13.5px;">Příjezd po dálnici (~8–8,5 h), ubytování, podvečerní moře a zřícenina Večka kula.</span></td>
+          <td class="num">896.3 km · ~10 h 06 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="1">🗺️ Den 1</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/50.07550,14.43780/44.19860,15.68190" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 2</strong><br><span class="muted">Po 19. 7.</span></td>
+          <td><span class="pill" style="background:#0b6e4f;">NP Paklenica &amp; podzemní bunkr</span><br><span style="font-size:13.5px;">Túra v kaňonu Velika Paklenica + prohlídka podzemního bunkru „Underground Secrets of Paklenica“ (5 € / 2,50 €).</span></td>
+          <td class="num">75.1 km · ~1 h 37 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="2">🗺️ Den 2</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/44.19860,15.68190/44.31640,15.46310/44.19860,15.68190" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 3</strong><br><span class="muted">Út 20. 7.</span></td>
+          <td><span class="pill" style="background:#2563eb;">Kajak safari Zrmanja &amp; hrad Novigrad</span><br><span style="font-size:13.5px;">Kajak / kanoe safari v kaňonu řeky Zrmanja (35–55 €/os., od 6 let) + odpolední koupání a hrad Novigrad.</span></td>
+          <td class="num">86.4 km · ~1 h 52 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="3">🗺️ Den 3</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/44.19860,15.68190/44.15830,15.85060/44.18190,15.54890/44.19860,15.68190" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 4</strong><br><span class="muted">St 21. 7.</span></td>
+          <td><span class="pill" style="background:#d97706;">Ostrov Pag &amp; večerní Nin</span><br><span style="font-size:13.5px;">Přes bezplatný most na ostrov Pag (skalnaté zátoky, solivary) + večerní historický Nin.</span></td>
+          <td class="num">138.2 km · ~2 h 31 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="4">🗺️ Den 4</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/44.19860,15.68190/44.32640,15.25810/44.24140,15.17830/44.19860,15.68190" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 5</strong><br><span class="muted">Čt 22. 7.</span></td>
+          <td><span class="pill" style="background:#0891b2;">Tulove Grede / Majstorska cesta</span><br><span style="font-size:13.5px;">Vyhlídková horská cesta přes Tulove Grede s výhledy na moře + odpolední koupání.</span></td>
+          <td class="num">39.0 km · ~1 h 03 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="5">🗺️ Den 5</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/44.19860,15.68190/44.26080,15.65030/44.19860,15.68190" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 6</strong><br><span class="muted">Pá 23. 7.</span></td>
+          <td><span class="pill" style="background:#15803d;">Volnější den / lezení v Paklenici</span><br><span style="font-size:13.5px;">Skalní lezení s instruktorem v NP Paklenica nebo odpočinek u bazénu a večerní gril.</span></td>
+          <td class="num">75.1 km · ~1 h 37 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="6">🗺️ Den 6</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/44.19860,15.68190/44.31640,15.46310/44.19860,15.68190" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 7</strong><br><span class="muted">So 24. 7.</span></td>
+          <td><span class="pill" style="background:#7c3aed;">Přesun do údolí Gacka + Tesla</span><br><span style="font-size:13.5px;">Přesun ~1,5 h na sever do Otočace, cestou Muzeum Nikoly Tesly (Smiljan) a prameny Gacky (Sinac, vodní mlýny). Check-in se snídaní.</span></td>
+          <td class="num">154.5 km · ~2 h 35 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="7">🗺️ Den 7</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/44.19860,15.68190/44.56080,15.31250/44.81940,15.35360/44.86920,15.23750" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 8</strong><br><span class="muted">Ne 25. 7.</span></td>
+          <td><span class="pill" style="background:#a12622;">Zavratnica (vrak 1944) &amp; pevnost Nehaj</span><br><span style="font-size:13.5px;">Šnorchlování nad potopeným vrakem z r. 1944 v zátoce Zavratnica (5 €/os.) + odpoledne uskocká pevnost Nehaj v Senji.</span></td>
+          <td class="num">166.0 km · ~3 h 29 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="8">🗺️ Den 8</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/44.86920,15.23750/44.70030,14.89920/44.98750,14.90440/44.86920,15.23750" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 9</strong><br><span class="muted">Po 26. 7.</span></td>
+          <td><span class="pill" style="background:#db2777;">NP Severní Velebit &amp; kajaky Gacka</span><br><span style="font-size:13.5px;">Hřebenovka Premužićeva staza (~1 500 m, výhledy na ostrovy) + odpolední průhledné kajaky na řece Gacka.</span></td>
+          <td class="num">111.4 km · ~2 h 48 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="9">🗺️ Den 9</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/44.86920,15.23750/44.81470,14.97420/44.81940,15.35360/44.86920,15.23750" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 10</strong><br><span class="muted">Út 27. 7.</span></td>
+          <td><span class="pill" style="background:#475569;">Hrad Sokolac &amp; návrat do Prahy (~7,5 h)</span><br><span style="font-size:13.5px;">Po snídani krátká zastávka u hradu Sokolac (Brinje) u dálnice a návrat do Prahy mimo víkendové kolony.</span></td>
+          <td class="num">785.9 km · ~9 h 05 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="10">🗺️ Den 10</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/44.86920,15.23750/45.00280,15.13060/50.07550,14.43780" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-mista" role="tabpanel" hidden>
+    <section>
+      <h2>Kam jít — podle kategorií</h2>
+      <p class="muted">Kliknutím na <strong>Na mapu</strong> odroluješ k mapě a otevřeš detail místa s navigací.</p>
+      
+        <h3><span class="pill" style="background:#2563eb;">🌊 Canyoning / Kajaky / Zipline</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Kajak / kanoe safari v kaňonu řeky Zrmanja</strong><br><span class="muted">Den 3</span></td>
+              <td style="font-size:13.5px;">Travertinové vodopády, peřeje a průzračná voda v hlubokém kaňonu (operátoři např. Raftrek / Split Adventure). Není klasický alpský canyoning se slaňováním.</td>
+              <td style="white-space:nowrap;font-size:13px;">~35–55 €/os.<br><span class="muted">OK od 6 let</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-zrmanja">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.85060&amp;y=44.15830&amp;z=14&amp;source=coor&amp;id=15.85060,44.15830" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.15830,15.85060" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Prameny řeky Gacka (Sinac) &amp; průhledné kajaky</strong><br><span class="muted">Den 7, Den 9</span></td>
+              <td style="font-size:13.5px;">Staré vodní mlýny na krasových pramenech a pádlování na průhledných kajacích v průzračné řece.</td>
+              <td style="white-space:nowrap;font-size:13px;">Dle půjčovny<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-sinac">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.35360&amp;y=44.81940&amp;z=14&amp;source=coor&amp;id=15.35360,44.81940" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.81940,15.35360" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#a12622;">🪖 2. světová válka</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>NP Paklenica &amp; podzemní bunkr („Underground Secrets“)</strong><br><span class="muted">Den 2, Den 6</span></td>
+              <td style="font-size:13.5px;">Dramatický kaňon Velika Paklenica (túry, lezení s instruktorem) a tajný podzemní komplex tunelů vyražený v 50. letech přímo ve skále (příjemný chládek ~15 °C).</td>
+              <td style="white-space:nowrap;font-size:13px;">NP 5–10 € + bunkr 5 € / 2,50 €<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-paklenica">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.46310&amp;y=44.31640&amp;z=14&amp;source=coor&amp;id=15.46310,44.31640" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.31640,15.46310" target="_blank" rel="noopener">Google Maps</a><a href="https://www.np-paklenica.hr/" target="_blank" rel="noopener">Web</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Zátoka Zavratnica — vrak z r. 1944 (šnorchlování)</strong><br><span class="muted">Den 8</span></td>
+              <td style="font-size:13.5px;">Křišťálový fjord pod PP Velebit s potopeným německým výsadkovým člunem z 2. sv. války v malé hloubce — dá se nad ním přímo šnorchlovat!</td>
+              <td style="white-space:nowrap;font-size:13px;">5 €/os. (děti &lt;7 zdarma)<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-zavratnica">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=14.89920&amp;y=44.70030&amp;z=14&amp;source=coor&amp;id=14.89920,44.70030" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.70030,14.89920" target="_blank" rel="noopener">Google Maps</a><a href="https://pp-velebit.hr/" target="_blank" rel="noopener">Web</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#d97706;">🏰 Hrady &amp; pevnosti</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Zřícenina Večka kula</strong><br><span class="muted">Den 1</span></td>
+              <td style="font-size:13.5px;">Středověká obranná věž přímo u moře u Starigradu — pěkná podvečerní zastávka po příjezdu.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-vecka">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.45190&amp;y=44.28690&amp;z=14&amp;source=coor&amp;id=15.45190,44.28690" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.28690,15.45190" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Hrad Novigrad (u Zadaru)</strong><br><span class="muted">Den 3</span></td>
+              <td style="font-size:13.5px;">Malebný hrad tyčící se nad zátokou Novigradského moře hned po návratu z kajaků na Zrmanji.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma / nízké vstupné<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-novigrad">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.54890&amp;y=44.18190&amp;z=14&amp;source=coor&amp;id=15.54890,44.18190" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.18190,15.54890" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Pevnost Nehaj (Senj)</strong><br><span class="muted">Den 8</span></td>
+              <td style="font-size:13.5px;">Legendární uskocká pevnost z r. 1558 na kopci nad mořem a ostrovy.</td>
+              <td style="white-space:nowrap;font-size:13px;">Nízké vstupné<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-nehaj">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=14.90440&amp;y=44.98750&amp;z=14&amp;source=coor&amp;id=14.90440,44.98750" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.98750,14.90440" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Hrad Sokolac (Brinje)</strong><br><span class="muted">Den 10</span></td>
+              <td style="font-size:13.5px;">Gotická zřícenina přímo u dálnice — ideální krátká zastávka na cestě domů do Prahy.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma / nízké vstupné<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-sokolac">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.13060&amp;y=45.00280&amp;z=14&amp;source=coor&amp;id=15.13060,45.00280" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.00280,15.13060" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#15803d;">⛰️ Hory, soutěsky &amp; jezera</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Tulove Grede / Majstorska cesta</strong><br><span class="muted">Den 5</span></td>
+              <td style="font-size:13.5px;">Ikonický vyhlídkový horský průsmyk s panoramatickými pohledy na moře a vnitrozemí.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-tulove">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.65030&amp;y=44.26080&amp;z=14&amp;source=coor&amp;id=15.65030,44.26080" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.26080,15.65030" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Muzeum Nikoly Tesly (Smiljan)</strong><br><span class="muted">Den 7</span></td>
+              <td style="font-size:13.5px;">Rodný dům a interaktivní technická expozice vynálezce Nikoly Tesly cestou do údolí Gacka.</td>
+              <td style="white-space:nowrap;font-size:13px;">Nízké vstupné<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-tesla">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.31250&amp;y=44.56080&amp;z=14&amp;source=coor&amp;id=15.31250,44.56080" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.56080,15.31250" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>NP Severní Velebit — Premužićeva staza</strong><br><span class="muted">Den 9</span></td>
+              <td style="font-size:13.5px;">Legendární vysokohorská hřebenovka v ~1 500 m s chladným vzduchem a výhledy na moře a ostrovy.</td>
+              <td style="white-space:nowrap;font-size:13px;">Vstupné do NP<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-velebit">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=14.97420&amp;y=44.81470&amp;z=14&amp;source=coor&amp;id=14.97420,44.81470" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.81470,14.97420" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#0891b2;">🏖️ Moře &amp; zátoky</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Ostrov Pag (most zdarma) &amp; solivary</strong><br><span class="muted">Den 4</span></td>
+              <td style="font-size:13.5px;">Skalnaté zátoky, měsíční krajina a tradiční výroba soli.</td>
+              <td style="white-space:nowrap;font-size:13px;">Most zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-pag">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.25810&amp;y=44.32640&amp;z=14&amp;source=coor&amp;id=15.25810,44.32640" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.32640,15.25810" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Historický Nin (večerní prohlídka)</strong><br><span class="muted">Den 4</span></td>
+              <td style="font-size:13.5px;">Nejstarší chorvatské královské město na ostrůvku s lagunou.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v3-p-nin">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=15.17830&amp;y=44.24140&amp;z=14&amp;source=coor&amp;id=15.17830,44.24140" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.24140,15.17830" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-budget" role="tabpanel" hidden>
+    <section>
+      <h2>Orientační rozpočet (Ne 18. 7. – Út 27. 7. 2027)</h2>
+      <p class="muted">Ubytování je uvedeno <strong>celkem za všech 8 osob</strong>; aktivity, doprava a jídlo za <strong>1 rodinu (4 osoby)</strong>. Přepočet počítá s kurzem ~25 Kč/€.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Položka</th><th class="num">CELKEM 8 osob</th><th class="num">Na 1 rodinu (4 os.)</th><th>Poznámka</th></tr></thead>
+        <tbody><tr><td><strong>Ubytování (9 nocí)</strong></td><td class='num'><strong>34 000 – 45 000 Kč</strong></td><td class='num'><strong>17 000 – 22 500 Kč</strong></td><td style='font-size:13.5px;'>6 nocí Obrovac/Starigrad (21–28 tis.) + 3 noci Gacka se snídaní (13–17 tis.)</td></tr><tr><td>Aktivity &amp; vstupy</td><td class='num'>—</td><td class='num'>8 500 – 13 000 Kč</td><td style='font-size:13.5px;'>Zrmanja kajak (~3,5–5,5 tis.) + Paklenica &amp; bunkr (~1,2 tis.) + Zavratnica (~0,5 tis.) + Nehaj, Velebit, Gacka kajaky, Tesla</td></tr><tr><td>Doprava (1 auto)</td><td class='num'>—</td><td class='num'>11 000 – 13 500 Kč</td><td style='font-size:13.5px;'>Cca 2 000 km vč. výletů, AT + SI známky, HR dálnice A1; most na Pag zdarma</td></tr><tr><td>Jídlo &amp; pití</td><td class='num'>—</td><td class='num'>14 000 – 18 000 Kč</td><td style='font-size:13.5px;'>6 dní vlastní vaření + 3× snídaně v ceně + pár konob</td></tr><tr><td><strong>Celkem orientačně</strong></td><td class='num'><strong>—</strong></td><td class='num'><strong>50 500 – 67 000 Kč</strong></td><td style='font-size:13.5px;'>Nejlevnější varianta celkově, se šnorchlováním nad vrakem z r. 1944</td></tr></tbody>
+      </table></div>
+      <h3>Akční checklist rezervací pro tuto variantu</h3>
+      <ul><li>Leden–únor 2027: poptat napřímo domy u Obrovace / Starigradu (Ne 18. 7. – So 24. 7.) a penziony v Otočaci / Gacce (So 24. 7. – Út 27. 7.).</li><li>Březen–květen 2027: zamluvit kajak safari na Zrmanji (od 6 let) a případné lezení s instruktorem v Paklenici.</li><li>Ověřit letní otevírací dny podzemního bunkru Paklenica na np-paklenica.hr.</li><li>Přibalit šnorchlovací masky a boty do vody na vrak v zátoce Zavratnica (vstup 5 €/os.).</li><li>Červen 2027: dálniční známky AT + SI a offline mapy. Stačí občanské průkazy, platí běžný EU roaming.</li></ul>
+    </section>
+  </div></main>
+
+<script>
+
+const VEC_ADRIATIC = [
+  [45.65,13.78],[45.77,13.60],[45.74,13.38],[45.68,13.10],[45.55,12.75],[45.45,12.33],
+  [45.18,12.32],[44.83,12.48],[44.45,12.28],[44.06,12.57],[43.62,13.52],[43.18,13.80],
+  [42.45,14.22],[41.88,16.18],[40.0,18.5],[40.0,19.8],[42.40,18.55],[42.65,18.08],
+  [43.02,17.45],[43.29,17.02],[43.51,16.44],[43.74,15.89],[44.11,15.23],[44.28,15.46],
+  [44.20,15.65],[44.31,15.42],[44.52,15.08],[44.70,14.90],[44.99,14.90],[45.16,14.68],
+  [45.33,14.44],[45.28,14.27],[45.14,14.18],[44.87,13.84],[44.77,13.91],[44.93,13.75],
+  [45.08,13.63],[45.23,13.59],[45.44,13.52],[45.52,13.57],[45.55,13.73],[45.65,13.78]
+];
+const VEC_ISLANDS = [
+  [[45.25,14.54],[45.18,14.66],[45.03,14.77],[44.96,14.74],[45.00,14.55],[45.14,14.46],[45.25,14.54]],
+  [[45.18,14.34],[45.06,14.43],[44.78,14.46],[44.62,14.52],[44.70,14.36],[44.95,14.33],[45.18,14.34]],
+  [[44.84,14.72],[44.79,14.85],[44.70,14.81],[44.74,14.70],[44.84,14.72]],
+  [[44.68,14.86],[44.55,14.98],[44.34,15.22],[44.31,15.10],[44.45,14.95],[44.63,14.78],[44.68,14.86]]
+];
+const VEC_BORDERS = [
+  // CZ-DE & CZ-AT
+  [[50.25,12.10],[49.85,12.50],[49.30,13.00],[48.80,13.83],[48.57,14.42],[48.95,15.05],[48.72,16.95]],
+  // AT-DE (around Salzburg/Passau to Tyrol)
+  [[48.55,13.45],[48.10,12.88],[47.68,13.02],[47.55,12.60],[47.42,12.15],[47.58,11.50],[47.45,10.65]],
+  // AT-IT (Resia -> Brenner -> Carnic Alps)
+  [[46.85,10.48],[47.00,11.50],[47.06,12.18],[46.68,12.40],[46.62,12.75],[46.58,13.10],[46.53,13.71]],
+  // AT-SI
+  [[46.53,13.71],[46.68,14.35],[46.64,14.88],[46.70,15.35],[46.72,15.98],[46.87,16.12]],
+  // AT-HU
+  [[48.02,17.16],[47.65,16.65],[47.18,16.40],[46.87,16.12]],
+  // IT-SI
+  [[46.53,13.71],[46.31,13.48],[46.02,13.49],[45.80,13.62],[45.58,13.73]],
+  // SI-HR
+  [[45.47,13.61],[45.43,14.08],[45.52,14.42],[45.48,14.95],[45.64,15.28],[45.84,15.65],[46.17,15.62],[46.42,16.36],[46.55,16.60]],
+  // HR-BA
+  [[45.22,15.75],[44.95,15.78],[44.70,15.98],[44.28,16.18],[43.80,16.65],[43.25,17.20],[42.65,18.25]]
+];
+const VEC_COUNTRIES = [
+  [49.55,15.35,"CZ · ČESKO"],
+  [47.55,14.35,"AT · RAKOUSKO"],
+  [46.10,12.15,"IT · ITÁLIE"],
+  [46.08,14.85,"SI · SLOVINSKO"],
+  [45.05,15.65,"HR · CHORVATSKO"],
+  [48.55,12.15,"DE · NĚMECKO"],
+  [47.15,17.25,"HU · MAĎARSKO"],
+  [44.45,16.65,"BA · BOSNA A H."]
+];
+const VEC_CITIES = [
+  [50.0755,14.4378,"Praha"],[48.3069,14.2858,"Linz"],[48.2082,16.3738,"Vídeň"],
+  [47.8095,13.0550,"Salzburg"],[47.0707,15.4395,"Graz"],[46.6103,13.8558,"Villach"],
+  [46.0569,14.5058,"Lublaň"],[46.5547,15.6459,"Maribor"],[45.8150,15.9819,"Záhřeb"],
+  [46.0711,13.2346,"Udine"],[45.6495,13.7768,"Terst"],[45.4408,12.3155,"Benátky"],
+  [45.3271,14.4422,"Rijeka"],[44.8666,13.8496,"Pula"],[44.1194,15.2314,"Zadar"],
+  [43.5081,16.4402,"Split"],[47.2692,11.4041,"Innsbruck"],[48.1351,11.5820,"Mnichov"],
+  [46.4983,11.3548,"Bolzano"],[46.0748,11.1217,"Trento"],[46.8278,12.7690,"Lienz"],
+  [45.2206,12.2794,"Chioggia"]
+];
+
+function createMercatorMap(target, opts) {
+  const el = typeof target === 'string' ? document.getElementById(target) : target;
+  el.innerHTML =
+    '<svg class="map-vector" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<div class="map-tiles"></div>' +
+    '<svg class="map-borders-overlay" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<svg class="map-routes" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<div class="map-markers"></div>' +
+    '<div class="map-zoom"><button type="button" data-z="1" aria-label="Přiblížit">+</button><button type="button" data-z="-1" aria-label="Oddálit">−</button></div>' +
+    '<div class="map-tip"></div>' +
+    '<div class="map-popup"><button type="button" class="pop-close" aria-label="Zavřít">×</button><div class="pop-body"></div></div>' +
+    '<div class="map-attrib">Esri World Street · OSRM</div>';
+
+  const svgVec = el.querySelector('.map-vector');
+  const tilesEl = el.querySelector('.map-tiles');
+  const svgBorders = el.querySelector('.map-borders-overlay');
+  const svgRoutes = el.querySelector('.map-routes');
+  const markersEl = el.querySelector('.map-markers');
+  const tipEl = el.querySelector('.map-tip');
+  const popupEl = el.querySelector('.map-popup');
+  const popBody = el.querySelector('.pop-body');
+  const attribEl = el.querySelector('.map-attrib');
+
+  const TILE_PROVIDERS = {
+    esri: { label: '© Esri / HERE / OSM · OSRM', url: (z,x,y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}` },
+    topo: { label: '© Esri World Topo · OSRM', url: (z,x,y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}` },
+    osm: { label: '© OpenStreetMap · OSRM', url: (z,x,y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png` },
+    offline: { label: 'Offline vektorová mapa · OSRM', url: null }
+  };
+
+  let state = { lat: 45.8, lon: 14.0, zoom: 7, provider: opts.provider || 'esri', showBorders: true, routes: [], markers: [], openId: null };
+  let activePopupCoord = null;
+  let dragging = false, dragStart = null, justDragged = false;
+  let tileCache = {};
+
+  function project(lat, lon, z) {
+    const scale = 256 * Math.pow(2, z);
+    const x = (lon + 180) / 360 * scale;
+    const clat = Math.max(-85, Math.min(85, lat));
+    const rad = clat * Math.PI / 180;
+    const y = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * scale;
+    return [x, y];
+  }
+  function unproject(x, y, z) {
+    const scale = 256 * Math.pow(2, z);
+    const lon = x / scale * 360 - 180;
+    const n = Math.PI - 2 * Math.PI * y / scale;
+    const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return [lat, lon];
+  }
+  function toScreen(lat, lon) {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const c = project(state.lat, state.lon, state.zoom);
+    const p = project(lat, lon, state.zoom);
+    return [w / 2 + (p[0] - c[0]), h / 2 + (p[1] - c[1])];
+  }
+
+  function polyAttr(coords) {
+    return coords.map(pt => {
+      const s = toScreen(pt[0], pt[1]);
+      return s[0].toFixed(1) + ',' + s[1].toFixed(1);
+    }).join(' ');
+  }
+
+  function drawVector() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgVec.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const parts = [];
+    // Soft green-beige land background
+    parts.push(`<rect x="0" y="0" width="${w}" height="${h}" fill="#eef2e6"/>`);
+    // Subtle lat/lon graticule
+    for (let lo = 8; lo <= 20; lo += 2) {
+      const x1 = toScreen(52, lo)[0];
+      parts.push(`<line x1="${x1.toFixed(1)}" y1="0" x2="${x1.toFixed(1)}" y2="${h}" stroke="#dde3d2" stroke-width="1"/>`);
+    }
+    for (let la = 40; la <= 52; la += 2) {
+      const y1 = toScreen(la, 14)[1];
+      parts.push(`<line x1="0" y1="${y1.toFixed(1)}" x2="${w}" y2="${y1.toFixed(1)}" stroke="#dde3d2" stroke-width="1"/>`);
+    }
+    // Adriatic sea
+    parts.push(`<polygon points="${polyAttr(VEC_ADRIATIC)}" fill="#bfe0f7" stroke="#7fb3d5" stroke-width="1.3"/>`);
+    // Islands
+    VEC_ISLANDS.forEach(isl => {
+      parts.push(`<polygon points="${polyAttr(isl)}" fill="#eef2e6" stroke="#7fb3d5" stroke-width="1.1"/>`);
+    });
+    // Borders
+    VEC_BORDERS.forEach(b => {
+      parts.push(`<polyline points="${polyAttr(b)}" fill="none" stroke="#9aa5b1" stroke-width="1.4" stroke-dasharray="5,4"/>`);
+    });
+    // Reference cities (vector fallback)
+    VEC_CITIES.forEach(([la, lo, name]) => {
+      const [sx, sy] = toScreen(la, lo);
+      if (sx < -40 || sx > w + 40 || sy < -20 || sy > h + 20) return;
+      parts.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.8" fill="#64748b"/>`);
+      parts.push(`<text x="${(sx + 5).toFixed(1)}" y="${(sy + 4).toFixed(1)}" font-size="11" font-weight="600" fill="#475569" stroke="#eef2e6" stroke-width="3" paint-order="stroke">${name}</text>`);
+    });
+    svgVec.innerHTML = parts.join('');
+  }
+
+  function drawBordersOverlay() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgBorders.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    if (!state.showBorders) { svgBorders.innerHTML = ''; return; }
+    const parts = [];
+    VEC_BORDERS.forEach(b => {
+      const pts = polyAttr(b);
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="5" stroke-opacity="0.88" stroke-linejoin="round" stroke-linecap="round"/>`);
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#be123c" stroke-width="2.6" stroke-dasharray="8,5" stroke-linejoin="round" stroke-linecap="round"/>`);
+    });
+    VEC_COUNTRIES.forEach(([la, lo, label]) => {
+      const [sx, sy] = toScreen(la, lo);
+      if (sx < -30 || sx > w + 30 || sy < -20 || sy > h + 20) return;
+      const bw = label.length * 6.8 + 16;
+      const bx = sx - bw / 2, by = sy - 10;
+      parts.push(`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="20" rx="10" fill="rgba(255,255,255,0.88)" stroke="#be123c" stroke-width="1.2"/>`);
+      parts.push(`<text x="${sx.toFixed(1)}" y="${(sy + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#881337">${label}</text>`);
+    });
+    svgBorders.innerHTML = parts.join('');
+  }
+
+  function drawTiles() {
+    const prov = TILE_PROVIDERS[state.provider];
+    attribEl.textContent = prov.label;
+    tilesEl.innerHTML = '';
+    if (!prov.url) return;
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const z = Math.round(state.zoom);
+    const maxTile = Math.pow(2, z);
+    const c = project(state.lat, state.lon, z);
+    const x0 = Math.floor((c[0] - w / 2) / 256) - 0;
+    const x1 = Math.floor((c[0] + w / 2) / 256) + 0;
+    const y0 = Math.floor((c[1] - h / 2) / 256) - 0;
+    const y1 = Math.floor((c[1] + h / 2) / 256) + 0;
+    const frag = document.createDocumentFragment();
+    for (let tx = x0; tx <= x1; tx++) {
+      for (let ty = y0; ty <= y1; ty++) {
+        if (ty < 0 || ty >= maxTile) continue;
+        const wtx = ((tx % maxTile) + maxTile) % maxTile;
+        const url = prov.url(z, wtx, ty);
+        const img = document.createElement('img');
+        img.alt = '';
+        img.style.left = Math.round(w / 2 + tx * 256 - c[0]) + 'px';
+        img.style.top = Math.round(h / 2 + ty * 256 - c[1]) + 'px';
+        img.onerror = () => { img.remove(); };
+        img.src = url;
+        frag.appendChild(img);
+      }
+    }
+    tilesEl.appendChild(frag);
+  }
+
+  function drawRoutes() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgRoutes.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svgRoutes.innerHTML = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    state.routes.forEach(r => {
+      const pts = polyAttr(r.coords);
+      // White halo for crispness
+      const halo = document.createElementNS(ns, 'polyline');
+      halo.setAttribute('points', pts);
+      halo.setAttribute('fill', 'none');
+      halo.setAttribute('stroke', '#ffffff');
+      halo.setAttribute('stroke-opacity', '0.75');
+      halo.setAttribute('stroke-width', (r.weight || 4) + 3);
+      halo.setAttribute('stroke-linejoin', 'round');
+      halo.setAttribute('stroke-linecap', 'round');
+      svgRoutes.appendChild(halo);
+
+      const line = document.createElementNS(ns, 'polyline');
+      line.setAttribute('points', pts);
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', r.color);
+      line.setAttribute('stroke-opacity', r.opacity ?? 0.88);
+      line.setAttribute('stroke-width', r.weight || 4);
+      line.setAttribute('stroke-linejoin', 'round');
+      line.setAttribute('stroke-linecap', 'round');
+      if (r.dash) line.setAttribute('stroke-dasharray', r.dash);
+      svgRoutes.appendChild(line);
+
+      if (r.tooltip || r.onClick) {
+        const hit = document.createElementNS(ns, 'polyline');
+        hit.setAttribute('points', pts);
+        hit.setAttribute('fill', 'none');
+        hit.setAttribute('stroke', 'transparent');
+        hit.setAttribute('stroke-width', '14');
+        hit.setAttribute('class', 'hit');
+        hit.addEventListener('pointermove', ev => {
+          if (!r.tooltip) return;
+          const rect = el.getBoundingClientRect();
+          tipEl.textContent = r.tooltip;
+          tipEl.style.display = 'block';
+          tipEl.style.left = Math.min(rect.width - 260, Math.max(8, ev.clientX - rect.left + 12)) + 'px';
+          tipEl.style.top = Math.max(8, ev.clientY - rect.top - 30) + 'px';
+        });
+        hit.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
+        if (r.onClick) {
+          hit.addEventListener('click', ev => {
+            if (justDragged) return;
+            ev.stopPropagation();
+            r.onClick();
+          });
+        }
+        svgRoutes.appendChild(hit);
+      }
+    });
+  }
+
+  function positionPopup() {
+    if (!popupEl.classList.contains('open') || !activePopupCoord) return;
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const [sx, sy] = toScreen(activePopupCoord[0], activePopupCoord[1]);
+    const pw = Math.min(300, w - 24);
+    const left = Math.max(12, Math.min(w - pw - 12, sx - pw / 2));
+    const ph = popupEl.offsetHeight || 190;
+    let top = sy - ph - 38;
+    if (top < 12) top = Math.min(h - ph - 12, sy + 10);
+    popupEl.style.left = Math.round(left) + 'px';
+    popupEl.style.top = Math.round(Math.max(12, top)) + 'px';
+  }
+
+  function drawMarkers() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    markersEl.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    state.markers.forEach(m => {
+      const [sx, sy] = toScreen(m.lat, m.lon);
+      if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mk-btn';
+      btn.style.left = sx.toFixed(1) + 'px';
+      btn.style.top = sy.toFixed(1) + 'px';
+      btn.title = m.title || m.name || '';
+      btn.innerHTML = m.html;
+      btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (m.onClick) m.onClick();
+        else if (m.popupHtml) api.openPopup(m.id, [m.lat, m.lon], m.popupHtml);
+      });
+      frag.appendChild(btn);
+    });
+    markersEl.appendChild(frag);
+    positionPopup();
+  }
+
+  function draw() {
+    drawVector();
+    drawTiles();
+    drawBordersOverlay();
+    drawRoutes();
+    drawMarkers();
+  }
+
+  const api = {
+    setData(routes, markers, skipDraw) {
+      state.routes = routes;
+      state.markers = markers;
+      if (!skipDraw) draw();
+    },
+    setProvider(p) {
+      state.provider = TILE_PROVIDERS[p] ? p : 'esri';
+      drawTiles();
+    },
+    setBorders(show) {
+      state.showBorders = !!show;
+      drawBordersOverlay();
+    },
+    setView(lat, lon, zoom) {
+      state.lat = lat; state.lon = lon;
+      state.zoom = Math.max(4, Math.min(16, Math.round(zoom)));
+      draw();
+    },
+    fitBounds(coords, pad) {
+      if (!coords || !coords.length) return;
+      const w = el.clientWidth || 800, h = el.clientHeight || 520;
+      const p = pad || 40;
+      let minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
+      coords.forEach(([la, lo]) => {
+        if (la < minLa) minLa = la; if (la > maxLa) maxLa = la;
+        if (lo < minLo) minLo = lo; if (lo > maxLo) maxLo = lo;
+      });
+      const cLat = (minLa + maxLa) / 2, cLon = (minLo + maxLo) / 2;
+      let bestZ = 5;
+      for (let z = 14; z >= 4; z--) {
+        const a = project(maxLa, minLo, z);
+        const b = project(minLa, maxLo, z);
+        if (Math.abs(b[0] - a[0]) <= Math.max(120, w - 2 * p) && Math.abs(b[1] - a[1]) <= Math.max(120, h - 2 * p)) {
+          bestZ = z; break;
+        }
+      }
+      state.lat = cLat; state.lon = cLon; state.zoom = bestZ;
+      draw();
+    },
+    openPopup(id, coord, html) {
+      state.openId = id;
+      activePopupCoord = coord;
+      popBody.innerHTML = html;
+      popupEl.classList.add('open');
+      positionPopup();
+    },
+    closePopup() {
+      state.openId = null;
+      activePopupCoord = null;
+      popupEl.classList.remove('open');
+    },
+    destroy() {
+      window.removeEventListener('resize', draw);
+    }
+  };
+
+  popupEl.querySelector('.pop-close').addEventListener('click', () => api.closePopup());
+  popupEl.addEventListener('pointerdown', e => e.stopPropagation());
+  popupEl.addEventListener('click', e => e.stopPropagation());
+  el.querySelectorAll('.map-zoom button').forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      const nz = Math.max(4, Math.min(16, state.zoom + parseInt(b.dataset.z, 10)));
+      if (nz !== state.zoom) { state.zoom = nz; draw(); }
+    });
+  });
+  el.addEventListener('pointerdown', e => {
+    if (e.target.closest('.map-zoom') || e.target.closest('.map-popup') || e.target.closest('.mk-btn')) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const c = project(state.lat, state.lon, state.zoom);
+    dragStart = { x: e.clientX, y: e.clientY, cx: c[0], cy: c[1], pointerId: e.pointerId, moved: false };
+    dragging = false;
+  });
+  el.addEventListener('pointermove', e => {
+    if (!dragStart) return;
+    const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+    if (!dragStart.moved) {
+      if (Math.hypot(dx, dy) <= 4) return;
+      dragStart.moved = true;
+      dragging = true;
+      el.classList.add('dragging');
+      try { el.setPointerCapture(dragStart.pointerId); } catch (_) {}
+    }
+    const np = unproject(dragStart.cx - dx, dragStart.cy - dy, state.zoom);
+    state.lat = Math.max(36, Math.min(56, np[0]));
+    state.lon = Math.max(5, Math.min(25, np[1]));
+    draw();
+  });
+  const endDrag = () => {
+    if (dragStart && dragStart.moved) {
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 60);
+    }
+    dragging = false;
+    dragStart = null;
+    el.classList.remove('dragging');
+  };
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    const nz = Math.max(4, Math.min(16, state.zoom + (e.deltaY < 0 ? 1 : -1)));
+    if (nz !== state.zoom) { state.zoom = nz; draw(); }
+  }, { passive: false });
+  el.addEventListener('click', () => { if (!justDragged) api.closePopup(); });
+  window.addEventListener('resize', draw);
+  return api;
+}
+
+
+function escHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function xmlEsc(s) {
+  return String(s || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+}
+
+function mountVariantView(root, DATA, opts) {
+  const syncHash = !(opts && opts.noHash);
+  const mapEl = root.querySelector('.map-canvas');
+  const mapSec = root.querySelector('.map-card');
+  const status = root.querySelector('.status-text');
+  const map = createMercatorMap(mapEl, { provider: 'esri' });
+
+  function openTab(tabId) {
+    root.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+      const on = btn.dataset.tab === tabId;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    root.querySelectorAll('.tabpanel').forEach(panel => {
+      panel.hidden = panel.dataset.panel !== tabId;
+    });
+    if (syncHash) {
+      try { history.replaceState(null, '', '#' + tabId); } catch (e) {}
+    }
+  }
+  root.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+    btn.addEventListener('click', () => openTab(btn.dataset.tab));
+  });
+  if (syncHash) {
+    const h = location.hash.replace('#', '');
+    if (h) {
+      const direct = root.querySelector('.tabpanel[data-panel="' + h + '"]');
+      if (direct) openTab(h);
+    }
+  }
+
+  function pinHtml(m) {
+    const sm = (m.cat === 'praha' || m.cat === 'priroda' || m.cat === 'more') ? ' pin-sm' : '';
+    return `<div class="pin${sm}" style="background:${m.color}"><span>${m.emoji}</span></div>`;
+  }
+  function makePopupHtml(m) {
+    const metaParts = [];
+    if (m.place) metaParts.push(m.place);
+    if (m.price) metaParts.push(m.price);
+    if (m.age) metaParts.push(m.age);
+    const links = [];
+    if (m.booking) links.push(`<a class="bk" href="${escHtml(m.booking)}" target="_blank" rel="noopener">Booking 2027</a>`);
+    if (m.url) links.push(`<a href="${escHtml(m.url)}" target="_blank" rel="noopener">${escHtml(m.urlLabel || 'Web')}</a>`);
+    links.push(`<a href="${escHtml(m.mapycz)}" target="_blank" rel="noopener">Mapy.cz</a>`);
+    links.push(`<a href="${escHtml(m.gmaps)}" target="_blank" rel="noopener">Google Maps</a>`);
+    const days = (m.cat === 'z1' || m.cat === 'z2' || m.cat === 'praha') ? '' : `<div class="pop-meta">🗓️ ${m.days.map(d => 'Den ' + d).join(', ')}</div>`;
+    const thumbHtml = m.thumb ? `<img class="pop-thumb" src="${escHtml(m.thumb)}" alt="${escHtml(m.name)}">` : '';
+    return `
+      ${thumbHtml}
+      <span class="pop-cat" style="background:${m.color}">${m.emoji} ${escHtml(m.catLabel)}</span>
+      <div class="pop-title">${escHtml(m.name)}</div>
+      ${metaParts.length ? `<div class="pop-meta">${escHtml(metaParts.join(' · '))}</div>` : ''}
+      ${days}
+      <div class="pop-desc">${escHtml(m.desc)}</div>
+      <div class="pop-links">${links.join('')}</div>`;
+  }
+
+  const markerById = {};
+  DATA.markers.forEach(m => { markerById[m.id] = m; });
+
+  let activeCat = 'all';
+  let activeDay = 'all';
+
+  function render(fitMode) {
+    const routesToShow = [];
+    const markersToShow = [];
+    const boundsPts = [];
+
+    DATA.routes.forEach(r => {
+      const show = activeDay === 'all' ? !r.longTrip || fitMode === 'prague' : r.day === activeDay;
+      if (!show) return;
+      routesToShow.push({
+        coords: r.coords,
+        color: r.color,
+        weight: activeDay === 'all' ? (r.longTrip ? 3 : 3.5) : 5,
+        opacity: activeDay === 'all' ? (r.longTrip ? 0.72 : 0.8) : 0.95,
+        dash: r.longTrip ? '8,7' : null,
+        tooltip: `Den ${r.day} (${r.date}): ${r.title} · ${r.km} km · ~${r.dur}`
+      });
+      if (activeDay !== 'all' || fitMode === 'prague') r.coords.forEach(c => boundsPts.push(c));
+    });
+
+    DATA.markers.forEach(m => {
+      const catOk = activeCat === 'all' ||
+        (activeCat === 'accom' && (m.cat === 'z1' || m.cat === 'z2')) ||
+        m.cat === activeCat;
+      const dayOk = activeDay === 'all' || m.days.includes(activeDay);
+      if (activeDay === 'all' && m.cat === 'praha' && fitMode !== 'prague') return;
+      if (catOk && dayOk) {
+        markersToShow.push({
+          id: m.id, lat: m.lat, lon: m.lon, title: m.name,
+          html: pinHtml(m), popupHtml: makePopupHtml(m)
+        });
+        if (activeDay !== 'all' || fitMode === 'prague' || m.cat !== 'praha') boundsPts.push([m.lat, m.lon]);
+      }
+    });
+
+    map.setData(routesToShow, markersToShow, fitMode === 'prague' || fitMode === 'region' || fitMode === 'day');
+
+    if (fitMode === 'prague') {
+      map.fitBounds(boundsPts, 38);
+      status.textContent = 'Zobrazena celá trasa z Prahy a zpět (čárkovaně dálkové přesuny).';
+    } else if (fitMode === 'region') {
+      const regPts = DATA.markers.filter(m => m.cat !== 'praha').map(m => [m.lat, m.lon]);
+      map.fitBounds(regPts, 48);
+      status.textContent = `Zobrazen region (${markersToShow.length} bodů). Klikni na špendlík pro odkazy.`;
+    } else if (fitMode === 'day') {
+      const rd = DATA.routes.find(r => r.day === activeDay);
+      if (boundsPts.length) map.fitBounds(boundsPts, 56);
+      if (rd) status.textContent = `Den ${rd.day} (${rd.date}): ${rd.title} — ${rd.km} km · ~${rd.dur} (${markersToShow.length} bodů).`;
+    } else {
+      status.textContent = `Filtr: zobrazeno ${markersToShow.length} bodů.`;
+    }
+  }
+
+  root.querySelectorAll('[data-prov]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      root.querySelectorAll('[data-prov]').forEach(b => b.classList.toggle('active', b === btn));
+      map.setProvider(btn.dataset.prov);
+    });
+  });
+  let bordersOn = true;
+  root.querySelector('.btn-borders').addEventListener('click', e => {
+    bordersOn = !bordersOn;
+    e.currentTarget.classList.toggle('active', bordersOn);
+    map.setBorders(bordersOn);
+  });
+
+  root.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b === btn));
+      render(null);
+    });
+  });
+  root.querySelectorAll('[data-day]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeDay = btn.dataset.day === 'all' ? 'all' : parseInt(btn.dataset.day, 10);
+      root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b === btn));
+      render(activeDay === 'all' ? 'region' : 'day');
+    });
+  });
+  root.querySelector('.btn-region').addEventListener('click', () => {
+    activeDay = 'all';
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    map.closePopup();
+    render('region');
+  });
+  root.querySelector('.btn-prague').addEventListener('click', () => {
+    activeDay = 'all'; activeCat = 'all';
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+    map.closePopup();
+    render('prague');
+  });
+
+  function focusMarker(id) {
+    const m = markerById[id];
+    if (!m) return;
+    activeCat = 'all'; activeDay = 'all';
+    root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    render(null);
+    mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      map.setView(m.lat, m.lon, 11);
+      map.openPopup(m.id, [m.lat, m.lon], makePopupHtml(m));
+    }, 240);
+  }
+  root.querySelectorAll('[data-focus]').forEach(el => el.addEventListener('click', () => focusMarker(el.dataset.focus)));
+  root.querySelectorAll('[data-day-btn]').forEach(el => {
+    el.addEventListener('click', () => {
+      const d = parseInt(el.dataset.dayBtn, 10);
+      activeDay = d; activeCat = 'all';
+      root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+      root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.day, 10) === d));
+      mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => render('day'), 180);
+    });
+  });
+
+  root.querySelector('.btn-kml').addEventListener('click', () => {
+    const parts = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>',
+      `<name>${xmlEsc(DATA.title)}</name>`,
+      '<Folder><name>Ubytování a místa</name>',
+    ];
+    DATA.markers.forEach(m => {
+      const desc = [m.catLabel, m.place, m.price, m.age, m.desc, m.booking ? 'Booking: ' + m.booking : '', m.url ? 'Web: ' + m.url : ''].filter(Boolean).join('\n');
+      parts.push(`<Placemark><name>${xmlEsc(m.emoji + ' ' + m.name)}</name><description>${xmlEsc(desc)}</description><Point><coordinates>${m.lon},${m.lat},0</coordinates></Point></Placemark>`);
+    });
+    parts.push('</Folder><Folder><name>Trasy autem</name>');
+    DATA.routes.forEach(r => {
+      const coordText = r.coords.map(c => `${c[1]},${c[0]},0`).join(' ');
+      parts.push(`<Placemark><name>${xmlEsc('Den ' + r.day + ' (' + r.date + '): ' + r.title + ' - ' + r.km + ' km')}</name><description>${xmlEsc(r.plan)}</description><LineString><tessellate>1</tessellate><coordinates>${coordText}</coordinates></LineString></Placemark>`);
+    });
+    parts.push('</Folder></Document></kml>');
+    const blob = new Blob([parts.join('\n')], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = DATA.fileSlug + '.kml';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
+  render('region');
+  return () => map.destroy();
+}
+
+const DATA = {"variantId":"v3","fileSlug":"varianta-3-lika-gacka-paklenica","title":"Varianta 3: Lika / řeka Gacka + Severní Velebit & Paklenica / Zrmanja (HR)","markers":[{"id":"praha","cat":"praha","emoji":"🇨🇿","color":"#1f2933","catLabel":"Praha (start / cíl)","name":"Praha (start a cíl)","place":"Česko","lat":50.0755,"lon":14.4378,"days":[1,10],"price":"","age":"","desc":"Odjezd v neděli 18. 7. 2027, návrat v úterý 27. 7. 2027.","gmaps":"https://www.google.com/maps/search/?api=1&query=50.07550,14.43780","mapycz":"https://mapy.cz/zakladni?x=14.43780&y=50.07550&z=14&source=coor&id=14.43780,50.07550","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v3-z1-1","cat":"z1","emoji":"🏠","color":"#0b6e4f","catLabel":"Ubytování Z1 (6 nocí)","name":"Holiday house Tunjarice","place":"Obrovac (u kaňonu Zrmanja)","lat":44.1986,"lon":15.6819,"days":[1,2,3,4,5,6,7],"price":"~140–190 €/noc celkem","age":"","desc":"Klidný samostatný dům ve vnitrozemí pár minut od kaňonu řeky Zrmanja a ~20 min od moře i vstupu do NP Paklenica.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.19860,15.68190","mapycz":"https://mapy.cz/zakladni?x=15.68190&y=44.19860&z=14&source=coor&id=15.68190,44.19860","booking":"https://www.booking.com/searchresults.html?ss=Holiday+house+Tunjarice+Obrovac&checkin=2027-07-18&checkout=2027-07-24&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v3-z1-2","cat":"z1","emoji":"🏠","color":"#0b6e4f","catLabel":"Ubytování Z1 (6 nocí)","name":"Cozy Home In Obrovac With A Panoramic View","place":"Obrovac","lat":44.2019,"lon":15.6844,"days":[1,2,3,4,5,6,7],"price":"~145–195 €/noc celkem","age":"","desc":"Soukromý prázdninový dům s panoramatickým výhledem na hory a kaňon, kuchyní a terasou úplně mimo pobřežní davy.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.20190,15.68440","mapycz":"https://mapy.cz/zakladni?x=15.68440&y=44.20190&z=14&source=coor&id=15.68440,44.20190","booking":"https://www.booking.com/searchresults.html?ss=Cozy+Home+In+Obrovac+With+A+Panoramic+View&checkin=2027-07-18&checkout=2027-07-24&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v3-z1-3","cat":"z1","emoji":"🏠","color":"#0b6e4f","catLabel":"Ubytování Z1 (6 nocí)","name":"Villa Bonaluz","place":"Starigrad-Paklenica","lat":44.2972,"lon":15.4383,"days":[1,2,3,4,5,6,7],"price":"~160–205 €/noc celkem","age":"","desc":"Moderní 3ložnicový dům se sezónním bazénem, vířivkou a venkovním krbem blízko NP Paklenica. (Pro víc prostoru a ještě nižší cenu lze 6 nocí přehodit do údolí Gacka: Villa Nikšić, Holiday House Marija či Kuća za odmor Klasan za ~130–190 €/noc.)","gmaps":"https://www.google.com/maps/search/?api=1&query=44.29720,15.43830","mapycz":"https://mapy.cz/zakladni?x=15.43830&y=44.29720&z=14&source=coor&id=15.43830,44.29720","booking":"https://www.booking.com/searchresults.html?ss=Villa+Bonaluz+Starigrad+Paklenica&checkin=2027-07-18&checkout=2027-07-24&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v3-z2-1","cat":"z2","emoji":"☕","color":"#7c3aed","catLabel":"Ubytování Z2 (3 noci, snídaně)","name":"Guest House Gacka Rogić","place":"Otočac / Gacka","lat":44.8692,"lon":15.2375,"days":[7,8,9,10],"price":"~175–220 €/noc celkem","age":"","desc":"Klidný rodinný penzion u křišťálové řeky Gacka s možností domácí snídaně a rychlým výjezdem k zátoce Zavratnica (~45 min) i na Severní Velebit.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.86920,15.23750","mapycz":"https://mapy.cz/zakladni?x=15.23750&y=44.86920&z=14&source=coor&id=15.23750,44.86920","booking":"https://www.booking.com/searchresults.html?ss=Guest+House+Gacka+Rogic+Otocac&checkin=2027-07-24&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v3-z2-2","cat":"z2","emoji":"☕","color":"#7c3aed","catLabel":"Ubytování Z2 (3 noci, snídaně)","name":"Guest House Domig","place":"Otočac / Gacka","lat":44.8669,"lon":15.2417,"days":[7,8,9,10],"price":"~175–225 €/noc celkem","age":"","desc":"Rodinné ubytování v zeleném údolí Liky se snídaní a klidným okolím (2 rodinné pokoje vedle sebe).","gmaps":"https://www.google.com/maps/search/?api=1&query=44.86690,15.24170","mapycz":"https://mapy.cz/zakladni?x=15.24170&y=44.86690&z=14&source=coor&id=15.24170,44.86690","booking":"https://www.booking.com/searchresults.html?ss=Guest+House+Domig+Otocac&checkin=2027-07-24&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v3-z2-3","cat":"z2","emoji":"☕","color":"#7c3aed","catLabel":"Ubytování Z2 (3 noci, snídaně)","name":"Gacka idila / Gacka idila 2","place":"Otočac / Gacka","lat":44.8556,"lon":15.2764,"days":[7,8,9,10],"price":"~165–210 €/noc celkem","age":"","desc":"Tiché venkovské ubytování přímo u řeky a zeleně (žádný hotel). Snídani ověřit / domluvit předem s majitelem. (Alternativa: Gacka-Beautiful Place in Nature.)","gmaps":"https://www.google.com/maps/search/?api=1&query=44.85560,15.27640","mapycz":"https://mapy.cz/zakladni?x=15.27640&y=44.85560&z=14&source=coor&id=15.27640,44.85560","booking":"https://www.booking.com/searchresults.html?ss=Gacka+idila+Otocac&checkin=2027-07-24&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v3-p-vecka","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Zřícenina Večka kula","place":"","lat":44.2869,"lon":15.4519,"days":[1],"price":"Zdarma","age":"Bez omezení","desc":"Středověká obranná věž přímo u moře u Starigradu — pěkná podvečerní zastávka po příjezdu.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.28690,15.45190","mapycz":"https://mapy.cz/zakladni?x=15.45190&y=44.28690&z=14&source=coor&id=15.45190,44.28690","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v3-p-paklenica","cat":"ww2","emoji":"🪖","color":"#a12622","catLabel":"2. světová válka","name":"NP Paklenica & podzemní bunkr („Underground Secrets“)","place":"","lat":44.3164,"lon":15.4631,"days":[2,6],"price":"NP 5–10 € + bunkr 5 € / 2,50 €","age":"Bez omezení","desc":"Dramatický kaňon Velika Paklenica (túry, lezení s instruktorem) a tajný podzemní komplex tunelů vyražený v 50. letech přímo ve skále (příjemný chládek ~15 °C).","gmaps":"https://www.google.com/maps/search/?api=1&query=44.31640,15.46310","mapycz":"https://mapy.cz/zakladni?x=15.46310&y=44.31640&z=14&source=coor&id=15.46310,44.31640","booking":null,"url":"https://www.np-paklenica.hr/","urlLabel":"Oficiální web","thumb":"img/v3-p-paklenica.jpg"},{"id":"v3-p-zrmanja","cat":"adrenalin","emoji":"🌊","color":"#2563eb","catLabel":"Canyoning / Kajaky / Zipline","name":"Kajak / kanoe safari v kaňonu řeky Zrmanja","place":"","lat":44.1583,"lon":15.8506,"days":[3],"price":"~35–55 €/os.","age":"OK od 6 let","desc":"Travertinové vodopády, peřeje a průzračná voda v hlubokém kaňonu (operátoři např. Raftrek / Split Adventure). Není klasický alpský canyoning se slaňováním.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.15830,15.85060","mapycz":"https://mapy.cz/zakladni?x=15.85060&y=44.15830&z=14&source=coor&id=15.85060,44.15830","booking":null,"url":null,"urlLabel":null,"thumb":"img/v3-p-zrmanja.jpg"},{"id":"v3-p-novigrad","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Hrad Novigrad (u Zadaru)","place":"","lat":44.1819,"lon":15.5489,"days":[3],"price":"Zdarma / nízké vstupné","age":"Bez omezení","desc":"Malebný hrad tyčící se nad zátokou Novigradského moře hned po návratu z kajaků na Zrmanji.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.18190,15.54890","mapycz":"https://mapy.cz/zakladni?x=15.54890&y=44.18190&z=14&source=coor&id=15.54890,44.18190","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v3-p-pag","cat":"more","emoji":"🏖️","color":"#0891b2","catLabel":"Moře & zátoky","name":"Ostrov Pag (most zdarma) & solivary","place":"","lat":44.3264,"lon":15.2581,"days":[4],"price":"Most zdarma","age":"Bez omezení","desc":"Skalnaté zátoky, měsíční krajina a tradiční výroba soli.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.32640,15.25810","mapycz":"https://mapy.cz/zakladni?x=15.25810&y=44.32640&z=14&source=coor&id=15.25810,44.32640","booking":null,"url":null,"urlLabel":null,"thumb":"img/v3-p-pag.jpg"},{"id":"v3-p-nin","cat":"more","emoji":"🏖️","color":"#0891b2","catLabel":"Moře & zátoky","name":"Historický Nin (večerní prohlídka)","place":"","lat":44.2414,"lon":15.1783,"days":[4],"price":"Zdarma","age":"Bez omezení","desc":"Nejstarší chorvatské královské město na ostrůvku s lagunou.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.24140,15.17830","mapycz":"https://mapy.cz/zakladni?x=15.17830&y=44.24140&z=14&source=coor&id=15.17830,44.24140","booking":null,"url":null,"urlLabel":null,"thumb":"img/v3-p-nin.jpg"},{"id":"v3-p-tulove","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Tulove Grede / Majstorska cesta","place":"","lat":44.2608,"lon":15.6503,"days":[5],"price":"Zdarma","age":"Bez omezení","desc":"Ikonický vyhlídkový horský průsmyk s panoramatickými pohledy na moře a vnitrozemí.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.26080,15.65030","mapycz":"https://mapy.cz/zakladni?x=15.65030&y=44.26080&z=14&source=coor&id=15.65030,44.26080","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v3-p-tesla","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Muzeum Nikoly Tesly (Smiljan)","place":"","lat":44.5608,"lon":15.3125,"days":[7],"price":"Nízké vstupné","age":"Bez omezení","desc":"Rodný dům a interaktivní technická expozice vynálezce Nikoly Tesly cestou do údolí Gacka.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.56080,15.31250","mapycz":"https://mapy.cz/zakladni?x=15.31250&y=44.56080&z=14&source=coor&id=15.31250,44.56080","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v3-p-sinac","cat":"adrenalin","emoji":"🌊","color":"#2563eb","catLabel":"Canyoning / Kajaky / Zipline","name":"Prameny řeky Gacka (Sinac) & průhledné kajaky","place":"","lat":44.8194,"lon":15.3536,"days":[7,9],"price":"Dle půjčovny","age":"Bez omezení","desc":"Staré vodní mlýny na krasových pramenech a pádlování na průhledných kajacích v průzračné řece.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.81940,15.35360","mapycz":"https://mapy.cz/zakladni?x=15.35360&y=44.81940&z=14&source=coor&id=15.35360,44.81940","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v3-p-zavratnica","cat":"ww2","emoji":"🪖","color":"#a12622","catLabel":"2. světová válka","name":"Zátoka Zavratnica — vrak z r. 1944 (šnorchlování)","place":"","lat":44.7003,"lon":14.8992,"days":[8],"price":"5 €/os. (děti <7 zdarma)","age":"Bez omezení","desc":"Křišťálový fjord pod PP Velebit s potopeným německým výsadkovým člunem z 2. sv. války v malé hloubce — dá se nad ním přímo šnorchlovat!","gmaps":"https://www.google.com/maps/search/?api=1&query=44.70030,14.89920","mapycz":"https://mapy.cz/zakladni?x=14.89920&y=44.70030&z=14&source=coor&id=14.89920,44.70030","booking":null,"url":"https://pp-velebit.hr/","urlLabel":"Oficiální web","thumb":null},{"id":"v3-p-nehaj","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Pevnost Nehaj (Senj)","place":"","lat":44.9875,"lon":14.9044,"days":[8],"price":"Nízké vstupné","age":"Bez omezení","desc":"Legendární uskocká pevnost z r. 1558 na kopci nad mořem a ostrovy.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.98750,14.90440","mapycz":"https://mapy.cz/zakladni?x=14.90440&y=44.98750&z=14&source=coor&id=14.90440,44.98750","booking":null,"url":null,"urlLabel":null,"thumb":"img/v3-p-nehaj.jpg"},{"id":"v3-p-velebit","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"NP Severní Velebit — Premužićeva staza","place":"","lat":44.8147,"lon":14.9742,"days":[9],"price":"Vstupné do NP","age":"Bez omezení","desc":"Legendární vysokohorská hřebenovka v ~1 500 m s chladným vzduchem a výhledy na moře a ostrovy.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.81470,14.97420","mapycz":"https://mapy.cz/zakladni?x=14.97420&y=44.81470&z=14&source=coor&id=14.97420,44.81470","booking":null,"url":null,"urlLabel":null,"thumb":"img/v3-p-velebit.jpg"},{"id":"v3-p-sokolac","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Hrad Sokolac (Brinje)","place":"","lat":45.0028,"lon":15.1306,"days":[10],"price":"Zdarma / nízké vstupné","age":"Bez omezení","desc":"Gotická zřícenina přímo u dálnice — ideální krátká zastávka na cestě domů do Prahy.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.00280,15.13060","mapycz":"https://mapy.cz/zakladni?x=15.13060&y=45.00280&z=14&source=coor&id=15.13060,45.00280","booking":null,"url":null,"urlLabel":null,"thumb":null}],"routes":[{"day":1,"date":"Ne 18. 7.","title":"Příjezd do Obrovace / Starigradu","plan":"Příjezd po dálnici (~8–8,5 h), ubytování, podvečerní moře a zřícenina Večka kula.","color":"#1f2933","km":896.3,"min":606,"dur":"10 h 06 min","fallback":false,"coords":[[50.0755,14.43775],[49.9038,14.71523],[49.65459,14.63291],[49.25837,14.73648],[49.058,14.52074],[48.84151,14.4274],[48.3624,14.48134],[48.32326,14.29633],[48.2214,14.29782],[48.0627,14.03626],[47.77318,14.17599],[47.67962,14.32625],[47.53522,14.30983],[47.37176,14.98705],[47.20277,15.32203],[46.88242,15.47503],[46.72542,15.64677],[46.4813,15.65637],[46.38422,15.86509],[46.03875,15.9266],[45.8314,15.81899],[45.75961,15.89703],[45.51644,15.55253],[45.40614,15.2503],[45.14509,15.27334],[44.97205,15.0911],[44.75094,15.37441],[44.53376,15.44422],[44.42363,15.63545],[44.29576,15.67549],[44.22975,15.53187],[44.19855,15.68195]],"longTrip":true,"poiIds":["v3-p-vecka"]},{"day":2,"date":"Po 19. 7.","title":"NP Paklenica & podzemní bunkr","plan":"Túra v kaňonu Velika Paklenica + prohlídka podzemního bunkru „Underground Secrets of Paklenica“ (5 € / 2,50 €).","color":"#0b6e4f","km":75.1,"min":97,"dur":"1 h 37 min","fallback":false,"coords":[[44.19855,15.68195],[44.19851,15.68296],[44.19907,15.6774],[44.19928,15.68187],[44.20027,15.68104],[44.20145,15.6848],[44.20229,15.68438],[44.20128,15.678],[44.20616,15.66765],[44.20925,15.66875],[44.21787,15.66713],[44.21925,15.65601],[44.22331,15.64676],[44.22771,15.61484],[44.22871,15.59351],[44.22754,15.58862],[44.22799,15.58209],[44.23432,15.56337],[44.23356,15.55992],[44.22953,15.55546],[44.2286,15.5505],[44.22831,15.53997],[44.22984,15.53195],[44.23728,15.53108],[44.2389,15.53476],[44.24043,15.53548],[44.24106,15.53939],[44.24435,15.54334],[44.24774,15.54302],[44.25202,15.54035],[44.25624,15.53538],[44.25759,15.53642],[44.25863,15.54169],[44.25911,15.53819],[44.26137,15.53717],[44.25986,15.53508],[44.26006,15.53131],[44.26308,15.53159],[44.26963,15.52489],[44.27411,15.50472],[44.2739,15.49708],[44.27244,15.49227],[44.27363,15.48387],[44.27515,15.47859],[44.28374,15.46766],[44.28389,15.4596],[44.28515,15.45349],[44.28888,15.4453],[44.29431,15.43984],[44.29743,15.44147],[44.30868,15.43237],[44.31098,15.43607],[44.31443,15.4367],[44.31379,15.44014],[44.31546,15.44335],[44.31605,15.44919],[44.31397,15.45228],[44.3138,15.45474],[44.32067,15.45025],[44.32409,15.45152],[44.32552,15.44671],[44.33063,15.44476],[44.32552,15.44671],[44.32409,15.45152],[44.32067,15.45025],[44.31376,15.45475],[44.31397,15.45228],[44.31605,15.44919],[44.31546,15.44335],[44.31379,15.44014],[44.31443,15.4367],[44.31098,15.43607],[44.30868,15.43237],[44.29743,15.44147],[44.29431,15.43984],[44.28888,15.4453],[44.28515,15.45349],[44.28389,15.4596],[44.28374,15.46766],[44.27515,15.47859],[44.27363,15.48387],[44.27244,15.49227],[44.2739,15.49708],[44.27411,15.50472],[44.26963,15.52489],[44.26308,15.53159],[44.26006,15.53131],[44.25986,15.53508],[44.26137,15.53717],[44.25911,15.53819],[44.25863,15.54169],[44.25759,15.53642],[44.25624,15.53538],[44.25202,15.54035],[44.24774,15.54302],[44.24435,15.54334],[44.24106,15.53939],[44.2405,15.53528],[44.239,15.5349],[44.23728,15.53108],[44.22971,15.53193],[44.22831,15.53997],[44.2286,15.5505],[44.22953,15.55546],[44.23356,15.55992],[44.23432,15.56337],[44.22799,15.58209],[44.22754,15.58862],[44.22871,15.59351],[44.22771,15.61484],[44.22331,15.64676],[44.21925,15.65601],[44.21787,15.66713],[44.20925,15.66875],[44.20616,15.66765],[44.20128,15.678],[44.20229,15.68438],[44.19918,15.68403],[44.19782,15.68803],[44.19855,15.68195]],"longTrip":false,"poiIds":["v3-p-paklenica"]},{"day":3,"date":"Út 20. 7.","title":"Kajak safari Zrmanja & hrad Novigrad","plan":"Kajak / kanoe safari v kaňonu řeky Zrmanja (35–55 €/os., od 6 let) + odpolední koupání a hrad Novigrad.","color":"#2563eb","km":86.4,"min":112,"dur":"1 h 52 min","fallback":false,"coords":[[44.19855,15.68195],[44.19823,15.67849],[44.19752,15.68106],[44.19449,15.68186],[44.19264,15.69086],[44.18866,15.70053],[44.18374,15.70716],[44.17958,15.72148],[44.17413,15.7475],[44.16849,15.76129],[44.1693,15.77249],[44.16062,15.8041],[44.16254,15.81147],[44.16678,15.81382],[44.16735,15.81549],[44.16222,15.8202],[44.16061,15.82386],[44.1593,15.83921],[44.15562,15.84634],[44.15757,15.84844],[44.15872,15.84797],[44.15881,15.85004],[44.15979,15.85258],[44.15774,15.85434],[44.15604,15.85812],[44.15208,15.8591],[44.15408,15.84898],[44.15752,15.84399],[44.1593,15.83921],[44.16101,15.82252],[44.16731,15.81578],[44.16678,15.81382],[44.16244,15.81129],[44.16068,15.80358],[44.16568,15.78793],[44.16724,15.77794],[44.1693,15.77249],[44.16849,15.76129],[44.17413,15.7475],[44.18011,15.71932],[44.18374,15.70716],[44.18833,15.70121],[44.19288,15.68998],[44.19448,15.68198],[44.19424,15.67663],[44.19721,15.66456],[44.19685,15.65322],[44.1919,15.64159],[44.18591,15.63526],[44.18253,15.62306],[44.17871,15.61644],[44.1754,15.61739],[44.1709,15.62315],[44.1673,15.62573],[44.16288,15.62658],[44.15869,15.62497],[44.15627,15.6256],[44.14758,15.63488],[44.14088,15.63816],[44.13222,15.63479],[44.12682,15.63655],[44.12455,15.63147],[44.12123,15.6289],[44.12069,15.62569],[44.12424,15.6218],[44.12531,15.61665],[44.1253,15.60924],[44.132,15.58923],[44.13472,15.58863],[44.14033,15.58368],[44.15293,15.57988],[44.15795,15.57133],[44.16976,15.55858],[44.17121,15.554],[44.17433,15.55242],[44.18218,15.54313],[44.1797,15.54846],[44.17983,15.55247],[44.18126,15.54947],[44.17983,15.55247],[44.1797,15.54846],[44.18218,15.54313],[44.17433,15.55242],[44.17121,15.554],[44.16976,15.55858],[44.15795,15.57133],[44.15293,15.57988],[44.14033,15.58368],[44.13472,15.58863],[44.13193,15.58896],[44.1253,15.60924],[44.12531,15.61665],[44.12424,15.6218],[44.12124,15.62415],[44.12067,15.62697],[44.12195,15.62992],[44.12469,15.63166],[44.127,15.63666],[44.13222,15.63479],[44.14088,15.63816],[44.14758,15.63488],[44.15627,15.6256],[44.16684,15.62591],[44.17041,15.62364],[44.17566,15.61719],[44.17936,15.61677],[44.18253,15.62306],[44.18591,15.63526],[44.1919,15.64159],[44.1966,15.65207],[44.19731,15.66366],[44.19419,15.67776],[44.19453,15.6819],[44.19752,15.68106],[44.19823,15.67849],[44.19855,15.68195]],"longTrip":false,"poiIds":["v3-p-zrmanja","v3-p-novigrad"]},{"day":4,"date":"St 21. 7.","title":"Ostrov Pag & večerní Nin","plan":"Přes bezplatný most na ostrov Pag (skalnaté zátoky, solivary) + večerní historický Nin.","color":"#d97706","km":138.2,"min":151,"dur":"2 h 31 min","fallback":false,"coords":[[44.19855,15.68195],[44.19907,15.6774],[44.19928,15.68187],[44.20229,15.68438],[44.20128,15.678],[44.20616,15.66765],[44.21787,15.66713],[44.21925,15.65601],[44.22331,15.64676],[44.22688,15.62301],[44.22804,15.5817],[44.23429,15.56363],[44.22934,15.55489],[44.22857,15.53789],[44.22987,15.5319],[44.23546,15.53056],[44.24054,15.53517],[44.23447,15.51474],[44.22428,15.50666],[44.21791,15.49508],[44.21686,15.48474],[44.21992,15.46616],[44.21739,15.45383],[44.21932,15.45809],[44.23407,15.40611],[44.25255,15.38313],[44.27901,15.32435],[44.29394,15.30529],[44.30469,15.2839],[44.31511,15.27123],[44.3169,15.26606],[44.32326,15.26166],[44.32559,15.25704],[44.33724,15.22896],[44.32343,15.26144],[44.31697,15.26597],[44.31511,15.27123],[44.30469,15.2839],[44.2962,15.30159],[44.27949,15.32358],[44.27244,15.33822],[44.2641,15.33135],[44.25268,15.31662],[44.24431,15.31281],[44.24078,15.2997],[44.23549,15.30253],[44.23251,15.30083],[44.2354,15.28823],[44.23484,15.27801],[44.23766,15.255],[44.25329,15.23631],[44.26059,15.23318],[44.2513,15.21886],[44.23838,15.21147],[44.24414,15.19137],[44.2376,15.18526],[44.23896,15.17898],[44.24027,15.17678],[44.24117,15.1784],[44.23737,15.18506],[44.24414,15.19137],[44.23838,15.21147],[44.2513,15.21886],[44.26045,15.23321],[44.25329,15.23631],[44.23766,15.255],[44.23484,15.27801],[44.2354,15.28823],[44.23058,15.30474],[44.22097,15.31371],[44.21583,15.32881],[44.20511,15.34179],[44.20341,15.34874],[44.19194,15.35715],[44.17439,15.38039],[44.18836,15.39858],[44.19117,15.4081],[44.19244,15.4259],[44.18669,15.43426],[44.21082,15.4468],[44.21757,15.45529],[44.21982,15.46611],[44.21676,15.48478],[44.21783,15.49513],[44.22455,15.50716],[44.23442,15.51486],[44.23742,15.53064],[44.23938,15.52943],[44.24042,15.53472],[44.23625,15.53056],[44.22975,15.53187],[44.22857,15.53789],[44.22928,15.55461],[44.23429,15.56363],[44.22804,15.5817],[44.22688,15.62301],[44.22331,15.64676],[44.21925,15.65601],[44.21787,15.66713],[44.20616,15.66765],[44.20128,15.678],[44.20229,15.68438],[44.19918,15.68403],[44.19782,15.68803],[44.19855,15.68195]],"longTrip":false,"poiIds":["v3-p-pag","v3-p-nin"]},{"day":5,"date":"Čt 22. 7.","title":"Tulove Grede / Majstorska cesta","plan":"Vyhlídková horská cesta přes Tulove Grede s výhledy na moře + odpolední koupání.","color":"#0891b2","km":39.0,"min":63,"dur":"1 h 03 min","fallback":false,"coords":[[44.19855,15.68195],[44.19851,15.68296],[44.19907,15.6774],[44.19928,15.68187],[44.20027,15.68104],[44.20092,15.68201],[44.20145,15.6848],[44.20229,15.68438],[44.20239,15.68158],[44.20128,15.678],[44.2034,15.67256],[44.20638,15.66748],[44.20925,15.66875],[44.21889,15.66727],[44.21996,15.66812],[44.22055,15.6711],[44.22115,15.67153],[44.22374,15.67148],[44.22451,15.6696],[44.22563,15.66908],[44.22655,15.67023],[44.22689,15.67495],[44.22735,15.67379],[44.22837,15.6734],[44.22905,15.67161],[44.23004,15.67096],[44.23172,15.67338],[44.23196,15.67651],[44.23549,15.67294],[44.23834,15.66679],[44.23642,15.67587],[44.23984,15.66734],[44.24271,15.66526],[44.24225,15.6649],[44.24271,15.66201],[44.24394,15.65846],[44.24667,15.65478],[44.24809,15.65378],[44.24883,15.65209],[44.25107,15.652],[44.2517,15.64776],[44.25294,15.64755],[44.25545,15.65031],[44.25627,15.64968],[44.25544,15.64695],[44.25422,15.64559],[44.25435,15.64288],[44.25357,15.6387],[44.25267,15.63693],[44.25188,15.63265],[44.25104,15.6316],[44.25247,15.63284],[44.25522,15.63956],[44.25735,15.64066],[44.25791,15.64192],[44.25782,15.64048],[44.25566,15.63846],[44.25576,15.63688],[44.25479,15.6348],[44.25462,15.63287],[44.2558,15.63276],[44.25818,15.63451],[44.25814,15.63631],[44.26217,15.64447],[44.26045,15.64981],[44.26195,15.64654],[44.26154,15.64807],[44.26242,15.6469],[44.26375,15.64778],[44.26481,15.64557],[44.26375,15.64778],[44.26242,15.6469],[44.26154,15.64807],[44.26195,15.64654],[44.26051,15.64982],[44.26217,15.64447],[44.25814,15.63631],[44.25818,15.63451],[44.2558,15.63276],[44.25462,15.63287],[44.25479,15.6348],[44.25576,15.63688],[44.25566,15.63846],[44.25773,15.64035],[44.25791,15.64192],[44.25735,15.64066],[44.25522,15.63956],[44.25247,15.63284],[44.25104,15.6316],[44.25188,15.63265],[44.25267,15.63693],[44.25357,15.6387],[44.25435,15.64288],[44.25422,15.64559],[44.25544,15.64695],[44.25627,15.64968],[44.25545,15.65031],[44.25294,15.64755],[44.2517,15.64776],[44.25107,15.652],[44.24883,15.65209],[44.24809,15.65378],[44.24667,15.65478],[44.24394,15.65846],[44.24271,15.66201],[44.24225,15.66486],[44.24271,15.66526],[44.23984,15.66734],[44.23642,15.67587],[44.23834,15.66679],[44.23549,15.67294],[44.23196,15.67651],[44.23172,15.67338],[44.23004,15.67096],[44.22905,15.67161],[44.22837,15.6734],[44.22735,15.67379],[44.22689,15.67495],[44.22655,15.67023],[44.22563,15.66908],[44.22451,15.6696],[44.22374,15.67148],[44.22115,15.67153],[44.22055,15.6711],[44.21996,15.66812],[44.21889,15.66727],[44.20925,15.66875],[44.20638,15.66748],[44.2034,15.67256],[44.20128,15.678],[44.20239,15.68158],[44.20229,15.68438],[44.20151,15.68488],[44.20103,15.68355],[44.19918,15.68403],[44.19838,15.68525],[44.19782,15.68803],[44.19855,15.68195]],"longTrip":false,"poiIds":["v3-p-tulove"]},{"day":6,"date":"Pá 23. 7.","title":"Volnější den / lezení v Paklenici","plan":"Skalní lezení s instruktorem v NP Paklenica nebo odpočinek u bazénu a večerní gril.","color":"#15803d","km":75.1,"min":97,"dur":"1 h 37 min","fallback":false,"coords":[[44.19855,15.68195],[44.19851,15.68296],[44.19907,15.6774],[44.19928,15.68187],[44.20027,15.68104],[44.20145,15.6848],[44.20229,15.68438],[44.20128,15.678],[44.20616,15.66765],[44.20925,15.66875],[44.21787,15.66713],[44.21925,15.65601],[44.22331,15.64676],[44.22771,15.61484],[44.22871,15.59351],[44.22754,15.58862],[44.22799,15.58209],[44.23432,15.56337],[44.23356,15.55992],[44.22953,15.55546],[44.2286,15.5505],[44.22831,15.53997],[44.22984,15.53195],[44.23728,15.53108],[44.2389,15.53476],[44.24043,15.53548],[44.24106,15.53939],[44.24435,15.54334],[44.24774,15.54302],[44.25202,15.54035],[44.25624,15.53538],[44.25759,15.53642],[44.25863,15.54169],[44.25911,15.53819],[44.26137,15.53717],[44.25986,15.53508],[44.26006,15.53131],[44.26308,15.53159],[44.26963,15.52489],[44.27411,15.50472],[44.2739,15.49708],[44.27244,15.49227],[44.27363,15.48387],[44.27515,15.47859],[44.28374,15.46766],[44.28389,15.4596],[44.28515,15.45349],[44.28888,15.4453],[44.29431,15.43984],[44.29743,15.44147],[44.30868,15.43237],[44.31098,15.43607],[44.31443,15.4367],[44.31379,15.44014],[44.31546,15.44335],[44.31605,15.44919],[44.31397,15.45228],[44.3138,15.45474],[44.32067,15.45025],[44.32409,15.45152],[44.32552,15.44671],[44.33063,15.44476],[44.32552,15.44671],[44.32409,15.45152],[44.32067,15.45025],[44.31376,15.45475],[44.31397,15.45228],[44.31605,15.44919],[44.31546,15.44335],[44.31379,15.44014],[44.31443,15.4367],[44.31098,15.43607],[44.30868,15.43237],[44.29743,15.44147],[44.29431,15.43984],[44.28888,15.4453],[44.28515,15.45349],[44.28389,15.4596],[44.28374,15.46766],[44.27515,15.47859],[44.27363,15.48387],[44.27244,15.49227],[44.2739,15.49708],[44.27411,15.50472],[44.26963,15.52489],[44.26308,15.53159],[44.26006,15.53131],[44.25986,15.53508],[44.26137,15.53717],[44.25911,15.53819],[44.25863,15.54169],[44.25759,15.53642],[44.25624,15.53538],[44.25202,15.54035],[44.24774,15.54302],[44.24435,15.54334],[44.24106,15.53939],[44.2405,15.53528],[44.239,15.5349],[44.23728,15.53108],[44.22971,15.53193],[44.22831,15.53997],[44.2286,15.5505],[44.22953,15.55546],[44.23356,15.55992],[44.23432,15.56337],[44.22799,15.58209],[44.22754,15.58862],[44.22871,15.59351],[44.22771,15.61484],[44.22331,15.64676],[44.21925,15.65601],[44.21787,15.66713],[44.20925,15.66875],[44.20616,15.66765],[44.20128,15.678],[44.20229,15.68438],[44.19918,15.68403],[44.19782,15.68803],[44.19855,15.68195]],"longTrip":false,"poiIds":["v3-p-paklenica"]},{"day":7,"date":"So 24. 7.","title":"Přesun do údolí Gacka + Tesla","plan":"Přesun ~1,5 h na sever do Otočace, cestou Muzeum Nikoly Tesly (Smiljan) a prameny Gacky (Sinac, vodní mlýny). Check-in se snídaní.","color":"#7c3aed","km":154.5,"min":155,"dur":"2 h 35 min","fallback":false,"coords":[[44.19855,15.68195],[44.20616,15.66765],[44.21787,15.66713],[44.22319,15.64726],[44.23432,15.56337],[44.22843,15.53877],[44.23886,15.52928],[44.23902,15.6058],[44.24593,15.60924],[44.26402,15.59121],[44.24986,15.61196],[44.25309,15.64508],[44.29752,15.67671],[44.32573,15.67347],[44.34064,15.64909],[44.37865,15.63149],[44.42146,15.63672],[44.4582,15.60693],[44.51011,15.51737],[44.52723,15.45271],[44.57403,15.42803],[44.57707,15.39095],[44.54749,15.37401],[44.56078,15.3125],[44.63908,15.301],[44.6485,15.31399],[44.64067,15.33658],[44.65062,15.34678],[44.65003,15.38359],[44.71422,15.37637],[44.72152,15.36553],[44.75955,15.36375],[44.76992,15.35268],[44.78012,15.36104],[44.79511,15.33098],[44.81894,15.31045],[44.83125,15.31854],[44.829,15.34132],[44.81889,15.35231],[44.83125,15.31854],[44.85521,15.33568],[44.86132,15.30685],[44.85596,15.27184],[44.86924,15.23794]],"longTrip":false,"poiIds":["v3-p-tesla","v3-p-sinac"]},{"day":8,"date":"Ne 25. 7.","title":"Zavratnica (vrak 1944) & pevnost Nehaj","plan":"Šnorchlování nad potopeným vrakem z r. 1944 v zátoce Zavratnica (5 €/os.) + odpoledne uskocká pevnost Nehaj v Senji.","color":"#a12622","km":166.0,"min":209,"dur":"3 h 29 min","fallback":false,"coords":[[44.86924,15.23794],[44.86907,15.23199],[44.87195,15.22874],[44.87017,15.20985],[44.87172,15.20391],[44.86985,15.20118],[44.87134,15.19478],[44.86947,15.18801],[44.87428,15.17965],[44.86901,15.17017],[44.86208,15.17193],[44.85656,15.15709],[44.84492,15.14653],[44.84659,15.13005],[44.84485,15.1132],[44.83028,15.11886],[44.82794,15.10525],[44.82092,15.10823],[44.8182,15.10474],[44.82033,15.09158],[44.81946,15.08512],[44.82178,15.08],[44.81614,15.07396],[44.82019,15.07251],[44.82153,15.05139],[44.8362,15.0475],[44.84277,15.03786],[44.84562,15.0275],[44.85064,15.02219],[44.85372,15.01303],[44.85908,15.00574],[44.86426,14.99121],[44.87362,14.98415],[44.87551,14.98017],[44.87883,14.98194],[44.87837,14.97854],[44.88508,14.96636],[44.89949,14.95813],[44.90144,14.95162],[44.90809,14.9499],[44.90667,14.94795],[44.91004,14.94328],[44.9122,14.94323],[44.91251,14.94587],[44.91899,14.93748],[44.91379,14.93588],[44.91481,14.9309],[44.91814,14.92949],[44.91199,14.92735],[44.92083,14.92541],[44.91811,14.92282],[44.92402,14.92216],[44.91833,14.91841],[44.9218,14.9194],[44.92452,14.91695],[44.92045,14.91424],[44.91144,14.9153],[44.89798,14.91157],[44.89217,14.91374],[44.86852,14.90555],[44.86115,14.90615],[44.8588,14.90956],[44.85667,14.90673],[44.84703,14.90912],[44.8444,14.90383],[44.84048,14.90188],[44.83678,14.90563],[44.82937,14.90317],[44.82119,14.90706],[44.82149,14.90378],[44.81836,14.90063],[44.81495,14.89871],[44.81164,14.90076],[44.80589,14.8976],[44.79875,14.90214],[44.78537,14.89892],[44.78195,14.90056],[44.78137,14.90387],[44.77515,14.89876],[44.76333,14.89931],[44.76125,14.90326],[44.7501,14.90328],[44.7449,14.91082],[44.73738,14.91498],[44.72484,14.91606],[44.71766,14.91998],[44.7162,14.91694],[44.71283,14.91808],[44.71568,14.91544],[44.7133,14.91496],[44.71467,14.9091],[44.71188,14.90583],[44.71508,14.90461],[44.70985,14.90023],[44.70829,14.90452],[44.70445,14.90156],[44.70382,14.89641],[44.70204,14.89569],[44.70599,14.89792],[44.70877,14.89291],[44.71069,14.89403],[44.71328,14.90142],[44.71558,14.90185],[44.71462,14.9053],[44.71188,14.90583],[44.71467,14.9091],[44.7133,14.91496],[44.71568,14.91544],[44.71287,14.91843],[44.7162,14.91694],[44.71766,14.91998],[44.72484,14.91606],[44.73738,14.91498],[44.7449,14.91082],[44.7501,14.90328],[44.76125,14.90326],[44.76333,14.89931],[44.77515,14.89876],[44.78137,14.90387],[44.78195,14.90056],[44.78537,14.89892],[44.79875,14.90214],[44.80589,14.8976],[44.81164,14.90076],[44.81495,14.89871],[44.81836,14.90063],[44.82149,14.90378],[44.82119,14.90706],[44.82937,14.90317],[44.83678,14.90563],[44.84034,14.90187],[44.8444,14.90383],[44.84703,14.90912],[44.85667,14.90673],[44.8588,14.90956],[44.86115,14.90615],[44.86852,14.90555],[44.89217,14.91374],[44.89755,14.91153],[44.91144,14.9153],[44.92045,14.91424],[44.92718,14.92056],[44.94009,14.92234],[44.94227,14.92581],[44.94702,14.92429],[44.95164,14.92824],[44.96253,14.92277],[44.96861,14.92375],[44.97075,14.91914],[44.97445,14.92135],[44.97464,14.91794],[44.98335,14.90632],[44.98605,14.90653],[44.98672,14.91293],[44.98979,14.90484],[44.9881,14.90327],[44.9866,14.90686],[44.98742,14.90431],[44.98877,14.90359],[44.98452,14.93538],[44.97879,14.95041],[44.97996,14.95478],[44.97825,14.95746],[44.97223,14.95787],[44.96839,14.97466],[44.97194,14.97332],[44.97336,14.96871],[44.97552,14.96906],[44.97577,14.96563],[44.9778,14.97063],[44.97443,14.97079],[44.97537,14.97609],[44.97281,14.98325],[44.97029,14.98225],[44.97261,14.98533],[44.97952,14.97795],[44.9811,14.98053],[44.98239,14.97325],[44.98289,14.98117],[44.97841,14.98518],[44.97767,14.99331],[44.97051,15.00515],[44.96505,15.02359],[44.96066,15.03129],[44.96553,15.05279],[44.96853,15.05851],[44.96422,15.07323],[44.96449,15.07535],[44.96677,15.07337],[44.96738,15.07778],[44.96321,15.10012],[44.95776,15.1103],[44.95571,15.12802],[44.94949,15.14488],[44.94773,15.1581],[44.93679,15.17148],[44.92416,15.16661],[44.91392,15.17088],[44.89112,15.19192],[44.8937,15.18456],[44.8903,15.19087],[44.87771,15.20276],[44.87447,15.20933],[44.87043,15.22292],[44.87195,15.22889],[44.86907,15.23199],[44.86924,15.23794]],"longTrip":false,"poiIds":["v3-p-zavratnica","v3-p-nehaj"]},{"day":9,"date":"Po 26. 7.","title":"NP Severní Velebit & kajaky Gacka","plan":"Hřebenovka Premužićeva staza (~1 500 m, výhledy na ostrovy) + odpolední průhledné kajaky na řece Gacka.","color":"#db2777","km":111.4,"min":168,"dur":"2 h 48 min","fallback":false,"coords":[[44.86924,15.23794],[44.86907,15.23199],[44.87195,15.22874],[44.87017,15.20985],[44.87172,15.20391],[44.86985,15.20118],[44.87134,15.19478],[44.86947,15.18801],[44.87428,15.17965],[44.86901,15.17017],[44.86208,15.17193],[44.85656,15.15709],[44.84492,15.14653],[44.84659,15.13005],[44.84485,15.1132],[44.83028,15.11886],[44.82794,15.10525],[44.82092,15.10823],[44.81753,15.10206],[44.81972,15.09676],[44.81979,15.0832],[44.82178,15.08],[44.81611,15.07422],[44.82019,15.07251],[44.82074,15.0533],[44.82341,15.05004],[44.82203,15.04905],[44.82571,15.03023],[44.83092,15.01558],[44.84519,14.99588],[44.84009,15.00066],[44.84993,14.97517],[44.84235,14.9677],[44.84367,14.97121],[44.83984,14.96501],[44.83717,14.96876],[44.83302,14.96817],[44.83453,14.96996],[44.8314,14.97321],[44.83318,14.97577],[44.83094,14.97424],[44.82999,14.97965],[44.82112,14.97847],[44.82316,14.98115],[44.82069,14.98795],[44.81742,14.98651],[44.81402,14.97808],[44.81742,14.98651],[44.82054,14.98803],[44.82317,14.98087],[44.82089,14.9788],[44.83122,14.9787],[44.83089,14.97434],[44.83312,14.97591],[44.83146,14.97291],[44.83453,14.96996],[44.83308,14.96812],[44.83717,14.96876],[44.83989,14.96503],[44.84367,14.97121],[44.84235,14.9677],[44.84974,14.97449],[44.84009,15.00066],[44.84519,14.99588],[44.83092,15.01558],[44.82571,15.03023],[44.82203,15.04905],[44.82341,15.05004],[44.82074,15.0533],[44.82019,15.07251],[44.81611,15.07422],[44.82178,15.08],[44.81982,15.08307],[44.81972,15.09676],[44.81753,15.10206],[44.82092,15.10823],[44.82794,15.10525],[44.83028,15.11886],[44.84485,15.1132],[44.84659,15.13005],[44.84492,15.14653],[44.85656,15.15709],[44.86208,15.17193],[44.86975,15.17125],[44.87458,15.1812],[44.86947,15.18801],[44.87134,15.19478],[44.86985,15.20118],[44.87172,15.20391],[44.87017,15.20985],[44.87195,15.22874],[44.86907,15.23199],[44.86921,15.24362],[44.86587,15.25694],[44.85572,15.27227],[44.85578,15.2829],[44.85966,15.29404],[44.86132,15.30685],[44.85525,15.33516],[44.83125,15.31854],[44.8292,15.33104],[44.82578,15.33572],[44.829,15.34132],[44.81889,15.35231],[44.81712,15.3506],[44.82151,15.34118],[44.8292,15.33104],[44.83125,15.31854],[44.85521,15.33568],[44.86132,15.30685],[44.85966,15.29404],[44.85578,15.2829],[44.85596,15.27184],[44.86587,15.25694],[44.86924,15.23794]],"longTrip":false,"poiIds":["v3-p-velebit","v3-p-sinac"]},{"day":10,"date":"Út 27. 7.","title":"Hrad Sokolac & návrat do Prahy (~7,5 h)","plan":"Po snídani krátká zastávka u hradu Sokolac (Brinje) u dálnice a návrat do Prahy mimo víkendové kolony.","color":"#475569","km":785.9,"min":545,"dur":"9 h 05 min","fallback":false,"coords":[[44.86924,15.23794],[44.97189,15.06667],[45.00168,15.13067],[45.14582,15.27376],[45.4056,15.25002],[45.71622,15.86246],[45.9099,15.82102],[46.04036,15.92673],[46.3847,15.86503],[46.48136,15.65994],[46.72565,15.64684],[46.88246,15.47519],[47.20247,15.32296],[47.37189,14.98702],[47.53545,14.30998],[47.67929,14.32657],[47.77341,14.17597],[48.06244,14.04028],[48.22208,14.304],[48.32268,14.29789],[48.36221,14.4814],[48.84149,14.42756],[49.0586,14.52137],[49.25834,14.73665],[49.65459,14.63291],[49.91474,14.71223],[50.0755,14.43775]],"longTrip":true,"poiIds":["v3-p-sokolac"]}]};
+mountVariantView(document.querySelector('main'), DATA);
+</script>
+</body>
+</html>

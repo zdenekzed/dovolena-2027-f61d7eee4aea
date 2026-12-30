@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Varianta C: Caorle &amp; rezervace Vallevecchia (Brussa) → Osttirol &amp; Dolomity — Mapa &amp; itinerář 2027</title>
+<style>
+:root {
+  --bg:#f6f7f9; --card:#fff; --ink:#1f2933; --muted:#616e7c; --line:#e4e7eb; --accent:#0b6e4f;
+  --ok-bg:#e6f4ee; --ok-ink:#0b6e4f; --warn-bg:#fff4e5; --warn-ink:#8a4b00;
+  --bad-bg:#fdecea; --bad-ink:#a12622; --info-bg:#e8f0fe; --info-ink:#1a4d9c;
+  --vio-bg:#f3e8ff; --vio:#7c3aed; --cyan-bg:#e0f2fe; --cyan-ink:#0e7490;
+}
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; max-width:100%; overflow-x:hidden; }
+body { font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--card); border-bottom:1px solid var(--line); padding:18px 28px 12px; max-width:100%; overflow-x:hidden; }
+header .crumb { font-size:12px; color:var(--muted); margin-bottom:2px; }
+header h1 { margin:0 0 4px; font-size:22px; line-height:1.25; }
+header p { margin:0 0 10px; color:var(--muted); max-width:960px; }
+nav.pages { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+nav.pages a { display:inline-flex; align-items:center; min-height:36px; padding:5px 12px; border:1px solid var(--line); border-radius:18px; color:var(--muted); text-decoration:none; font-weight:600; font-size:13px; background:#fff; transition:background .15s,color .15s,border-color .15s; }
+nav.pages a:hover { background:#f1f3f5; color:var(--ink); }
+nav.pages a.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+main { max-width:1320px; margin:0 auto; padding:18px 28px 64px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin-bottom:16px; }
+h2 { margin:0 0 10px; font-size:19px; }
+h3 { margin:14px 0 8px; font-size:15px; }
+p { margin:7px 0; }
+ul, ol { margin:6px 0; padding-left:20px; }
+li { margin:4px 0; }
+a { color:#1a4d9c; }
+.muted { color:var(--muted); font-size:13px; }
+.note { border-left:4px solid; padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
+.ok { background:var(--ok-bg); border-color:var(--accent); color:var(--ok-ink); }
+.warn { background:var(--warn-bg); border-color:#d97706; color:var(--warn-ink); }
+.info { background:var(--info-bg); border-color:#2563eb; color:var(--info-ink); }
+.kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin:10px 0 14px; }
+.kpi div { border:1px solid var(--line); border-radius:10px; padding:11px 14px; background:#fff; }
+.kpi b { display:block; font-size:20px; line-height:1.15; margin-bottom:2px; }
+.kpi small { color:var(--muted); font-size:12px; display:block; }
+.kpi .g b { color:var(--ok-ink); } .kpi .o b { color:var(--warn-ink); } .kpi .v b { color:var(--vio); } .kpi .b b { color:var(--info-ink); }
+
+/* Map section */
+.map-card { padding:14px 16px 16px; }
+.controls-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
+.controls-row .lbl { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; margin-right:4px; }
+.btn { font:inherit; font-size:13px; font-weight:600; min-height:36px; padding:4px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:background .15s,border-color .15s,color .15s; }
+.btn:hover { background:#f1f3f5; }
+.btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.day.active { background:#1f2933; border-color:#1f2933; color:#fff; }
+.btn.secondary { background:#f8fafc; }
+.btn.kml { background:var(--info-bg); border-color:#93c5fd; color:var(--info-ink); margin-left:auto; }
+.btn.kml:hover { background:#dbeafe; }
+.btn-sm { font-size:12px; min-height:32px; padding:3px 9px; border-radius:6px; }
+/* Interactive zero-CDN map */
+.map-canvas, #map { position:relative; width:100%; height:580px; border-radius:10px; border:1px solid var(--line); background:#cfe5f5; overflow:hidden; touch-action:none; cursor:grab; user-select:none; }
+.map-canvas.dragging, #map.dragging { cursor:grabbing; }
+.map-tiles, .map-vector, .map-borders-overlay, .map-routes, .map-markers { position:absolute; inset:0; width:100%; height:100%; }
+.map-tiles { overflow:hidden; pointer-events:none; }
+.map-tiles img { position:absolute; width:256px; height:256px; max-width:none; pointer-events:none; }
+.map-vector, .map-borders-overlay { pointer-events:none; }
+.map-routes { pointer-events:none; }
+.map-routes polyline.hit { pointer-events:stroke; cursor:pointer; }
+.map-markers { pointer-events:none; }
+.mk-btn { position:absolute; padding:0; margin:0; border:0; background:none; cursor:pointer; pointer-events:auto; transform:translate(-50%,-100%); z-index:4; }
+.mk-btn:hover, .mk-btn:focus-visible { z-index:9; outline:none; transform:translate(-50%,-100%) scale(1.14); }
+.map-zoom { position:absolute; top:10px; left:10px; z-index:12; display:flex; flex-direction:column; gap:4px; }
+.map-zoom button { width:34px; height:34px; border:1px solid rgba(0,0,0,.18); border-radius:8px; background:rgba(255,255,255,.95); color:var(--ink); font:700 18px/1 sans-serif; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; }
+.map-zoom button:hover { background:#fff; }
+.map-attrib { position:absolute; right:6px; bottom:4px; z-index:11; background:rgba(255,255,255,.82); padding:1px 6px; border-radius:4px; font-size:10.5px; color:#334155; pointer-events:none; }
+.map-tip { position:absolute; z-index:15; background:rgba(31,41,51,.93); color:#fff; font-size:12px; padding:4px 8px; border-radius:6px; pointer-events:none; max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none; box-shadow:0 2px 8px rgba(0,0,0,.22); }
+.map-popup { position:absolute; z-index:20; width:min(300px, calc(100% - 24px)); background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px 13px; box-shadow:0 8px 28px rgba(0,0,0,.22); font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; display:none; pointer-events:auto; cursor:auto; user-select:text; }
+.map-popup.open { display:block; }
+.pop-close { position:absolute; top:6px; right:8px; width:24px; height:24px; border:0; background:#f1f3f5; border-radius:50%; cursor:pointer; font:700 15px/1 sans-serif; color:#475569; }
+.pop-close:hover { background:#e2e8f0; color:#0f172a; }
+.map-status { margin-top:8px; font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
+.legend-bar { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); margin-top:6px; }
+.legend-item { display:inline-flex; align-items:center; gap:4px; }
+.dot { width:12px; height:12px; border-radius:50%; display:inline-block; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.2); }
+
+/* Custom map pins */
+.pin { width:32px; height:32px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.32); }
+.pin span { transform:rotate(45deg); font-size:15px; line-height:1; }
+.pin-sm { width:26px; height:26px; }
+.pin-sm span { font-size:13px; }
+.pop-cat { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; color:#fff; margin-bottom:4px; }
+.pop-title { font-weight:700; font-size:14.5px; margin:2px 24px 3px 0; color:var(--ink); }
+.pop-meta { font-size:12px; color:var(--muted); margin-bottom:5px; }
+.pop-desc { margin:4px 0 7px; color:#334155; }
+.pop-links { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.pop-links a { display:inline-flex; align-items:center; padding:3px 8px; border-radius:6px; background:#f1f3f5; color:#1a4d9c; text-decoration:none; font-size:12px; font-weight:600; border:1px solid var(--line); }
+.pop-links a:hover { background:#e2e8f0; }
+.pop-links a.bk { background:#003580; color:#fff; border-color:#003580; }
+.pop-links a.bk:hover { background:#00265c; }
+.pop-thumb { width:100%; height:118px; object-fit:cover; border-radius:7px; margin:2px 0 6px; display:block; border:1px solid var(--line); }
+
+/* Photo medallion strips */
+.medallion-strip { display:flex; gap:10px; overflow-x:auto; padding:10px 2px 4px; margin-top:8px; border-top:1px solid var(--line); }
+.medallion { flex:0 0 auto; width:146px; border:1px solid var(--line); border-radius:9px; padding:5px; background:#fff; cursor:pointer; text-align:left; font:inherit; color:var(--ink); transition:border-color .15s,box-shadow .15s,transform .15s; }
+.medallion:hover { border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.09); transform:translateY(-1px); }
+.medallion img { width:100%; height:72px; object-fit:cover; border-radius:6px; display:block; margin-bottom:4px; }
+.medallion b { display:block; font-size:11.5px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.medallion small { display:block; font-size:10.5px; color:var(--muted); }
+.mini-thumbs { display:flex; gap:4px; margin:5px 0 2px; }
+.mini-thumbs img { width:44px; height:32px; object-fit:cover; border-radius:5px; border:1px solid var(--line); display:block; }
+
+/* Sticky tabs */
+.tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:6px 0 14px; position:sticky; top:0; z-index:10; background:var(--bg); padding:6px 0 0; }
+.tabs button { font:inherit; font-size:14px; font-weight:600; min-height:40px; border:0; background:none; color:var(--muted); padding:8px 14px; cursor:pointer; border-bottom:3px solid transparent; }
+.tabs button:hover { color:var(--ink); }
+.tabs button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); }
+.tabpanel[hidden] { display:none; }
+
+/* Cards & Tables */
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:10px; }
+.ac-card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; }
+.ac-card.z1 { border-top:4px solid #0b6e4f; }
+.ac-card.z2 { border-top:4px solid #7c3aed; }
+.ac-card h4 { margin:0 0 2px; font-size:15.5px; }
+.ac-price { display:inline-block; font-size:12.5px; font-weight:700; padding:2px 8px; border-radius:10px; margin:6px 0; background:#f1f3f5; color:var(--ink); }
+.ac-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.ac-links a, .ac-links button { font:inherit; font-size:12.5px; font-weight:600; min-height:34px; padding:4px 9px; border-radius:6px; border:1px solid var(--line); background:#fff; color:#1a4d9c; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.ac-links a:hover, .ac-links button:hover { background:#f1f3f5; }
+.ac-links a.bk { background:#003580; border-color:#003580; color:#fff; }
+.ac-links a.bk:hover { background:#00265c; }
+.ac-links button.loc { background:var(--ok-bg); border-color:#9ccfb8; color:var(--ok-ink); }
+.ac-links button.loc:hover { background:#d1fae5; }
+
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { background:#f1f3f5; font-weight:600; white-space:nowrap; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:10px; color:#fff; white-space:nowrap; }
+.var-card { border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:#fff; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; gap:6px; border-top:5px solid var(--accent); transition:box-shadow .15s, transform .15s; }
+.var-card:hover { box-shadow:0 6px 18px rgba(0,0,0,.08); transform:translateY(-2px); }
+.var-card .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; align-self:flex-start; }
+.var-card h3 { margin:2px 0; font-size:17px; }
+.var-card .go { margin-top:auto; padding-top:8px; font-weight:700; font-size:13.5px; color:var(--accent); }
+
+@media (max-width:720px) {
+  header { padding:14px 14px 10px; }
+  header h1 { font-size:18px; overflow-wrap:anywhere; }
+  header p { font-size:13.5px; }
+  nav.pages a { font-size:12px; padding:4px 10px; }
+  main { padding:10px 10px 44px; max-width:100vw; }
+  section { padding:12px 12px; }
+  .kpi { grid-template-columns:1fr 1fr; gap:8px; }
+  .kpi div { padding:9px 10px; min-width:0; }
+  .kpi b { font-size:16px; overflow-wrap:anywhere; }
+  .controls-row { max-width:100%; }
+  .controls-row .btn { font-size:12px; padding:4px 8px; }
+  .map-canvas, #map { height:400px; }
+  .btn, nav.pages a, .tabs button { min-height:38px; }
+  .tabs button { font-size:13px; padding:6px 10px; }
+  .btn.kml { margin-left:0; width:100%; justify-content:center; }
+  .cards-grid { grid-template-columns:1fr; }
+  .map-status { flex-direction:column; align-items:flex-start; }
+  .legend-bar { gap:6px; font-size:11.5px; }
+}
+@media print {
+  .controls-row, .tabs, nav.pages { display:none; }
+  .tabpanel[hidden] { display:block !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="crumb">Letní dovolená 2027 · 8 osob autem z Prahy · IT → AT / IT (100 % EU / Schengen)</div>
+  <h1>Varianta C: Caorle &amp; rezervace Vallevecchia (Brussa) → Osttirol &amp; Dolomity</h1>
+  <p>Ne 18. 7. – Út 27. 7. 2027 · 3 noci divoká pláž Vallevecchia &amp; Hemingwayova laguna → 6 nocí Východní Tyrolsko (NE Korutany!) a okraj Dolomit s Vallo Alpino.</p>
+  <nav class="pages"><a href="index.html">Přehled 8 variant</a><a href="varianta-a-grado-julske-alpy.html">A · Grado → Julské Alpy</a><a href="varianta-b-duino-bohinj-rupnik.html">B · Duino → Bohinj &amp; Rupnik. l. ⭐</a><a href="varianta-c-caorle-osttirol-dolomity.html" class="active">C · Caorle → Osttirol &amp; Dolomity</a><a href="varianta-d-delta-po-trentino.html">D · Delta del Po → Trentino</a><a href="varianta-1-furlansko.html">1 · Furlansko</a><a href="varianta-2-gorski-kotar-pivka.html">2 · Gorski Kotar + Pivka ⭐</a><a href="varianta-3-lika-gacka-paklenica.html">3 · Lika / Gacka + Paklenica</a><a href="varianta-4-istrie-kamenjak.html">4 · Vnitrozemí Istrie</a></nav>
+</header>
+
+<main>
+  <div class="kpi">
+    <div class="g"><b>39–49 tis. Kč</b><small>Ubytování 9 nocí CELKEM (8 os., cíl ≤ 50 tis.)</small></div>
+    <div class="b"><b>13,5–18,5 tis. Kč</b><small>Aktivity &amp; vstupy (1 rodina = 4 os.)</small></div>
+    <div class="v"><b>756.6 km · ~8 h 40 min</b><small>Tam Praha → Z1 · zpět 593.9 km (~7 h 15 min)</small></div>
+    <div class="o"><b>~853 km výlety</b><small>Součet denních tras Dny 2–9 na místě</small></div>
+  </div>
+
+  <section class="map-card">
+    <div class="controls-row">
+      <span class="lbl">Filtr:</span>
+      <button type="button" class="btn active" data-cat="all">Vše</button><button type="button" class="btn" data-cat="accom">🏠☕ Ubytování (6)</button><button type="button" class="btn" data-cat="adrenalin">🌊 Canyoning / Kajaky</button><button type="button" class="btn" data-cat="hrad">🏰 Hrady</button><button type="button" class="btn" data-cat="ww2">🪖 2. sv. válka</button><button type="button" class="btn" data-cat="priroda">⛰️ Hory &amp; jezera</button><button type="button" class="btn" data-cat="more">🏖️ Moře</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Den &amp; trasa:</span>
+      <button type="button" class="btn day active" data-day="all">Celý pobyt</button><button type="button" class="btn day" data-day="1">Den 1</button><button type="button" class="btn day" data-day="2">Den 2</button><button type="button" class="btn day" data-day="3">Den 3</button><button type="button" class="btn day" data-day="4">Den 4</button><button type="button" class="btn day" data-day="5">Den 5</button><button type="button" class="btn day" data-day="6">Den 6</button><button type="button" class="btn day" data-day="7">Den 7</button><button type="button" class="btn day" data-day="8">Den 8</button><button type="button" class="btn day" data-day="9">Den 9</button><button type="button" class="btn day" data-day="10">Den 10</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Pohled:</span>
+      <button type="button" class="btn secondary btn-region">📍 Region</button>
+      <button type="button" class="btn secondary btn-prague">🇨🇿 Celá trasa z Prahy</button>
+      <span class="lbl" style="margin-left:8px;">Podklad:</span>
+      <button type="button" class="btn btn-sm active" data-prov="esri">Esri</button>
+      <button type="button" class="btn btn-sm" data-prov="topo">Topo</button>
+      <button type="button" class="btn btn-sm" data-prov="osm">OSM</button>
+      <button type="button" class="btn btn-sm" data-prov="offline">Offline vektor</button>
+      <button type="button" class="btn btn-sm active btn-borders">🚧 Hranice</button>
+      <button type="button" class="btn kml btn-kml">⬇️ Stáhnout KML (Mapy.cz / Google Maps)</button>
+    </div>
+    <div class="map-canvas" aria-label="Interaktivní mapa varianty Varianta C: Caorle &amp; rezervace Vallevecchia (Brussa) → Osttirol &amp; Dolomity"></div>
+    <div class="map-status">
+      <span class="status-text">Zobrazen celý pobyt — klikni na špendlík pro odkazy na Booking, Mapy.cz a Google Maps.</span>
+      <span class="muted">Reálné silniční trasy z OSRM + vestavěná offline mapa (funguje i bez internetu)</span>
+    </div>
+    <div class="legend-bar">
+      <span class="legend-item"><span class="dot" style="background:#0b6e4f"></span>Ubytování Z1 (3 noci, moře + snídaně)</span>
+      <span class="legend-item"><span class="dot" style="background:#7c3aed"></span>Ubytování Z2 (6 nocí, hory + kuchyň)</span>
+      <span class="legend-item"><span class="dot" style="background:#2563eb"></span>Canyoning / Kajaky / Zipline</span>
+      <span class="legend-item"><span class="dot" style="background:#d97706"></span>Hrady</span>
+      <span class="legend-item"><span class="dot" style="background:#a12622"></span>2. sv. válka</span>
+      <span class="legend-item"><span class="dot" style="background:#15803d"></span>Hory &amp; jezera</span>
+      <span class="legend-item"><span class="dot" style="background:#0891b2"></span>Moře</span>
+      <span class="legend-item"><span style="display:inline-block;width:18px;border-top:2.5px dashed #be123c;"></span>Státní hranice</span>
+    </div>
+    <div class="medallion-strip"><button type="button" class="medallion" data-focus="vc-p-caorle" title="Caorle / Porto Santa Margherita — 40 HP člun lagunou"><img src="img/vc-p-caorle.jpg" alt="Caorle / Porto Santa Margherita" loading="lazy"><b>🌊 Caorle / Porto Santa Margherita</b><small>Den 2</small></button><button type="button" class="medallion" data-focus="vc-p-heinfels" title="Burg Heinfels („Královna Pustertalu“)"><img src="img/vc-p-heinfels.jpg" alt="Burg Heinfels" loading="lazy"><b>🏰 Burg Heinfels</b><small>Den 4, Den 5</small></button><button type="button" class="medallion" data-focus="vc-p-braies" title="Lago di Braies (brzy ráno!) &amp; Prato Piazza"><img src="img/vc-p-braies.jpg" alt="Lago di Braies" loading="lazy"><b>⛰️ Lago di Braies</b><small>Den 6</small></button><button type="button" class="medallion" data-focus="vc-p-bruck" title="Schloss Bruck (Lienz) &amp; ledovcová řeka Isel"><img src="img/vc-p-bruck.jpg" alt="Schloss Bruck" loading="lazy"><b>🏰 Schloss Bruck</b><small>Den 7</small></button><button type="button" class="medallion" data-focus="vc-p-trecime" title="Lago di Misurina &amp; Tre Cime di Lavaredo"><img src="img/vc-p-trecime.jpg" alt="Lago di Misurina &amp; Tre Cime di Lavaredo" loading="lazy"><b>⛰️ Lago di Misurina &amp; Tre Cime di Lavaredo</b><small>Den 8</small></button><button type="button" class="medallion" data-focus="vc-p-sappada" title="Sappada &amp; soutěska Acquatona (záložní Den 9)"><img src="img/vc-p-sappada.jpg" alt="Sappada &amp; soutěska Acquatona" loading="lazy"><b>⛰️ Sappada &amp; soutěska Acquatona</b><small>Den 9</small></button></div><div class="muted" style="font-size:11px;margin-top:3px;">Fotografie: Wikimedia Commons (CC BY-SA) · kliknutím na medailonek skočí mapa na místo.</div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Podrobnosti varianty">
+    <button type="button" role="tab" aria-selected="true" data-tab="tab-ubyt">A · Ubytování (6 míst s odkazy)</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-itin">B · Itinerář &amp; trasy autem</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-mista">C · Místa, hrady &amp; 2. sv. válka</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-budget">D · Rozpočet &amp; rezervace</button>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-ubyt" role="tabpanel">
+    <section>
+      <h2>Základna 1 — Brussa / přírodní rezervace Vallevecchia u Caorle (3 noci: Ne 18. 7. – St 21. 7., se snídaní)</h2>
+      <p class="muted">Rozpočtový cíl: <strong>16 000 – 20 000 Kč celkem za 8 os. (cca 205–265 €/noc — venkov bez hotelových letovisek)</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>18.–21. 7. 2027</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <div class="cards-grid">
+            <article class="ac-card z1">
+              <div>
+                <h4>☕ Brussa Horse Oasi (BHO)</h4>
+                <div class="muted">Brussa / Caorle</div>
+                <div class="ac-price">~210–260 €/noc celkem (2 jedn.)</div>
+                <p style="font-size:13.5px;margin:4px 0;">Klidný agriturismo / ranč v přírodě se snídaní jen pár minut od divoké 4km neobydlené pláže Vallevecchia.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Ověřit dostupnost 2 apartmánů/pokojů se snídaní na Ne 18. 7. – St 21. 7.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vc-z1-1">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Brussa+Horse+Oasi+Caorle&amp;checkin=2027-07-18&amp;checkout=2027-07-21&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://www.brussahorseoasi.it/" target="_blank" rel="noopener">🌐 brussahorseoasi.it</a><a href="https://mapy.cz/zakladni?x=12.95080&amp;y=45.66110&amp;z=14&amp;source=coor&amp;id=12.95080,45.66110" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.66110,12.95080" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z1">
+              <div>
+                <h4>☕ Agriturismo Ca&#x27; Lealtà</h4>
+                <div class="muted">Brussa / Vallevecchia</div>
+                <div class="ac-price">~205–255 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Tradiční benátský statek u hranice přírodní rezervace Vallevecchia — ideální venkovský klid s domácí snídaní.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Skvělý poměr cena/poloha mimo přelidněné Bibione a Caorle.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vc-z1-2">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Agriturismo+Ca+Lealta+Brussa&amp;checkin=2027-07-18&amp;checkout=2027-07-21&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://www.agriturismocalealta.it/" target="_blank" rel="noopener">🌐 agriturismocalealta.it</a><a href="https://mapy.cz/zakladni?x=12.94810&amp;y=45.65420&amp;z=14&amp;source=coor&amp;id=12.94810,45.65420" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.65420,12.94810" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z1">
+              <div>
+                <h4>☕ B&amp;B Brussa 340</h4>
+                <div class="muted">Brussa</div>
+                <div class="ac-price">~215–265 €/noc celkem (2 pokoje)</div>
+                <p style="font-size:13.5px;margin:4px 0;">Malé moderní rodinné ubytování přímo na jediné příjezdové cestě k rezervaci Vallevecchia s velmi chválenou bufetovou snídaní.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Rychlá ranní cesta na pláž ještě před příjezdem denních návštěvníků.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vc-z1-3">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Brussa+340+Caorle&amp;checkin=2027-07-18&amp;checkout=2027-07-21&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=12.95310&amp;y=45.66890&amp;z=14&amp;source=coor&amp;id=12.95310,45.66890" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.66890,12.95310" target="_blank" rel="noopener">Google Maps</a></div>
+            </article></div>
+    </section>
+    <section>
+      <h2>Základna 2 — Osttirol: Kartitsch / Sillian (6 nocí: St 21. 7. – Út 27. 7., vlastní vaření)</h2>
+      <p class="muted">Rozpočtový cíl: <strong>23 000 – 29 000 Kč celkem za 8 os. (cca 155–205 €/noc — dostupnější než Cortina!)</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>21.–27. 7. 2027</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <div class="cards-grid">
+            <article class="ac-card z2">
+              <div>
+                <h4>🏠 Die Waldruhe</h4>
+                <div class="muted">Kartitsch (Osttirol, AT)</div>
+                <div class="ac-price">~155–200 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Tichý horský dům se zahradou a terasou v chladném údolí Gailtal / Osttirol, jen ~30 min od Lago di Braies i Dobbiaca (a NE v Korutanech!).</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Poptat napřímo pro 8 osob na 6 nocí (St 21. 7. – Út 27. 7.).</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vc-z2-1">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Die+Waldruhe+Kartitsch&amp;checkin=2027-07-21&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=12.48220&amp;y=46.72670&amp;z=14&amp;source=coor&amp;id=12.48220,46.72670" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.72670,12.48220" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z2">
+              <div>
+                <h4>🏠 Apartment Familie Webhofer</h4>
+                <div class="muted">Kartitsch (Osttirol, AT)</div>
+                <div class="ac-price">~150–195 €/noc celkem (2 apt.)</div>
+                <p style="font-size:13.5px;margin:4px 0;">Dva prostorné apartmány v rodinném domě s balkony a panoramatickým výhledem na Karnské Alpy a Lienzské Dolomity.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Výborná volba pro 2 rodiny se samostatným soukromím a kuchyněmi.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vc-z2-2">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Apartment+Familie+Webhofer+Kartitsch&amp;checkin=2027-07-21&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=12.48640&amp;y=46.72940&amp;z=14&amp;source=coor&amp;id=12.48640,46.72940" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.72940,12.48640" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z2">
+              <div>
+                <h4>🏠 Chalet West</h4>
+                <div class="muted">Sillian (Osttirol, AT)</div>
+                <div class="ac-price">~170–215 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Moderní chalet/apartmány s kuchyní, saunou a venkovním krbem přímo u hranic s Jižním Tyrolskem. (Italská alternativa: Chalet Le Coccole, Sappada.)</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Perfektní poloha na výjezdy do Dobbiaca, Braies i pod Tre Cime.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vc-z2-3">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Chalet+West+Sillian&amp;checkin=2027-07-21&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=12.41890&amp;y=46.74860&amp;z=14&amp;source=coor&amp;id=12.41890,46.74860" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.74860,12.41890" target="_blank" rel="noopener">Google Maps</a></div>
+            </article></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-itin" role="tabpanel" hidden>
+    <section>
+      <h2>10denní itinerář &amp; reálné silniční trasy (OSRM)</h2>
+      <p class="note info"><strong>Cesta autem:</strong> Tam: ČB → Linz → Tauern → Udine → Brussa/Caorle · Zpět: Kartitsch/Sillian → Felbertauern → Salzburg → Linz → ČB. Kliknutím na <strong>Den N</strong> vpravo se mapa přepne na trasu a body daného dne.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Den</th><th>Plán</th><th class="num">Trasa autem (tam / okruh)</th><th>Mapa</th></tr></thead>
+        <tbody>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 1</strong><br><span class="muted">Ne 18. 7.</span></td>
+          <td><span class="pill" style="background:#1f2933;">Příjezd do Brussy / Vallevecchia</span><br><span style="font-size:13.5px;">Příjezd k moři mimo sobotní kolony, ubytování u rezervace se snídaní, podvečerní koupání na divoké pláži Vallevecchia.</span></td>
+          <td class="num">756.6 km · ~8 h 40 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="1">🗺️ Den 1</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/50.07550,14.43780/45.66110,12.95080/45.62310,12.96140" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 2</strong><br><span class="muted">Po 19. 7.</span></td>
+          <td><span class="pill" style="background:#0b6e4f;">Člun 40 HP: laguna Caorle &amp; casoni + Vallevecchia</span><br><span style="font-size:13.5px;">Celodenní plavba bez průkazu mezi rákosovými chatami casoni a podél divoké pláže Vallevecchia + podvečerní historické centrum Caorle.</span></td>
+          <td class="num">62.7 km · ~1 h 13 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="2">🗺️ Den 2</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.66110,12.95080/45.59940,12.88780/45.66110,12.95080" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 3</strong><br><span class="muted">Út 20. 7.</span></td>
+          <td><span class="pill" style="background:#2563eb;">Pláž Vallevecchia, Concordia Sagittaria &amp; Portogruaro</span><br><span style="font-size:13.5px;">Dopoledne moře / SUP na 4km prázdné pláži, odpoledne římská Concordia Sagittaria a vodní mlýny v Portogruaru.</span></td>
+          <td class="num">45.0 km · ~1 h 12 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="3">🗺️ Den 3</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.66110,12.95080/45.62310,12.96140/45.75640,12.84250/45.66110,12.95080" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 4</strong><br><span class="muted">St 21. 7.</span></td>
+          <td><span class="pill" style="background:#d97706;">Přesun do Osttirolu: Portobuffolè &amp; Burg Heinfels</span><br><span style="font-size:13.5px;">Přesun do Východního Tyrolska (~2,5 h) se zastávkou v Portobuffolè a u zrekonstruovaného hradu Burg Heinfels. Check-in na 6 nocí (vlastní vaření).</span></td>
+          <td class="num">230.0 km · ~3 h 48 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="4">🗺️ Den 4</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.66110,12.95080/45.85360,12.53690/46.74780,12.43560/46.72670,12.48220" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 5</strong><br><span class="muted">Čt 22. 7.</span></td>
+          <td><span class="pill" style="background:#0891b2;">Vallo Alpino: Opera 10 &amp; Dobbiaco + Heinfels</span><br><span style="font-size:13.5px;">Bunkry 2. světové války hned za hranicí: Sbarramento Passo Monte Croce Comelico (Opera 10) a Sbarramento Dobbiaco + prohlídka Burg Heinfels.</span></td>
+          <td class="num">90.2 km · ~1 h 53 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="5">🗺️ Den 5</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.72670,12.48220/46.65560,12.42110/46.70310,12.21940/46.74780,12.43560/46.72670,12.48220" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 6</strong><br><span class="muted">Pá 23. 7.</span></td>
+          <td><span class="pill" style="background:#15803d;">Lago di Braies (brzy ráno) &amp; Prato Piazza</span><br><span style="font-size:13.5px;">Časný výjezd k ikonickému Lago di Braies (nutná letní rezervace vjezdu) + chladná vysokohorská plošina Prato Piazza.</span></td>
+          <td class="num">83.8 km · ~1 h 40 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="6">🗺️ Den 6</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.72670,12.48220/46.69430,12.08540/46.72670,12.48220" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 7</strong><br><span class="muted">So 24. 7.</span></td>
+          <td><span class="pill" style="background:#7c3aed;">Osttirol canyoning (12+), Galitzenklamm &amp; Schloss Bruck</span><br><span style="font-size:13.5px;">Sportovní canyoning v Osttirolu (oficiálně od 12 let!) + soutěska Galitzenklamm + podvečerní hrad Schloss Bruck v Lienzu a řeka Isel.</span></td>
+          <td class="num">79.6 km · ~3 h 15 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="7">🗺️ Den 7</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.72670,12.48220/46.80920,12.71860/46.83250,12.75360/46.72670,12.48220" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 8</strong><br><span class="muted">Ne 25. 7.</span></td>
+          <td><span class="pill" style="background:#a12622;">Lago di Misurina &amp; Tre Cime di Lavaredo</span><br><span style="font-size:13.5px;">Královská okružní túra kolem Tre Cime di Lavaredo (~2 300 m, svěží horský vzduch!) + zastávka u Lago di Misurina.</span></td>
+          <td class="num">106.4 km · ~2 h 26 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="8">🗺️ Den 8</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.72670,12.48220/46.61870,12.30280/46.72670,12.48220" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 9</strong><br><span class="muted">Po 26. 7.</span></td>
+          <td><span class="pill" style="background:#db2777;">Umbalfälle (Virgental) nebo Sappada</span><br><span style="font-size:13.5px;">Volnější finální den: ledovcové vodopády Umbalfälle v údolí Virgental (nebo klidnější italská Sappada a Acquatona).</span></td>
+          <td class="num">155.4 km · ~2 h 35 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="9">🗺️ Den 9</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.72670,12.48220/47.01890,12.26310/46.72670,12.48220" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 10</strong><br><span class="muted">Út 27. 7.</span></td>
+          <td><span class="pill" style="background:#475569;">Krátký návrat do Prahy (~6–6,5 h)</span><br><span style="font-size:13.5px;">Pohodlný úterní návrat přes Felbertauern → Salzburg → Linz → ČB.</span></td>
+          <td class="num">593.9 km · ~7 h 15 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="10">🗺️ Den 10</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.72670,12.48220/50.07550,14.43780" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-mista" role="tabpanel" hidden>
+    <section>
+      <h2>Kam jít — podle kategorií</h2>
+      <p class="muted">Kliknutím na <strong>Na mapu</strong> odroluješ k mapě a otevřeš detail místa s navigací.</p>
+      
+        <h3><span class="pill" style="background:#2563eb;">🌊 Canyoning / Kajaky / Zipline</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Caorle / Porto Santa Margherita — 40 HP člun lagunou</strong><br><span class="muted">Den 2</span></td>
+              <td style="font-size:13.5px;">Unikátní kombinace: klidný labyrint lagunových kanálů kolem rákosových chat casoni (Hemingwayova laguna) + výjezd na moře podél divoké pláže Vallevecchia.</td>
+              <td style="white-space:nowrap;font-size:13px;">2×40 HP ~360–480 € nebo 1×8 ~260–300 € + palivo<br><span class="muted">Bez průkazu (senza patente)</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-caorle">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.88780&amp;y=45.59940&amp;z=14&amp;source=coor&amp;id=12.88780,45.59940" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.59940,12.88780" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Osttirol canyoning (8+/12+) &amp; soutěska Galitzenklamm</strong><br><span class="muted">Den 7</span></td>
+              <td style="font-size:13.5px;">Canyoning v soutěskách kolem Lienzu/Virgenu bez věkového omezení pro 13–14leté + pěší lávky a krátké ferraty v Galitzenklamm.</td>
+              <td style="white-space:nowrap;font-size:13px;">~75–95 €/os. (canyoning) + soutěska dle ceníku<br><span class="muted">OK: rodinný od 8, sportovní od 12 let!</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-galitzen">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.71860&amp;y=46.80920&amp;z=14&amp;source=coor&amp;id=12.71860,46.80920" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.80920,12.71860" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#a12622;">🪖 2. světová válka</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Vallo Alpino — Passo Monte Croce Comelico (Opera 10)</strong><br><span class="muted">Den 5</span></td>
+              <td style="font-size:13.5px;">Masivní podzemní pevnostní linie („Linea non mi fido“, 1939–1942) přímo na průsmyku mezi Jižním Tyrolskem a Venetem.</td>
+              <td style="white-space:nowrap;font-size:13px;">Exteriéry volně<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-vallo">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.42110&amp;y=46.65560&amp;z=14&amp;source=coor&amp;id=12.42110,46.65560" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.65560,12.42110" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Sbarramento di Dobbiaco (bunkry &amp; protitankové příkopy)</strong><br><span class="muted">Den 5</span></td>
+              <td style="font-size:13.5px;">Betonové bunkry a opevnění údolí Pustertal z 2. světové války hned za rakousko-italskou hranicí.</td>
+              <td style="white-space:nowrap;font-size:13px;">Exteriéry volně<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-dobbiaco">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.21940&amp;y=46.70310&amp;z=14&amp;source=coor&amp;id=12.21940,46.70310" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.70310,12.21940" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#d97706;">🏰 Hrady &amp; pevnosti</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Concordia Sagittaria &amp; Portogruaro</strong><br><span class="muted">Den 3</span></td>
+              <td style="font-size:13.5px;">Římské vykopávky a benátské vodní mlýny kousek ve vnitrozemí od Brussy.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-concordia">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.84250&amp;y=45.75640&amp;z=14&amp;source=coor&amp;id=12.84250,45.75640" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.75640,12.84250" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Portobuffolè (středověké městečko)</strong><br><span class="muted">Den 4</span></td>
+              <td style="font-size:13.5px;">Malebná zastávka cestou z pobřeží nahoru do Osttirolu a Dolomit.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-portobuffole">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.53690&amp;y=45.85360&amp;z=14&amp;source=coor&amp;id=12.53690,45.85360" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.85360,12.53690" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Burg Heinfels („Královna Pustertalu“)</strong><br><span class="muted">Den 4, Den 5</span></td>
+              <td style="font-size:13.5px;">Nově zrekonstruovaný obří hrad přímo nad Sillianem s interaktivní expozicí.</td>
+              <td style="white-space:nowrap;font-size:13px;">Vstupné dle ceníku<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-heinfels">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.43560&amp;y=46.74780&amp;z=14&amp;source=coor&amp;id=12.43560,46.74780" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.74780,12.43560" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Schloss Bruck (Lienz) &amp; ledovcová řeka Isel</strong><br><span class="muted">Den 7</span></td>
+              <td style="font-size:13.5px;">Hrad nad Lienzem a poslední volně tekoucí ledovcová řeka Východních Alp (možnost raftingu / kajaků).</td>
+              <td style="white-space:nowrap;font-size:13px;">Muzeum dle ceníku / řeka zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-bruck">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.75360&amp;y=46.83250&amp;z=14&amp;source=coor&amp;id=12.75360,46.83250" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.83250,12.75360" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#15803d;">⛰️ Hory, soutěsky &amp; jezera</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Lago di Braies (brzy ráno!) &amp; Prato Piazza</strong><br><span class="muted">Den 6</span></td>
+              <td style="font-size:13.5px;">Ikonické smaragdové jezero Dolomit (vyrazit brzy ráno!) + náhorní plošina Prato Piazza s výhledy a zbytky vojenských cest.</td>
+              <td style="white-space:nowrap;font-size:13px;">Placené parkování / nutná rezervace v létě<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-braies">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.08540&amp;y=46.69430&amp;z=14&amp;source=coor&amp;id=12.08540,46.69430" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.69430,12.08540" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Lago di Misurina &amp; Tre Cime di Lavaredo</strong><br><span class="muted">Den 8</span></td>
+              <td style="font-size:13.5px;">Nejznámější silueta Dolomit — celodenní vysokohorská okružní túra bez úmorných veder (~2 300 m n. m.).</td>
+              <td style="white-space:nowrap;font-size:13px;">Mýtná silnice / parkování (rezervace!)<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-trecime">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.30280&amp;y=46.61870&amp;z=14&amp;source=coor&amp;id=12.30280,46.61870" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.61870,12.30280" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Umbalfälle (Virgental, Vysoké Taury)</strong><br><span class="muted">Den 9</span></td>
+              <td style="font-size:13.5px;">Dramatické ledovcové kaskády ve Virgentalu — klidný přírodní klenot mimo hlavní davy.</td>
+              <td style="white-space:nowrap;font-size:13px;">Parkování<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-umbal">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.26310&amp;y=47.01890&amp;z=14&amp;source=coor&amp;id=12.26310,47.01890" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=47.01890,12.26310" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Sappada &amp; soutěska Acquatona (záložní Den 9)</strong><br><span class="muted">Den 9</span></td>
+              <td style="font-size:13.5px;">Tradiční dřevěná horská vesnice na italské straně Karnských Alp.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-sappada">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.68360&amp;y=46.56560&amp;z=14&amp;source=coor&amp;id=12.68360,46.56560" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.56560,12.68360" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#0891b2;">🏖️ Moře &amp; zátoky</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Přírodní rezervace Vallevecchia (Brussa)</strong><br><span class="muted">Den 1, Den 3</span></td>
+              <td style="font-size:13.5px;">4 km divoké neobydlené písčité pláže bez lehátek, duny a piniové lesy — ráj bez masových resortů.</td>
+              <td style="white-space:nowrap;font-size:13px;">Parkování / pláž volná<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vc-p-vallevecchia">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.96140&amp;y=45.62310&amp;z=14&amp;source=coor&amp;id=12.96140,45.62310" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.62310,12.96140" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-budget" role="tabpanel" hidden>
+    <section>
+      <h2>Orientační rozpočet (Ne 18. 7. – Út 27. 7. 2027)</h2>
+      <p class="muted">Ubytování je uvedeno <strong>celkem za všech 8 osob</strong>; aktivity, doprava a jídlo za <strong>1 rodinu (4 osoby)</strong>. Přepočet počítá s kurzem ~25 Kč/€.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Položka</th><th class="num">CELKEM 8 osob</th><th class="num">Na 1 rodinu (4 os.)</th><th>Poznámka</th></tr></thead>
+        <tbody><tr><td><strong>Ubytování (9 nocí)</strong></td><td class='num'><strong>39 000 – 49 000 Kč</strong></td><td class='num'><strong>19 500 – 24 500 Kč</strong></td><td style='font-size:13.5px;'>3 noci Brussa se snídaní (16–20 tis.) + 6 nocí Kartitsch / Sillian (23–29 tis.)</td></tr><tr><td>Aktivity &amp; vstupy</td><td class='num'>—</td><td class='num'>13 500 – 18 500 Kč</td><td style='font-size:13.5px;'>Podíl na 40 HP člunu (~4,5–6 tis.) + canyoning Osttirol (~7,5–9,5 tis.) + Heinfels, Galitzenklamm, mýto Tre Cime</td></tr><tr><td>Doprava (1 auto)</td><td class='num'>—</td><td class='num'>9 500 – 12 000 Kč</td><td style='font-size:13.5px;'>Cca 1 700–1 850 km vč. výletů, AT známka, Tauern / Felbertauern, IT dálnice</td></tr><tr><td>Jídlo &amp; pití</td><td class='num'>—</td><td class='num'>14 000 – 18 000 Kč</td><td style='font-size:13.5px;'>3× domácí snídaně v ceně + 6 dní vlastní vaření + pár restaurací</td></tr><tr><td><strong>Celkem orientačně</strong></td><td class='num'><strong>—</strong></td><td class='num'><strong>56 500 – 73 000 Kč</strong></td><td style='font-size:13.5px;'>Divoká 4km pláž + 40 HP laguna + Dolomity (Tre Cime, Braies) + Osttirol bez davů</td></tr></tbody>
+      </table></div>
+      <h3>Akční checklist rezervací pro tuto variantu</h3>
+      <ul><li>Leden–únor 2027: poslat přímý e-mail na Brussa Horse Oasi / Ca&#x27; Lealtà / B&amp;B Brussa 340 (Ne 18. 7. – St 21. 7.) a na Die Waldruhe / Familie Webhofer / Chalet West (St 21. 7. – Út 27. 7.).</li><li>Březen–květen 2027: rezervovat 40 HP člun v Caorle / Porto Santa Margherita (ověřit homologaci pro 8 os., nebo vzít 2×4) a canyoning v Osttirolu (limit 12+ pro sportovní trasy).</li><li>Před létem včas ověřit povinné rezervace vjezdu / parkování pro Lago di Braies a Tre Cime di Lavaredo (mýtná silnice Auronzo).</li><li>Červen 2027: dálniční známka AT, poplatek Felbertauern (na cestu zpět) a offline mapy. Stačí občanské průkazy, platí běžný EU roaming.</li></ul>
+    </section>
+  </div></main>
+
+<script>
+
+const VEC_ADRIATIC = [
+  [45.65,13.78],[45.77,13.60],[45.74,13.38],[45.68,13.10],[45.55,12.75],[45.45,12.33],
+  [45.18,12.32],[44.83,12.48],[44.45,12.28],[44.06,12.57],[43.62,13.52],[43.18,13.80],
+  [42.45,14.22],[41.88,16.18],[40.0,18.5],[40.0,19.8],[42.40,18.55],[42.65,18.08],
+  [43.02,17.45],[43.29,17.02],[43.51,16.44],[43.74,15.89],[44.11,15.23],[44.28,15.46],
+  [44.20,15.65],[44.31,15.42],[44.52,15.08],[44.70,14.90],[44.99,14.90],[45.16,14.68],
+  [45.33,14.44],[45.28,14.27],[45.14,14.18],[44.87,13.84],[44.77,13.91],[44.93,13.75],
+  [45.08,13.63],[45.23,13.59],[45.44,13.52],[45.52,13.57],[45.55,13.73],[45.65,13.78]
+];
+const VEC_ISLANDS = [
+  [[45.25,14.54],[45.18,14.66],[45.03,14.77],[44.96,14.74],[45.00,14.55],[45.14,14.46],[45.25,14.54]],
+  [[45.18,14.34],[45.06,14.43],[44.78,14.46],[44.62,14.52],[44.70,14.36],[44.95,14.33],[45.18,14.34]],
+  [[44.84,14.72],[44.79,14.85],[44.70,14.81],[44.74,14.70],[44.84,14.72]],
+  [[44.68,14.86],[44.55,14.98],[44.34,15.22],[44.31,15.10],[44.45,14.95],[44.63,14.78],[44.68,14.86]]
+];
+const VEC_BORDERS = [
+  // CZ-DE & CZ-AT
+  [[50.25,12.10],[49.85,12.50],[49.30,13.00],[48.80,13.83],[48.57,14.42],[48.95,15.05],[48.72,16.95]],
+  // AT-DE (around Salzburg/Passau to Tyrol)
+  [[48.55,13.45],[48.10,12.88],[47.68,13.02],[47.55,12.60],[47.42,12.15],[47.58,11.50],[47.45,10.65]],
+  // AT-IT (Resia -> Brenner -> Carnic Alps)
+  [[46.85,10.48],[47.00,11.50],[47.06,12.18],[46.68,12.40],[46.62,12.75],[46.58,13.10],[46.53,13.71]],
+  // AT-SI
+  [[46.53,13.71],[46.68,14.35],[46.64,14.88],[46.70,15.35],[46.72,15.98],[46.87,16.12]],
+  // AT-HU
+  [[48.02,17.16],[47.65,16.65],[47.18,16.40],[46.87,16.12]],
+  // IT-SI
+  [[46.53,13.71],[46.31,13.48],[46.02,13.49],[45.80,13.62],[45.58,13.73]],
+  // SI-HR
+  [[45.47,13.61],[45.43,14.08],[45.52,14.42],[45.48,14.95],[45.64,15.28],[45.84,15.65],[46.17,15.62],[46.42,16.36],[46.55,16.60]],
+  // HR-BA
+  [[45.22,15.75],[44.95,15.78],[44.70,15.98],[44.28,16.18],[43.80,16.65],[43.25,17.20],[42.65,18.25]]
+];
+const VEC_COUNTRIES = [
+  [49.55,15.35,"CZ · ČESKO"],
+  [47.55,14.35,"AT · RAKOUSKO"],
+  [46.10,12.15,"IT · ITÁLIE"],
+  [46.08,14.85,"SI · SLOVINSKO"],
+  [45.05,15.65,"HR · CHORVATSKO"],
+  [48.55,12.15,"DE · NĚMECKO"],
+  [47.15,17.25,"HU · MAĎARSKO"],
+  [44.45,16.65,"BA · BOSNA A H."]
+];
+const VEC_CITIES = [
+  [50.0755,14.4378,"Praha"],[48.3069,14.2858,"Linz"],[48.2082,16.3738,"Vídeň"],
+  [47.8095,13.0550,"Salzburg"],[47.0707,15.4395,"Graz"],[46.6103,13.8558,"Villach"],
+  [46.0569,14.5058,"Lublaň"],[46.5547,15.6459,"Maribor"],[45.8150,15.9819,"Záhřeb"],
+  [46.0711,13.2346,"Udine"],[45.6495,13.7768,"Terst"],[45.4408,12.3155,"Benátky"],
+  [45.3271,14.4422,"Rijeka"],[44.8666,13.8496,"Pula"],[44.1194,15.2314,"Zadar"],
+  [43.5081,16.4402,"Split"],[47.2692,11.4041,"Innsbruck"],[48.1351,11.5820,"Mnichov"],
+  [46.4983,11.3548,"Bolzano"],[46.0748,11.1217,"Trento"],[46.8278,12.7690,"Lienz"],
+  [45.2206,12.2794,"Chioggia"]
+];
+
+function createMercatorMap(target, opts) {
+  const el = typeof target === 'string' ? document.getElementById(target) : target;
+  el.innerHTML =
+    '<svg class="map-vector" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<div class="map-tiles"></div>' +
+    '<svg class="map-borders-overlay" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<svg class="map-routes" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<div class="map-markers"></div>' +
+    '<div class="map-zoom"><button type="button" data-z="1" aria-label="Přiblížit">+</button><button type="button" data-z="-1" aria-label="Oddálit">−</button></div>' +
+    '<div class="map-tip"></div>' +
+    '<div class="map-popup"><button type="button" class="pop-close" aria-label="Zavřít">×</button><div class="pop-body"></div></div>' +
+    '<div class="map-attrib">Esri World Street · OSRM</div>';
+
+  const svgVec = el.querySelector('.map-vector');
+  const tilesEl = el.querySelector('.map-tiles');
+  const svgBorders = el.querySelector('.map-borders-overlay');
+  const svgRoutes = el.querySelector('.map-routes');
+  const markersEl = el.querySelector('.map-markers');
+  const tipEl = el.querySelector('.map-tip');
+  const popupEl = el.querySelector('.map-popup');
+  const popBody = el.querySelector('.pop-body');
+  const attribEl = el.querySelector('.map-attrib');
+
+  const TILE_PROVIDERS = {
+    esri: { label: '© Esri / HERE / OSM · OSRM', url: (z,x,y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}` },
+    topo: { label: '© Esri World Topo · OSRM', url: (z,x,y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}` },
+    osm: { label: '© OpenStreetMap · OSRM', url: (z,x,y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png` },
+    offline: { label: 'Offline vektorová mapa · OSRM', url: null }
+  };
+
+  let state = { lat: 45.8, lon: 14.0, zoom: 7, provider: opts.provider || 'esri', showBorders: true, routes: [], markers: [], openId: null };
+  let activePopupCoord = null;
+  let dragging = false, dragStart = null, justDragged = false;
+  let tileCache = {};
+
+  function project(lat, lon, z) {
+    const scale = 256 * Math.pow(2, z);
+    const x = (lon + 180) / 360 * scale;
+    const clat = Math.max(-85, Math.min(85, lat));
+    const rad = clat * Math.PI / 180;
+    const y = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * scale;
+    return [x, y];
+  }
+  function unproject(x, y, z) {
+    const scale = 256 * Math.pow(2, z);
+    const lon = x / scale * 360 - 180;
+    const n = Math.PI - 2 * Math.PI * y / scale;
+    const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return [lat, lon];
+  }
+  function toScreen(lat, lon) {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const c = project(state.lat, state.lon, state.zoom);
+    const p = project(lat, lon, state.zoom);
+    return [w / 2 + (p[0] - c[0]), h / 2 + (p[1] - c[1])];
+  }
+
+  function polyAttr(coords) {
+    return coords.map(pt => {
+      const s = toScreen(pt[0], pt[1]);
+      return s[0].toFixed(1) + ',' + s[1].toFixed(1);
+    }).join(' ');
+  }
+
+  function drawVector() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgVec.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const parts = [];
+    // Soft green-beige land background
+    parts.push(`<rect x="0" y="0" width="${w}" height="${h}" fill="#eef2e6"/>`);
+    // Subtle lat/lon graticule
+    for (let lo = 8; lo <= 20; lo += 2) {
+      const x1 = toScreen(52, lo)[0];
+      parts.push(`<line x1="${x1.toFixed(1)}" y1="0" x2="${x1.toFixed(1)}" y2="${h}" stroke="#dde3d2" stroke-width="1"/>`);
+    }
+    for (let la = 40; la <= 52; la += 2) {
+      const y1 = toScreen(la, 14)[1];
+      parts.push(`<line x1="0" y1="${y1.toFixed(1)}" x2="${w}" y2="${y1.toFixed(1)}" stroke="#dde3d2" stroke-width="1"/>`);
+    }
+    // Adriatic sea
+    parts.push(`<polygon points="${polyAttr(VEC_ADRIATIC)}" fill="#bfe0f7" stroke="#7fb3d5" stroke-width="1.3"/>`);
+    // Islands
+    VEC_ISLANDS.forEach(isl => {
+      parts.push(`<polygon points="${polyAttr(isl)}" fill="#eef2e6" stroke="#7fb3d5" stroke-width="1.1"/>`);
+    });
+    // Borders
+    VEC_BORDERS.forEach(b => {
+      parts.push(`<polyline points="${polyAttr(b)}" fill="none" stroke="#9aa5b1" stroke-width="1.4" stroke-dasharray="5,4"/>`);
+    });
+    // Reference cities (vector fallback)
+    VEC_CITIES.forEach(([la, lo, name]) => {
+      const [sx, sy] = toScreen(la, lo);
+      if (sx < -40 || sx > w + 40 || sy < -20 || sy > h + 20) return;
+      parts.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.8" fill="#64748b"/>`);
+      parts.push(`<text x="${(sx + 5).toFixed(1)}" y="${(sy + 4).toFixed(1)}" font-size="11" font-weight="600" fill="#475569" stroke="#eef2e6" stroke-width="3" paint-order="stroke">${name}</text>`);
+    });
+    svgVec.innerHTML = parts.join('');
+  }
+
+  function drawBordersOverlay() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgBorders.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    if (!state.showBorders) { svgBorders.innerHTML = ''; return; }
+    const parts = [];
+    VEC_BORDERS.forEach(b => {
+      const pts = polyAttr(b);
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="5" stroke-opacity="0.88" stroke-linejoin="round" stroke-linecap="round"/>`);
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#be123c" stroke-width="2.6" stroke-dasharray="8,5" stroke-linejoin="round" stroke-linecap="round"/>`);
+    });
+    VEC_COUNTRIES.forEach(([la, lo, label]) => {
+      const [sx, sy] = toScreen(la, lo);
+      if (sx < -30 || sx > w + 30 || sy < -20 || sy > h + 20) return;
+      const bw = label.length * 6.8 + 16;
+      const bx = sx - bw / 2, by = sy - 10;
+      parts.push(`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="20" rx="10" fill="rgba(255,255,255,0.88)" stroke="#be123c" stroke-width="1.2"/>`);
+      parts.push(`<text x="${sx.toFixed(1)}" y="${(sy + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#881337">${label}</text>`);
+    });
+    svgBorders.innerHTML = parts.join('');
+  }
+
+  function drawTiles() {
+    const prov = TILE_PROVIDERS[state.provider];
+    attribEl.textContent = prov.label;
+    tilesEl.innerHTML = '';
+    if (!prov.url) return;
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const z = Math.round(state.zoom);
+    const maxTile = Math.pow(2, z);
+    const c = project(state.lat, state.lon, z);
+    const x0 = Math.floor((c[0] - w / 2) / 256) - 0;
+    const x1 = Math.floor((c[0] + w / 2) / 256) + 0;
+    const y0 = Math.floor((c[1] - h / 2) / 256) - 0;
+    const y1 = Math.floor((c[1] + h / 2) / 256) + 0;
+    const frag = document.createDocumentFragment();
+    for (let tx = x0; tx <= x1; tx++) {
+      for (let ty = y0; ty <= y1; ty++) {
+        if (ty < 0 || ty >= maxTile) continue;
+        const wtx = ((tx % maxTile) + maxTile) % maxTile;
+        const url = prov.url(z, wtx, ty);
+        const img = document.createElement('img');
+        img.alt = '';
+        img.style.left = Math.round(w / 2 + tx * 256 - c[0]) + 'px';
+        img.style.top = Math.round(h / 2 + ty * 256 - c[1]) + 'px';
+        img.onerror = () => { img.remove(); };
+        img.src = url;
+        frag.appendChild(img);
+      }
+    }
+    tilesEl.appendChild(frag);
+  }
+
+  function drawRoutes() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgRoutes.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svgRoutes.innerHTML = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    state.routes.forEach(r => {
+      const pts = polyAttr(r.coords);
+      // White halo for crispness
+      const halo = document.createElementNS(ns, 'polyline');
+      halo.setAttribute('points', pts);
+      halo.setAttribute('fill', 'none');
+      halo.setAttribute('stroke', '#ffffff');
+      halo.setAttribute('stroke-opacity', '0.75');
+      halo.setAttribute('stroke-width', (r.weight || 4) + 3);
+      halo.setAttribute('stroke-linejoin', 'round');
+      halo.setAttribute('stroke-linecap', 'round');
+      svgRoutes.appendChild(halo);
+
+      const line = document.createElementNS(ns, 'polyline');
+      line.setAttribute('points', pts);
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', r.color);
+      line.setAttribute('stroke-opacity', r.opacity ?? 0.88);
+      line.setAttribute('stroke-width', r.weight || 4);
+      line.setAttribute('stroke-linejoin', 'round');
+      line.setAttribute('stroke-linecap', 'round');
+      if (r.dash) line.setAttribute('stroke-dasharray', r.dash);
+      svgRoutes.appendChild(line);
+
+      if (r.tooltip || r.onClick) {
+        const hit = document.createElementNS(ns, 'polyline');
+        hit.setAttribute('points', pts);
+        hit.setAttribute('fill', 'none');
+        hit.setAttribute('stroke', 'transparent');
+        hit.setAttribute('stroke-width', '14');
+        hit.setAttribute('class', 'hit');
+        hit.addEventListener('pointermove', ev => {
+          if (!r.tooltip) return;
+          const rect = el.getBoundingClientRect();
+          tipEl.textContent = r.tooltip;
+          tipEl.style.display = 'block';
+          tipEl.style.left = Math.min(rect.width - 260, Math.max(8, ev.clientX - rect.left + 12)) + 'px';
+          tipEl.style.top = Math.max(8, ev.clientY - rect.top - 30) + 'px';
+        });
+        hit.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
+        if (r.onClick) {
+          hit.addEventListener('click', ev => {
+            if (justDragged) return;
+            ev.stopPropagation();
+            r.onClick();
+          });
+        }
+        svgRoutes.appendChild(hit);
+      }
+    });
+  }
+
+  function positionPopup() {
+    if (!popupEl.classList.contains('open') || !activePopupCoord) return;
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const [sx, sy] = toScreen(activePopupCoord[0], activePopupCoord[1]);
+    const pw = Math.min(300, w - 24);
+    const left = Math.max(12, Math.min(w - pw - 12, sx - pw / 2));
+    const ph = popupEl.offsetHeight || 190;
+    let top = sy - ph - 38;
+    if (top < 12) top = Math.min(h - ph - 12, sy + 10);
+    popupEl.style.left = Math.round(left) + 'px';
+    popupEl.style.top = Math.round(Math.max(12, top)) + 'px';
+  }
+
+  function drawMarkers() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    markersEl.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    state.markers.forEach(m => {
+      const [sx, sy] = toScreen(m.lat, m.lon);
+      if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mk-btn';
+      btn.style.left = sx.toFixed(1) + 'px';
+      btn.style.top = sy.toFixed(1) + 'px';
+      btn.title = m.title || m.name || '';
+      btn.innerHTML = m.html;
+      btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (m.onClick) m.onClick();
+        else if (m.popupHtml) api.openPopup(m.id, [m.lat, m.lon], m.popupHtml);
+      });
+      frag.appendChild(btn);
+    });
+    markersEl.appendChild(frag);
+    positionPopup();
+  }
+
+  function draw() {
+    drawVector();
+    drawTiles();
+    drawBordersOverlay();
+    drawRoutes();
+    drawMarkers();
+  }
+
+  const api = {
+    setData(routes, markers, skipDraw) {
+      state.routes = routes;
+      state.markers = markers;
+      if (!skipDraw) draw();
+    },
+    setProvider(p) {
+      state.provider = TILE_PROVIDERS[p] ? p : 'esri';
+      drawTiles();
+    },
+    setBorders(show) {
+      state.showBorders = !!show;
+      drawBordersOverlay();
+    },
+    setView(lat, lon, zoom) {
+      state.lat = lat; state.lon = lon;
+      state.zoom = Math.max(4, Math.min(16, Math.round(zoom)));
+      draw();
+    },
+    fitBounds(coords, pad) {
+      if (!coords || !coords.length) return;
+      const w = el.clientWidth || 800, h = el.clientHeight || 520;
+      const p = pad || 40;
+      let minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
+      coords.forEach(([la, lo]) => {
+        if (la < minLa) minLa = la; if (la > maxLa) maxLa = la;
+        if (lo < minLo) minLo = lo; if (lo > maxLo) maxLo = lo;
+      });
+      const cLat = (minLa + maxLa) / 2, cLon = (minLo + maxLo) / 2;
+      let bestZ = 5;
+      for (let z = 14; z >= 4; z--) {
+        const a = project(maxLa, minLo, z);
+        const b = project(minLa, maxLo, z);
+        if (Math.abs(b[0] - a[0]) <= Math.max(120, w - 2 * p) && Math.abs(b[1] - a[1]) <= Math.max(120, h - 2 * p)) {
+          bestZ = z; break;
+        }
+      }
+      state.lat = cLat; state.lon = cLon; state.zoom = bestZ;
+      draw();
+    },
+    openPopup(id, coord, html) {
+      state.openId = id;
+      activePopupCoord = coord;
+      popBody.innerHTML = html;
+      popupEl.classList.add('open');
+      positionPopup();
+    },
+    closePopup() {
+      state.openId = null;
+      activePopupCoord = null;
+      popupEl.classList.remove('open');
+    },
+    destroy() {
+      window.removeEventListener('resize', draw);
+    }
+  };
+
+  popupEl.querySelector('.pop-close').addEventListener('click', () => api.closePopup());
+  popupEl.addEventListener('pointerdown', e => e.stopPropagation());
+  popupEl.addEventListener('click', e => e.stopPropagation());
+  el.querySelectorAll('.map-zoom button').forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      const nz = Math.max(4, Math.min(16, state.zoom + parseInt(b.dataset.z, 10)));
+      if (nz !== state.zoom) { state.zoom = nz; draw(); }
+    });
+  });
+  el.addEventListener('pointerdown', e => {
+    if (e.target.closest('.map-zoom') || e.target.closest('.map-popup') || e.target.closest('.mk-btn')) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const c = project(state.lat, state.lon, state.zoom);
+    dragStart = { x: e.clientX, y: e.clientY, cx: c[0], cy: c[1], pointerId: e.pointerId, moved: false };
+    dragging = false;
+  });
+  el.addEventListener('pointermove', e => {
+    if (!dragStart) return;
+    const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+    if (!dragStart.moved) {
+      if (Math.hypot(dx, dy) <= 4) return;
+      dragStart.moved = true;
+      dragging = true;
+      el.classList.add('dragging');
+      try { el.setPointerCapture(dragStart.pointerId); } catch (_) {}
+    }
+    const np = unproject(dragStart.cx - dx, dragStart.cy - dy, state.zoom);
+    state.lat = Math.max(36, Math.min(56, np[0]));
+    state.lon = Math.max(5, Math.min(25, np[1]));
+    draw();
+  });
+  const endDrag = () => {
+    if (dragStart && dragStart.moved) {
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 60);
+    }
+    dragging = false;
+    dragStart = null;
+    el.classList.remove('dragging');
+  };
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    const nz = Math.max(4, Math.min(16, state.zoom + (e.deltaY < 0 ? 1 : -1)));
+    if (nz !== state.zoom) { state.zoom = nz; draw(); }
+  }, { passive: false });
+  el.addEventListener('click', () => { if (!justDragged) api.closePopup(); });
+  window.addEventListener('resize', draw);
+  return api;
+}
+
+
+function escHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function xmlEsc(s) {
+  return String(s || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+}
+
+function mountVariantView(root, DATA, opts) {
+  const syncHash = !(opts && opts.noHash);
+  const mapEl = root.querySelector('.map-canvas');
+  const mapSec = root.querySelector('.map-card');
+  const status = root.querySelector('.status-text');
+  const map = createMercatorMap(mapEl, { provider: 'esri' });
+
+  function openTab(tabId) {
+    root.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+      const on = btn.dataset.tab === tabId;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    root.querySelectorAll('.tabpanel').forEach(panel => {
+      panel.hidden = panel.dataset.panel !== tabId;
+    });
+    if (syncHash) {
+      try { history.replaceState(null, '', '#' + tabId); } catch (e) {}
+    }
+  }
+  root.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+    btn.addEventListener('click', () => openTab(btn.dataset.tab));
+  });
+  if (syncHash) {
+    const h = location.hash.replace('#', '');
+    if (h) {
+      const direct = root.querySelector('.tabpanel[data-panel="' + h + '"]');
+      if (direct) openTab(h);
+    }
+  }
+
+  function pinHtml(m) {
+    const sm = (m.cat === 'praha' || m.cat === 'priroda' || m.cat === 'more') ? ' pin-sm' : '';
+    return `<div class="pin${sm}" style="background:${m.color}"><span>${m.emoji}</span></div>`;
+  }
+  function makePopupHtml(m) {
+    const metaParts = [];
+    if (m.place) metaParts.push(m.place);
+    if (m.price) metaParts.push(m.price);
+    if (m.age) metaParts.push(m.age);
+    const links = [];
+    if (m.booking) links.push(`<a class="bk" href="${escHtml(m.booking)}" target="_blank" rel="noopener">Booking 2027</a>`);
+    if (m.url) links.push(`<a href="${escHtml(m.url)}" target="_blank" rel="noopener">${escHtml(m.urlLabel || 'Web')}</a>`);
+    links.push(`<a href="${escHtml(m.mapycz)}" target="_blank" rel="noopener">Mapy.cz</a>`);
+    links.push(`<a href="${escHtml(m.gmaps)}" target="_blank" rel="noopener">Google Maps</a>`);
+    const days = (m.cat === 'z1' || m.cat === 'z2' || m.cat === 'praha') ? '' : `<div class="pop-meta">🗓️ ${m.days.map(d => 'Den ' + d).join(', ')}</div>`;
+    const thumbHtml = m.thumb ? `<img class="pop-thumb" src="${escHtml(m.thumb)}" alt="${escHtml(m.name)}">` : '';
+    return `
+      ${thumbHtml}
+      <span class="pop-cat" style="background:${m.color}">${m.emoji} ${escHtml(m.catLabel)}</span>
+      <div class="pop-title">${escHtml(m.name)}</div>
+      ${metaParts.length ? `<div class="pop-meta">${escHtml(metaParts.join(' · '))}</div>` : ''}
+      ${days}
+      <div class="pop-desc">${escHtml(m.desc)}</div>
+      <div class="pop-links">${links.join('')}</div>`;
+  }
+
+  const markerById = {};
+  DATA.markers.forEach(m => { markerById[m.id] = m; });
+
+  let activeCat = 'all';
+  let activeDay = 'all';
+
+  function render(fitMode) {
+    const routesToShow = [];
+    const markersToShow = [];
+    const boundsPts = [];
+
+    DATA.routes.forEach(r => {
+      const show = activeDay === 'all' ? !r.longTrip || fitMode === 'prague' : r.day === activeDay;
+      if (!show) return;
+      routesToShow.push({
+        coords: r.coords,
+        color: r.color,
+        weight: activeDay === 'all' ? (r.longTrip ? 3 : 3.5) : 5,
+        opacity: activeDay === 'all' ? (r.longTrip ? 0.72 : 0.8) : 0.95,
+        dash: r.longTrip ? '8,7' : null,
+        tooltip: `Den ${r.day} (${r.date}): ${r.title} · ${r.km} km · ~${r.dur}`
+      });
+      if (activeDay !== 'all' || fitMode === 'prague') r.coords.forEach(c => boundsPts.push(c));
+    });
+
+    DATA.markers.forEach(m => {
+      const catOk = activeCat === 'all' ||
+        (activeCat === 'accom' && (m.cat === 'z1' || m.cat === 'z2')) ||
+        m.cat === activeCat;
+      const dayOk = activeDay === 'all' || m.days.includes(activeDay);
+      if (activeDay === 'all' && m.cat === 'praha' && fitMode !== 'prague') return;
+      if (catOk && dayOk) {
+        markersToShow.push({
+          id: m.id, lat: m.lat, lon: m.lon, title: m.name,
+          html: pinHtml(m), popupHtml: makePopupHtml(m)
+        });
+        if (activeDay !== 'all' || fitMode === 'prague' || m.cat !== 'praha') boundsPts.push([m.lat, m.lon]);
+      }
+    });
+
+    map.setData(routesToShow, markersToShow, fitMode === 'prague' || fitMode === 'region' || fitMode === 'day');
+
+    if (fitMode === 'prague') {
+      map.fitBounds(boundsPts, 38);
+      status.textContent = 'Zobrazena celá trasa z Prahy a zpět (čárkovaně dálkové přesuny).';
+    } else if (fitMode === 'region') {
+      const regPts = DATA.markers.filter(m => m.cat !== 'praha').map(m => [m.lat, m.lon]);
+      map.fitBounds(regPts, 48);
+      status.textContent = `Zobrazen region (${markersToShow.length} bodů). Klikni na špendlík pro odkazy.`;
+    } else if (fitMode === 'day') {
+      const rd = DATA.routes.find(r => r.day === activeDay);
+      if (boundsPts.length) map.fitBounds(boundsPts, 56);
+      if (rd) status.textContent = `Den ${rd.day} (${rd.date}): ${rd.title} — ${rd.km} km · ~${rd.dur} (${markersToShow.length} bodů).`;
+    } else {
+      status.textContent = `Filtr: zobrazeno ${markersToShow.length} bodů.`;
+    }
+  }
+
+  root.querySelectorAll('[data-prov]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      root.querySelectorAll('[data-prov]').forEach(b => b.classList.toggle('active', b === btn));
+      map.setProvider(btn.dataset.prov);
+    });
+  });
+  let bordersOn = true;
+  root.querySelector('.btn-borders').addEventListener('click', e => {
+    bordersOn = !bordersOn;
+    e.currentTarget.classList.toggle('active', bordersOn);
+    map.setBorders(bordersOn);
+  });
+
+  root.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b === btn));
+      render(null);
+    });
+  });
+  root.querySelectorAll('[data-day]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeDay = btn.dataset.day === 'all' ? 'all' : parseInt(btn.dataset.day, 10);
+      root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b === btn));
+      render(activeDay === 'all' ? 'region' : 'day');
+    });
+  });
+  root.querySelector('.btn-region').addEventListener('click', () => {
+    activeDay = 'all';
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    map.closePopup();
+    render('region');
+  });
+  root.querySelector('.btn-prague').addEventListener('click', () => {
+    activeDay = 'all'; activeCat = 'all';
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+    map.closePopup();
+    render('prague');
+  });
+
+  function focusMarker(id) {
+    const m = markerById[id];
+    if (!m) return;
+    activeCat = 'all'; activeDay = 'all';
+    root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    render(null);
+    mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      map.setView(m.lat, m.lon, 11);
+      map.openPopup(m.id, [m.lat, m.lon], makePopupHtml(m));
+    }, 240);
+  }
+  root.querySelectorAll('[data-focus]').forEach(el => el.addEventListener('click', () => focusMarker(el.dataset.focus)));
+  root.querySelectorAll('[data-day-btn]').forEach(el => {
+    el.addEventListener('click', () => {
+      const d = parseInt(el.dataset.dayBtn, 10);
+      activeDay = d; activeCat = 'all';
+      root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+      root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.day, 10) === d));
+      mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => render('day'), 180);
+    });
+  });
+
+  root.querySelector('.btn-kml').addEventListener('click', () => {
+    const parts = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>',
+      `<name>${xmlEsc(DATA.title)}</name>`,
+      '<Folder><name>Ubytování a místa</name>',
+    ];
+    DATA.markers.forEach(m => {
+      const desc = [m.catLabel, m.place, m.price, m.age, m.desc, m.booking ? 'Booking: ' + m.booking : '', m.url ? 'Web: ' + m.url : ''].filter(Boolean).join('\n');
+      parts.push(`<Placemark><name>${xmlEsc(m.emoji + ' ' + m.name)}</name><description>${xmlEsc(desc)}</description><Point><coordinates>${m.lon},${m.lat},0</coordinates></Point></Placemark>`);
+    });
+    parts.push('</Folder><Folder><name>Trasy autem</name>');
+    DATA.routes.forEach(r => {
+      const coordText = r.coords.map(c => `${c[1]},${c[0]},0`).join(' ');
+      parts.push(`<Placemark><name>${xmlEsc('Den ' + r.day + ' (' + r.date + '): ' + r.title + ' - ' + r.km + ' km')}</name><description>${xmlEsc(r.plan)}</description><LineString><tessellate>1</tessellate><coordinates>${coordText}</coordinates></LineString></Placemark>`);
+    });
+    parts.push('</Folder></Document></kml>');
+    const blob = new Blob([parts.join('\n')], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = DATA.fileSlug + '.kml';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
+  render('region');
+  return () => map.destroy();
+}
+
+const DATA = {"variantId":"vC","fileSlug":"varianta-c-caorle-osttirol-dolomity","title":"Varianta C: Caorle & rezervace Vallevecchia (Brussa) → Osttirol & Dolomity","markers":[{"id":"praha","cat":"praha","emoji":"🇨🇿","color":"#1f2933","catLabel":"Praha (start / cíl)","name":"Praha (start a cíl)","place":"Česko","lat":50.0755,"lon":14.4378,"days":[1,10],"price":"","age":"","desc":"Odjezd v neděli 18. 7. 2027, návrat v úterý 27. 7. 2027.","gmaps":"https://www.google.com/maps/search/?api=1&query=50.07550,14.43780","mapycz":"https://mapy.cz/zakladni?x=14.43780&y=50.07550&z=14&source=coor&id=14.43780,50.07550","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vc-z1-1","cat":"z1","emoji":"☕","color":"#0b6e4f","catLabel":"Ubytování Z1 (3 noci, moře + snídaně)","name":"Brussa Horse Oasi (BHO)","place":"Brussa / Caorle","lat":45.6611,"lon":12.9508,"days":[1,2,3,4],"price":"~210–260 €/noc celkem (2 jedn.)","age":"","desc":"Klidný agriturismo / ranč v přírodě se snídaní jen pár minut od divoké 4km neobydlené pláže Vallevecchia.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.66110,12.95080","mapycz":"https://mapy.cz/zakladni?x=12.95080&y=45.66110&z=14&source=coor&id=12.95080,45.66110","booking":"https://www.booking.com/searchresults.html?ss=Brussa+Horse+Oasi+Caorle&checkin=2027-07-18&checkout=2027-07-21&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":"https://www.brussahorseoasi.it/","urlLabel":"brussahorseoasi.it","thumb":null},{"id":"vc-z1-2","cat":"z1","emoji":"☕","color":"#0b6e4f","catLabel":"Ubytování Z1 (3 noci, moře + snídaně)","name":"Agriturismo Ca' Lealtà","place":"Brussa / Vallevecchia","lat":45.6542,"lon":12.9481,"days":[1,2,3,4],"price":"~205–255 €/noc celkem","age":"","desc":"Tradiční benátský statek u hranice přírodní rezervace Vallevecchia — ideální venkovský klid s domácí snídaní.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.65420,12.94810","mapycz":"https://mapy.cz/zakladni?x=12.94810&y=45.65420&z=14&source=coor&id=12.94810,45.65420","booking":"https://www.booking.com/searchresults.html?ss=Agriturismo+Ca+Lealta+Brussa&checkin=2027-07-18&checkout=2027-07-21&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":"https://www.agriturismocalealta.it/","urlLabel":"agriturismocalealta.it","thumb":null},{"id":"vc-z1-3","cat":"z1","emoji":"☕","color":"#0b6e4f","catLabel":"Ubytování Z1 (3 noci, moře + snídaně)","name":"B&B Brussa 340","place":"Brussa","lat":45.6689,"lon":12.9531,"days":[1,2,3,4],"price":"~215–265 €/noc celkem (2 pokoje)","age":"","desc":"Malé moderní rodinné ubytování přímo na jediné příjezdové cestě k rezervaci Vallevecchia s velmi chválenou bufetovou snídaní.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.66890,12.95310","mapycz":"https://mapy.cz/zakladni?x=12.95310&y=45.66890&z=14&source=coor&id=12.95310,45.66890","booking":"https://www.booking.com/searchresults.html?ss=Brussa+340+Caorle&checkin=2027-07-18&checkout=2027-07-21&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"vc-z2-1","cat":"z2","emoji":"🏠","color":"#7c3aed","catLabel":"Ubytování Z2 (6 nocí, hory + kuchyň)","name":"Die Waldruhe","place":"Kartitsch (Osttirol, AT)","lat":46.7267,"lon":12.4822,"days":[4,5,6,7,8,9,10],"price":"~155–200 €/noc celkem","age":"","desc":"Tichý horský dům se zahradou a terasou v chladném údolí Gailtal / Osttirol, jen ~30 min od Lago di Braies i Dobbiaca (a NE v Korutanech!).","gmaps":"https://www.google.com/maps/search/?api=1&query=46.72670,12.48220","mapycz":"https://mapy.cz/zakladni?x=12.48220&y=46.72670&z=14&source=coor&id=12.48220,46.72670","booking":"https://www.booking.com/searchresults.html?ss=Die+Waldruhe+Kartitsch&checkin=2027-07-21&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"vc-z2-2","cat":"z2","emoji":"🏠","color":"#7c3aed","catLabel":"Ubytování Z2 (6 nocí, hory + kuchyň)","name":"Apartment Familie Webhofer","place":"Kartitsch (Osttirol, AT)","lat":46.7294,"lon":12.4864,"days":[4,5,6,7,8,9,10],"price":"~150–195 €/noc celkem (2 apt.)","age":"","desc":"Dva prostorné apartmány v rodinném domě s balkony a panoramatickým výhledem na Karnské Alpy a Lienzské Dolomity.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.72940,12.48640","mapycz":"https://mapy.cz/zakladni?x=12.48640&y=46.72940&z=14&source=coor&id=12.48640,46.72940","booking":"https://www.booking.com/searchresults.html?ss=Apartment+Familie+Webhofer+Kartitsch&checkin=2027-07-21&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"vc-z2-3","cat":"z2","emoji":"🏠","color":"#7c3aed","catLabel":"Ubytování Z2 (6 nocí, hory + kuchyň)","name":"Chalet West","place":"Sillian (Osttirol, AT)","lat":46.7486,"lon":12.4189,"days":[4,5,6,7,8,9,10],"price":"~170–215 €/noc celkem","age":"","desc":"Moderní chalet/apartmány s kuchyní, saunou a venkovním krbem přímo u hranic s Jižním Tyrolskem. (Italská alternativa: Chalet Le Coccole, Sappada.)","gmaps":"https://www.google.com/maps/search/?api=1&query=46.74860,12.41890","mapycz":"https://mapy.cz/zakladni?x=12.41890&y=46.74860&z=14&source=coor&id=12.41890,46.74860","booking":"https://www.booking.com/searchresults.html?ss=Chalet+West+Sillian&checkin=2027-07-21&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"vc-p-vallevecchia","cat":"more","emoji":"🏖️","color":"#0891b2","catLabel":"Moře & zátoky","name":"Přírodní rezervace Vallevecchia (Brussa)","place":"","lat":45.6231,"lon":12.9614,"days":[1,3],"price":"Parkování / pláž volná","age":"Bez omezení","desc":"4 km divoké neobydlené písčité pláže bez lehátek, duny a piniové lesy — ráj bez masových resortů.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.62310,12.96140","mapycz":"https://mapy.cz/zakladni?x=12.96140&y=45.62310&z=14&source=coor&id=12.96140,45.62310","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vc-p-caorle","cat":"adrenalin","emoji":"🌊","color":"#2563eb","catLabel":"Canyoning / Kajaky / Zipline","name":"Caorle / Porto Santa Margherita — 40 HP člun lagunou","place":"","lat":45.5994,"lon":12.8878,"days":[2],"price":"2×40 HP ~360–480 € nebo 1×8 ~260–300 € + palivo","age":"Bez průkazu (senza patente)","desc":"Unikátní kombinace: klidný labyrint lagunových kanálů kolem rákosových chat casoni (Hemingwayova laguna) + výjezd na moře podél divoké pláže Vallevecchia.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.59940,12.88780","mapycz":"https://mapy.cz/zakladni?x=12.88780&y=45.59940&z=14&source=coor&id=12.88780,45.59940","booking":null,"url":null,"urlLabel":null,"thumb":"img/vc-p-caorle.jpg"},{"id":"vc-p-concordia","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Concordia Sagittaria & Portogruaro","place":"","lat":45.7564,"lon":12.8425,"days":[3],"price":"Zdarma","age":"Bez omezení","desc":"Římské vykopávky a benátské vodní mlýny kousek ve vnitrozemí od Brussy.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.75640,12.84250","mapycz":"https://mapy.cz/zakladni?x=12.84250&y=45.75640&z=14&source=coor&id=12.84250,45.75640","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vc-p-portobuffole","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Portobuffolè (středověké městečko)","place":"","lat":45.8536,"lon":12.5369,"days":[4],"price":"Zdarma","age":"Bez omezení","desc":"Malebná zastávka cestou z pobřeží nahoru do Osttirolu a Dolomit.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.85360,12.53690","mapycz":"https://mapy.cz/zakladni?x=12.53690&y=45.85360&z=14&source=coor&id=12.53690,45.85360","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vc-p-heinfels","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Burg Heinfels („Královna Pustertalu“)","place":"","lat":46.7478,"lon":12.4356,"days":[4,5],"price":"Vstupné dle ceníku","age":"Bez omezení","desc":"Nově zrekonstruovaný obří hrad přímo nad Sillianem s interaktivní expozicí.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.74780,12.43560","mapycz":"https://mapy.cz/zakladni?x=12.43560&y=46.74780&z=14&source=coor&id=12.43560,46.74780","booking":null,"url":null,"urlLabel":null,"thumb":"img/vc-p-heinfels.jpg"},{"id":"vc-p-vallo","cat":"ww2","emoji":"🪖","color":"#a12622","catLabel":"2. světová válka","name":"Vallo Alpino — Passo Monte Croce Comelico (Opera 10)","place":"","lat":46.6556,"lon":12.4211,"days":[5],"price":"Exteriéry volně","age":"Bez omezení","desc":"Masivní podzemní pevnostní linie („Linea non mi fido“, 1939–1942) přímo na průsmyku mezi Jižním Tyrolskem a Venetem.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.65560,12.42110","mapycz":"https://mapy.cz/zakladni?x=12.42110&y=46.65560&z=14&source=coor&id=12.42110,46.65560","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vc-p-dobbiaco","cat":"ww2","emoji":"🪖","color":"#a12622","catLabel":"2. světová válka","name":"Sbarramento di Dobbiaco (bunkry & protitankové příkopy)","place":"","lat":46.7031,"lon":12.2194,"days":[5],"price":"Exteriéry volně","age":"Bez omezení","desc":"Betonové bunkry a opevnění údolí Pustertal z 2. světové války hned za rakousko-italskou hranicí.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.70310,12.21940","mapycz":"https://mapy.cz/zakladni?x=12.21940&y=46.70310&z=14&source=coor&id=12.21940,46.70310","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vc-p-braies","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Lago di Braies (brzy ráno!) & Prato Piazza","place":"","lat":46.6943,"lon":12.0854,"days":[6],"price":"Placené parkování / nutná rezervace v létě","age":"Bez omezení","desc":"Ikonické smaragdové jezero Dolomit (vyrazit brzy ráno!) + náhorní plošina Prato Piazza s výhledy a zbytky vojenských cest.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.69430,12.08540","mapycz":"https://mapy.cz/zakladni?x=12.08540&y=46.69430&z=14&source=coor&id=12.08540,46.69430","booking":null,"url":null,"urlLabel":null,"thumb":"img/vc-p-braies.jpg"},{"id":"vc-p-galitzen","cat":"adrenalin","emoji":"🌊","color":"#2563eb","catLabel":"Canyoning / Kajaky / Zipline","name":"Osttirol canyoning (8+/12+) & soutěska Galitzenklamm","place":"","lat":46.8092,"lon":12.7186,"days":[7],"price":"~75–95 €/os. (canyoning) + soutěska dle ceníku","age":"OK: rodinný od 8, sportovní od 12 let!","desc":"Canyoning v soutěskách kolem Lienzu/Virgenu bez věkového omezení pro 13–14leté + pěší lávky a krátké ferraty v Galitzenklamm.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.80920,12.71860","mapycz":"https://mapy.cz/zakladni?x=12.71860&y=46.80920&z=14&source=coor&id=12.71860,46.80920","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vc-p-bruck","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Schloss Bruck (Lienz) & ledovcová řeka Isel","place":"","lat":46.8325,"lon":12.7536,"days":[7],"price":"Muzeum dle ceníku / řeka zdarma","age":"Bez omezení","desc":"Hrad nad Lienzem a poslední volně tekoucí ledovcová řeka Východních Alp (možnost raftingu / kajaků).","gmaps":"https://www.google.com/maps/search/?api=1&query=46.83250,12.75360","mapycz":"https://mapy.cz/zakladni?x=12.75360&y=46.83250&z=14&source=coor&id=12.75360,46.83250","booking":null,"url":null,"urlLabel":null,"thumb":"img/vc-p-bruck.jpg"},{"id":"vc-p-trecime","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Lago di Misurina & Tre Cime di Lavaredo","place":"","lat":46.6187,"lon":12.3028,"days":[8],"price":"Mýtná silnice / parkování (rezervace!)","age":"Bez omezení","desc":"Nejznámější silueta Dolomit — celodenní vysokohorská okružní túra bez úmorných veder (~2 300 m n. m.).","gmaps":"https://www.google.com/maps/search/?api=1&query=46.61870,12.30280","mapycz":"https://mapy.cz/zakladni?x=12.30280&y=46.61870&z=14&source=coor&id=12.30280,46.61870","booking":null,"url":null,"urlLabel":null,"thumb":"img/vc-p-trecime.jpg"},{"id":"vc-p-umbal","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Umbalfälle (Virgental, Vysoké Taury)","place":"","lat":47.0189,"lon":12.2631,"days":[9],"price":"Parkování","age":"Bez omezení","desc":"Dramatické ledovcové kaskády ve Virgentalu — klidný přírodní klenot mimo hlavní davy.","gmaps":"https://www.google.com/maps/search/?api=1&query=47.01890,12.26310","mapycz":"https://mapy.cz/zakladni?x=12.26310&y=47.01890&z=14&source=coor&id=12.26310,47.01890","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vc-p-sappada","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Sappada & soutěska Acquatona (záložní Den 9)","place":"","lat":46.5656,"lon":12.6836,"days":[9],"price":"Zdarma","age":"Bez omezení","desc":"Tradiční dřevěná horská vesnice na italské straně Karnských Alp.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.56560,12.68360","mapycz":"https://mapy.cz/zakladni?x=12.68360&y=46.56560&z=14&source=coor&id=12.68360,46.56560","booking":null,"url":null,"urlLabel":null,"thumb":"img/vc-p-sappada.jpg"}],"routes":[{"day":1,"date":"Ne 18. 7.","title":"Příjezd do Brussy / Vallevecchia","plan":"Příjezd k moři mimo sobotní kolony, ubytování u rezervace se snídaní, podvečerní koupání na divoké pláži Vallevecchia.","color":"#1f2933","km":756.6,"min":520,"dur":"8 h 40 min","fallback":false,"coords":[[50.0755,14.43775],[49.90392,14.71518],[49.65459,14.63291],[49.47071,14.66048],[49.31135,14.73891],[49.21717,14.72428],[49.058,14.52074],[48.9786,14.52248],[48.84088,14.42723],[48.72813,14.48024],[48.65397,14.44223],[48.50602,14.52005],[48.36207,14.48113],[48.32332,14.29643],[48.22103,14.29744],[48.17604,14.17852],[48.02243,13.96049],[48.00071,13.80442],[47.95041,13.71182],[47.95319,13.53024],[47.90909,13.45061],[47.8371,13.42273],[47.86353,13.34367],[47.85618,13.12637],[47.79023,12.98211],[47.72477,13.09494],[47.44164,13.22046],[47.41806,13.38685],[47.18788,13.43249],[47.09455,13.6089],[46.96207,13.6208],[46.82318,13.48603],[46.68622,13.65832],[46.64427,13.78222],[46.65091,13.87074],[46.61803,13.90018],[46.57161,13.83117],[46.56907,13.69327],[46.50587,13.60203],[46.51229,13.32843],[46.48256,13.29312],[46.40729,13.31614],[46.36154,13.07278],[46.20809,13.09328],[46.12446,13.20366],[46.05851,13.19896],[45.89991,13.28437],[45.81882,13.0174],[45.6611,12.95065],[45.62466,12.95879]],"longTrip":true,"poiIds":["vc-p-vallevecchia"]},{"day":2,"date":"Po 19. 7.","title":"Člun 40 HP: laguna Caorle & casoni + Vallevecchia","plan":"Celodenní plavba bez průkazu mezi rákosovými chatami casoni a podél divoké pláže Vallevecchia + podvečerní historické centrum Caorle.","color":"#0b6e4f","km":62.7,"min":73,"dur":"1 h 13 min","fallback":false,"coords":[[45.6611,12.95065],[45.6638,12.95066],[45.6638,12.94732],[45.69743,12.94777],[45.70726,12.95308],[45.713,12.9481],[45.71677,12.94107],[45.72194,12.93984],[45.72396,12.93642],[45.72713,12.93428],[45.72222,12.91642],[45.70924,12.88399],[45.70103,12.85563],[45.69543,12.84571],[45.6861,12.8437],[45.68219,12.82186],[45.66873,12.80517],[45.65747,12.82674],[45.64746,12.84164],[45.63861,12.84539],[45.63387,12.85788],[45.60819,12.87622],[45.60528,12.8809],[45.60262,12.88193],[45.59996,12.88735],[45.60217,12.88259],[45.60525,12.88092],[45.60853,12.87645],[45.63343,12.85841],[45.63861,12.84539],[45.64746,12.84164],[45.65747,12.82674],[45.66896,12.80584],[45.68219,12.82186],[45.6861,12.8437],[45.69543,12.84571],[45.70103,12.85563],[45.70924,12.88399],[45.72222,12.91642],[45.72713,12.93428],[45.72396,12.93642],[45.72194,12.93984],[45.71677,12.94107],[45.713,12.9481],[45.70726,12.95308],[45.69743,12.94777],[45.6638,12.94732],[45.6638,12.95066],[45.6611,12.95065]],"longTrip":false,"poiIds":["vc-p-caorle"]},{"day":3,"date":"Út 20. 7.","title":"Pláž Vallevecchia, Concordia Sagittaria & Portogruaro","plan":"Dopoledne moře / SUP na 4km prázdné pláži, odpoledne římská Concordia Sagittaria a vodní mlýny v Portogruaru.","color":"#2563eb","km":45.0,"min":72,"dur":"1 h 12 min","fallback":false,"coords":[[45.6611,12.95065],[45.65928,12.95064],[45.65927,12.94728],[45.64068,12.94714],[45.62466,12.95879],[45.64098,12.94711],[45.69743,12.94777],[45.70721,12.95309],[45.71001,12.9512],[45.713,12.9481],[45.71677,12.94107],[45.72205,12.93976],[45.72396,12.93642],[45.72869,12.93324],[45.73195,12.92786],[45.73453,12.92588],[45.73502,12.91783],[45.74505,12.9086],[45.75569,12.90308],[45.75614,12.87066],[45.7583,12.8619],[45.75772,12.85694],[45.76042,12.85172],[45.75431,12.84622],[45.75525,12.84438],[45.75648,12.84461],[45.75729,12.84234],[45.75662,12.84178],[45.75494,12.84137],[45.75431,12.84622],[45.75879,12.84971],[45.76025,12.8523],[45.75772,12.85694],[45.7583,12.8619],[45.75614,12.87066],[45.75569,12.90308],[45.74505,12.9086],[45.73502,12.91783],[45.73441,12.92604],[45.73195,12.92786],[45.72869,12.93324],[45.72396,12.93642],[45.72205,12.93976],[45.71677,12.94107],[45.713,12.9481],[45.70726,12.95308],[45.69743,12.94777],[45.6638,12.94732],[45.6638,12.95066],[45.6611,12.95065]],"longTrip":false,"poiIds":["vc-p-vallevecchia","vc-p-concordia"]},{"day":4,"date":"St 21. 7.","title":"Přesun do Osttirolu: Portobuffolè & Burg Heinfels","plan":"Přesun do Východního Tyrolska (~2,5 h) se zastávkou v Portobuffolè a u zrekonstruovaného hradu Burg Heinfels. Check-in na 6 nocí (vlastní vaření).","color":"#d97706","km":230.0,"min":228,"dur":"3 h 48 min","fallback":false,"coords":[[45.6611,12.95065],[45.70726,12.95308],[45.75567,12.89799],[45.78048,12.89737],[45.78798,12.8283],[45.85058,12.78482],[45.91736,12.70468],[45.94141,12.65809],[45.90004,12.61089],[45.88362,12.57461],[45.85327,12.53686],[45.87277,12.54662],[45.9279,12.49593],[45.91466,12.45754],[45.89259,12.43287],[45.88084,12.34425],[45.90581,12.34429],[45.92505,12.31394],[45.9959,12.27446],[46.01196,12.27876],[46.07312,12.33971],[46.09504,12.32425],[46.15472,12.31811],[46.18603,12.2911],[46.20734,12.28575],[46.32127,12.31758],[46.40014,12.37321],[46.41889,12.3742],[46.42482,12.365],[46.42885,12.37839],[46.44892,12.3878],[46.48527,12.45012],[46.52081,12.46754],[46.54144,12.46268],[46.54342,12.47659],[46.55047,12.48326],[46.55104,12.47469],[46.55654,12.48682],[46.61071,12.48043],[46.65236,12.44693],[46.64972,12.42838],[46.66043,12.40462],[46.70366,12.34749],[46.7299,12.28037],[46.73515,12.28692],[46.72936,12.31827],[46.74829,12.43557],[46.74871,12.46492],[46.72993,12.48995],[46.72625,12.48174]],"longTrip":false,"poiIds":["vc-p-portobuffole","vc-p-heinfels"]},{"day":5,"date":"Čt 22. 7.","title":"Vallo Alpino: Opera 10 & Dobbiaco + Heinfels","plan":"Bunkry 2. světové války hned za hranicí: Sbarramento Passo Monte Croce Comelico (Opera 10) a Sbarramento Dobbiaco + prohlídka Burg Heinfels.","color":"#0891b2","km":90.2,"min":113,"dur":"1 h 53 min","fallback":false,"coords":[[46.72625,12.48174],[46.7225,12.4837],[46.72505,12.48624],[46.72718,12.48563],[46.72785,12.49031],[46.72993,12.48995],[46.73613,12.477],[46.73768,12.47109],[46.73901,12.47051],[46.74057,12.4718],[46.73991,12.46996],[46.74111,12.47102],[46.74055,12.46807],[46.7412,12.46774],[46.74265,12.47568],[46.74301,12.46851],[46.74886,12.46504],[46.74962,12.43557],[46.75142,12.42938],[46.75047,12.42356],[46.74776,12.41846],[46.74624,12.41167],[46.74563,12.39527],[46.74388,12.39329],[46.74278,12.38829],[46.74088,12.38482],[46.74054,12.37082],[46.73662,12.35263],[46.73323,12.34317],[46.73212,12.32695],[46.72936,12.31827],[46.73082,12.30254],[46.73514,12.2871],[46.73436,12.28461],[46.73179,12.28449],[46.73242,12.28155],[46.7299,12.28037],[46.7273,12.28201],[46.72564,12.28874],[46.7227,12.29332],[46.72146,12.29933],[46.71984,12.30053],[46.71279,12.31663],[46.71024,12.33191],[46.70366,12.34749],[46.69684,12.35604],[46.69262,12.36429],[46.68608,12.36931],[46.68235,12.37665],[46.68111,12.37563],[46.67789,12.382],[46.6729,12.38779],[46.6683,12.39839],[46.66056,12.40437],[46.65758,12.41669],[46.65547,12.4209],[46.65219,12.4245],[46.65131,12.42388],[46.65328,12.42357],[46.65723,12.41772],[46.66056,12.40437],[46.6683,12.39839],[46.6729,12.38779],[46.67789,12.382],[46.68111,12.37563],[46.68235,12.37665],[46.68608,12.36931],[46.69262,12.36429],[46.69684,12.35604],[46.70366,12.34749],[46.71024,12.33191],[46.71277,12.31672],[46.71469,12.3114],[46.71787,12.30627],[46.71984,12.30053],[46.72146,12.29933],[46.7227,12.29332],[46.72564,12.28874],[46.7273,12.28201],[46.7299,12.28037],[46.73061,12.2774],[46.73179,12.27654],[46.72989,12.27055],[46.72899,12.25858],[46.72646,12.24949],[46.72655,12.24182],[46.73114,12.22744],[46.72957,12.22332],[46.72246,12.22335],[46.72017,12.22577],[46.71567,12.22345],[46.70923,12.22348],[46.70728,12.22058],[46.70415,12.22088],[46.70388,12.22168],[46.70728,12.22058],[46.70923,12.22348],[46.71567,12.22345],[46.72033,12.22578],[46.7238,12.22166],[46.72857,12.22039],[46.73085,12.22688],[46.7265,12.24213],[46.72664,12.25182],[46.72899,12.25858],[46.72898,12.26188],[46.7336,12.27314],[46.73624,12.28397],[46.73082,12.30254],[46.72936,12.31827],[46.73212,12.32695],[46.73323,12.34317],[46.73662,12.35263],[46.74054,12.37082],[46.74088,12.38482],[46.74278,12.38829],[46.74388,12.39329],[46.74567,12.39546],[46.74624,12.41167],[46.75135,12.42791],[46.74966,12.4352],[46.74829,12.43557],[46.74966,12.4352],[46.74976,12.43784],[46.74871,12.46492],[46.74301,12.46851],[46.74265,12.47568],[46.7412,12.46774],[46.74055,12.46807],[46.74111,12.47102],[46.73991,12.46996],[46.74057,12.4718],[46.73901,12.47051],[46.73768,12.47109],[46.73613,12.477],[46.72993,12.48995],[46.72785,12.49031],[46.72718,12.48563],[46.72505,12.48624],[46.7225,12.4837],[46.72625,12.48174]],"longTrip":false,"poiIds":["vc-p-vallo","vc-p-dobbiaco","vc-p-heinfels"]},{"day":6,"date":"Pá 23. 7.","title":"Lago di Braies (brzy ráno) & Prato Piazza","plan":"Časný výjezd k ikonickému Lago di Braies (nutná letní rezervace vjezdu) + chladná vysokohorská plošina Prato Piazza.","color":"#15803d","km":83.8,"min":100,"dur":"1 h 40 min","fallback":false,"coords":[[46.72625,12.48174],[46.7225,12.4837],[46.72718,12.48563],[46.72785,12.49031],[46.72993,12.48995],[46.73768,12.47109],[46.74057,12.4718],[46.7412,12.46774],[46.74265,12.47568],[46.74301,12.46851],[46.74886,12.46504],[46.74962,12.43557],[46.75141,12.42966],[46.74624,12.41167],[46.74563,12.39527],[46.74088,12.38482],[46.74054,12.37082],[46.73323,12.34317],[46.73212,12.32695],[46.72936,12.31827],[46.73082,12.30254],[46.73623,12.28375],[46.72646,12.24949],[46.72655,12.24182],[46.73114,12.22744],[46.72877,12.22094],[46.73539,12.18764],[46.73659,12.15929],[46.74383,12.13316],[46.73212,12.14092],[46.72129,12.13965],[46.7165,12.12494],[46.71565,12.11649],[46.71775,12.1113],[46.71611,12.10428],[46.71254,12.09959],[46.70983,12.08928],[46.69945,12.08522],[46.70983,12.08928],[46.71254,12.09959],[46.71611,12.10428],[46.71775,12.1113],[46.71565,12.11649],[46.7165,12.12494],[46.72108,12.13968],[46.73212,12.14092],[46.74369,12.13325],[46.73659,12.15929],[46.73539,12.18764],[46.72859,12.22021],[46.73093,12.22809],[46.72655,12.24182],[46.72646,12.24949],[46.73623,12.28375],[46.73082,12.30254],[46.72936,12.31827],[46.73212,12.32695],[46.73323,12.34317],[46.74054,12.37082],[46.74088,12.38482],[46.74563,12.39527],[46.74624,12.41167],[46.75141,12.42966],[46.74963,12.43542],[46.74864,12.46506],[46.74301,12.46851],[46.74265,12.47568],[46.7412,12.46774],[46.74057,12.4718],[46.73768,12.47109],[46.72993,12.48995],[46.72785,12.49031],[46.72718,12.48563],[46.7225,12.4837],[46.72625,12.48174]],"longTrip":false,"poiIds":["vc-p-braies"]},{"day":7,"date":"So 24. 7.","title":"Osttirol canyoning (12+), Galitzenklamm & Schloss Bruck","plan":"Sportovní canyoning v Osttirolu (oficiálně od 12 let!) + soutěska Galitzenklamm + podvečerní hrad Schloss Bruck v Lienzu a řeka Isel.","color":"#7c3aed","km":79.6,"min":195,"dur":"3 h 15 min","fallback":false,"coords":[[46.72625,12.48174],[46.7225,12.4837],[46.72505,12.48624],[46.72718,12.48563],[46.72785,12.49031],[46.72993,12.48995],[46.73613,12.477],[46.73768,12.47109],[46.73901,12.47051],[46.74057,12.4718],[46.73991,12.46996],[46.74111,12.47102],[46.74055,12.46807],[46.7412,12.46774],[46.74265,12.47568],[46.74301,12.46851],[46.74886,12.46504],[46.75015,12.47824],[46.74982,12.49493],[46.75213,12.50539],[46.75788,12.51711],[46.758,12.53399],[46.75943,12.53828],[46.76066,12.54885],[46.7605,12.55987],[46.7692,12.57801],[46.76862,12.5847],[46.77006,12.60134],[46.77566,12.61667],[46.7763,12.62797],[46.78047,12.64306],[46.78141,12.65369],[46.78338,12.65769],[46.7829,12.66335],[46.78529,12.67644],[46.78558,12.6909],[46.79147,12.70924],[46.79175,12.71656],[46.79393,12.72245],[46.79452,12.73086],[46.7985,12.73638],[46.80119,12.74329],[46.80906,12.74987],[46.81087,12.74587],[46.81502,12.74753],[46.81381,12.74554],[46.81605,12.74685],[46.81687,12.74612],[46.81436,12.74325],[46.81526,12.74006],[46.81391,12.73635],[46.81662,12.73875],[46.81584,12.7349],[46.81401,12.73306],[46.81695,12.7342],[46.81712,12.73312],[46.81417,12.7301],[46.81509,12.73036],[46.81285,12.7249],[46.81076,12.72319],[46.81117,12.71355],[46.81102,12.71924],[46.81103,12.72395],[46.81285,12.7249],[46.81509,12.73036],[46.81417,12.7301],[46.81712,12.73312],[46.81695,12.7342],[46.81401,12.73306],[46.81584,12.7349],[46.81662,12.73875],[46.81391,12.73635],[46.81526,12.74006],[46.81436,12.74325],[46.81687,12.74612],[46.81605,12.74685],[46.81381,12.74554],[46.81502,12.74753],[46.81087,12.74587],[46.80989,12.74787],[46.81038,12.75076],[46.82805,12.7575],[46.83131,12.75384],[46.83144,12.75651],[46.8321,12.75642],[46.8321,12.75408],[46.8321,12.75642],[46.83144,12.75651],[46.83131,12.75384],[46.82774,12.7572],[46.80973,12.75038],[46.80098,12.74302],[46.7985,12.73638],[46.79417,12.72979],[46.79399,12.72285],[46.79183,12.71709],[46.79147,12.70924],[46.78558,12.6909],[46.78529,12.67644],[46.7829,12.66335],[46.78332,12.65738],[46.78141,12.65369],[46.78047,12.64306],[46.7763,12.62797],[46.77566,12.61667],[46.77006,12.60134],[46.76862,12.5847],[46.7692,12.57801],[46.76033,12.55897],[46.7607,12.54936],[46.75943,12.53828],[46.758,12.53399],[46.75788,12.51711],[46.7518,12.50448],[46.74967,12.49395],[46.75015,12.47824],[46.74886,12.46504],[46.74301,12.46851],[46.74265,12.47568],[46.7412,12.46774],[46.74055,12.46807],[46.74111,12.47102],[46.73991,12.46996],[46.74057,12.4718],[46.73901,12.47051],[46.73768,12.47109],[46.73613,12.477],[46.72993,12.48995],[46.72785,12.49031],[46.72718,12.48563],[46.72505,12.48624],[46.7225,12.4837],[46.72625,12.48174]],"longTrip":false,"poiIds":["vc-p-galitzen","vc-p-bruck"]},{"day":8,"date":"Ne 25. 7.","title":"Lago di Misurina & Tre Cime di Lavaredo","plan":"Královská okružní túra kolem Tre Cime di Lavaredo (~2 300 m, svěží horský vzduch!) + zastávka u Lago di Misurina.","color":"#a12622","km":106.4,"min":146,"dur":"2 h 26 min","fallback":false,"coords":[[46.72625,12.48174],[46.7225,12.4837],[46.72718,12.48563],[46.72785,12.49031],[46.72993,12.48995],[46.73768,12.47109],[46.74057,12.4718],[46.7412,12.46774],[46.74265,12.47568],[46.74301,12.46851],[46.74886,12.46504],[46.74962,12.43557],[46.75142,12.42938],[46.74624,12.41167],[46.74563,12.39527],[46.74088,12.38482],[46.74054,12.37082],[46.73323,12.34317],[46.73212,12.32695],[46.72936,12.31827],[46.73082,12.30254],[46.73624,12.28397],[46.72664,12.25182],[46.72655,12.24182],[46.73114,12.22744],[46.72955,12.22329],[46.72246,12.22335],[46.72017,12.22577],[46.70575,12.22055],[46.68275,12.22444],[46.67044,12.22106],[46.65657,12.22556],[46.64552,12.23256],[46.62858,12.22866],[46.62071,12.21908],[46.61763,12.22043],[46.60304,12.24263],[46.59759,12.24201],[46.59977,12.24625],[46.59837,12.2519],[46.58612,12.25407],[46.59039,12.26217],[46.60065,12.27023],[46.60138,12.27406],[46.60525,12.27543],[46.60698,12.27328],[46.60841,12.28596],[46.60648,12.29483],[46.60897,12.29485],[46.60852,12.29754],[46.61378,12.29286],[46.61344,12.29574],[46.61378,12.29286],[46.60852,12.29754],[46.60897,12.29485],[46.60648,12.29483],[46.60841,12.28596],[46.60701,12.27332],[46.60525,12.27543],[46.60138,12.27406],[46.60065,12.27023],[46.59039,12.26217],[46.58612,12.25407],[46.59837,12.2519],[46.59977,12.24625],[46.59759,12.24201],[46.60304,12.24263],[46.61763,12.22043],[46.62071,12.21908],[46.62858,12.22866],[46.64552,12.23256],[46.65657,12.22556],[46.67044,12.22106],[46.6849,12.22451],[46.70713,12.22055],[46.70923,12.22348],[46.72033,12.22578],[46.7238,12.22166],[46.72868,12.22048],[46.73094,12.22788],[46.72655,12.24182],[46.72664,12.25182],[46.73624,12.28397],[46.73082,12.30254],[46.72936,12.31827],[46.73212,12.32695],[46.73323,12.34317],[46.74054,12.37082],[46.74088,12.38482],[46.74563,12.39527],[46.74624,12.41167],[46.75142,12.42938],[46.74963,12.43542],[46.74864,12.46506],[46.74301,12.46851],[46.74265,12.47568],[46.7412,12.46774],[46.74057,12.4718],[46.73768,12.47109],[46.72993,12.48995],[46.72785,12.49031],[46.72718,12.48563],[46.7225,12.4837],[46.72625,12.48174]],"longTrip":false,"poiIds":["vc-p-trecime"]},{"day":9,"date":"Po 26. 7.","title":"Umbalfälle (Virgental) nebo Sappada","plan":"Volnější finální den: ledovcové vodopády Umbalfälle v údolí Virgental (nebo klidnější italská Sappada a Acquatona).","color":"#db2777","km":155.4,"min":155,"dur":"2 h 35 min","fallback":false,"coords":[[46.72625,12.48174],[46.7225,12.4837],[46.72718,12.48563],[46.72785,12.49031],[46.72993,12.48995],[46.73768,12.47109],[46.74057,12.4718],[46.7412,12.46774],[46.74265,12.47568],[46.74301,12.46851],[46.74886,12.46504],[46.74967,12.49395],[46.7518,12.50448],[46.75788,12.51711],[46.76033,12.55897],[46.7692,12.57801],[46.77006,12.60134],[46.77566,12.61667],[46.7763,12.62797],[46.78332,12.65738],[46.78558,12.6909],[46.79147,12.70924],[46.79417,12.72979],[46.80464,12.74676],[46.82809,12.75749],[46.83402,12.74883],[46.83861,12.72755],[46.84407,12.7172],[46.85541,12.70298],[46.86074,12.69091],[46.87154,12.68206],[46.88766,12.65349],[46.89616,12.64648],[46.90685,12.62431],[46.92126,12.60396],[46.93403,12.5754],[46.95331,12.56164],[46.9607,12.55251],[46.98244,12.55008],[46.99437,12.54047],[46.99731,12.53234],[46.99547,12.52395],[46.99804,12.51861],[46.99574,12.5117],[46.99547,12.50142],[47.00504,12.44173],[47.00421,12.42363],[47.00744,12.41897],[47.01276,12.41674],[47.01484,12.40936],[47.0136,12.40119],[47.01603,12.39104],[47.01575,12.36466],[47.01831,12.34735],[47.01836,12.33898],[47.01488,12.32834],[47.01603,12.31769],[47.01488,12.32834],[47.01836,12.33898],[47.01831,12.34735],[47.01575,12.36466],[47.01603,12.39104],[47.01362,12.40088],[47.01484,12.40936],[47.01276,12.41674],[47.00744,12.41897],[47.00421,12.42363],[47.00504,12.44173],[46.99547,12.50142],[46.99574,12.5117],[46.99804,12.51861],[46.99547,12.52395],[46.99731,12.53234],[46.99437,12.54047],[46.98244,12.55008],[46.9607,12.55251],[46.95331,12.56164],[46.93403,12.5754],[46.92126,12.60396],[46.90685,12.62431],[46.89616,12.64648],[46.88766,12.65349],[46.87154,12.68206],[46.86074,12.69091],[46.85541,12.70298],[46.84407,12.7172],[46.83861,12.72755],[46.83402,12.74883],[46.82831,12.75711],[46.80464,12.74676],[46.79417,12.72979],[46.79147,12.70924],[46.78558,12.6909],[46.78332,12.65738],[46.7763,12.62797],[46.77566,12.61667],[46.77006,12.60134],[46.7692,12.57801],[46.76033,12.55897],[46.75788,12.51711],[46.7518,12.50448],[46.74967,12.49395],[46.74886,12.46504],[46.74301,12.46851],[46.74265,12.47568],[46.7412,12.46774],[46.74057,12.4718],[46.73768,12.47109],[46.72993,12.48995],[46.72785,12.49031],[46.72718,12.48563],[46.7225,12.4837],[46.72625,12.48174]],"longTrip":false,"poiIds":["vc-p-umbal","vc-p-sappada"]},{"day":10,"date":"Út 27. 7.","title":"Krátký návrat do Prahy (~6–6,5 h)","plan":"Pohodlný úterní návrat přes Felbertauern → Salzburg → Linz → ČB.","color":"#475569","km":593.9,"min":435,"dur":"7 h 15 min","fallback":false,"coords":[[46.72625,12.48174],[46.74886,12.46504],[46.79417,12.72979],[46.82805,12.7575],[46.9607,12.55251],[47.28475,12.49099],[47.29753,13.08311],[47.3295,13.18557],[47.39646,13.22652],[47.7248,13.0951],[47.77359,12.98095],[47.82155,13.00756],[47.85626,13.12901],[47.84291,13.28281],[47.86343,13.34369],[47.83698,13.42285],[47.90912,13.45083],[47.95309,13.53033],[47.95031,13.71189],[48.00062,13.80448],[48.02234,13.96056],[48.17593,14.17863],[48.22189,14.3038],[48.32268,14.29789],[48.36221,14.4814],[48.5068,14.52019],[48.65395,14.44241],[48.72832,14.48091],[48.84087,14.42739],[48.97859,14.52262],[49.05747,14.52057],[49.21671,14.72407],[49.31135,14.73907],[49.47075,14.66065],[49.65459,14.63291],[49.91474,14.71223],[50.0755,14.43775]],"longTrip":true,"poiIds":[]}]};
+mountVariantView(document.querySelector('main'), DATA);
+</script>
+</body>
+</html>

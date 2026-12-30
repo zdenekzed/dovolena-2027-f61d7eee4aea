@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Varianta 4: Zelené vnitrozemí Istrie (Pazin / Buzet / Učka) + Kamenjak &amp; Pula (HR) — Mapa &amp; itinerář 2027</title>
+<style>
+:root {
+  --bg:#f6f7f9; --card:#fff; --ink:#1f2933; --muted:#616e7c; --line:#e4e7eb; --accent:#0b6e4f;
+  --ok-bg:#e6f4ee; --ok-ink:#0b6e4f; --warn-bg:#fff4e5; --warn-ink:#8a4b00;
+  --bad-bg:#fdecea; --bad-ink:#a12622; --info-bg:#e8f0fe; --info-ink:#1a4d9c;
+  --vio-bg:#f3e8ff; --vio:#7c3aed; --cyan-bg:#e0f2fe; --cyan-ink:#0e7490;
+}
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; max-width:100%; overflow-x:hidden; }
+body { font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--card); border-bottom:1px solid var(--line); padding:18px 28px 12px; max-width:100%; overflow-x:hidden; }
+header .crumb { font-size:12px; color:var(--muted); margin-bottom:2px; }
+header h1 { margin:0 0 4px; font-size:22px; line-height:1.25; }
+header p { margin:0 0 10px; color:var(--muted); max-width:960px; }
+nav.pages { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+nav.pages a { display:inline-flex; align-items:center; min-height:36px; padding:5px 12px; border:1px solid var(--line); border-radius:18px; color:var(--muted); text-decoration:none; font-weight:600; font-size:13px; background:#fff; transition:background .15s,color .15s,border-color .15s; }
+nav.pages a:hover { background:#f1f3f5; color:var(--ink); }
+nav.pages a.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+main { max-width:1320px; margin:0 auto; padding:18px 28px 64px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin-bottom:16px; }
+h2 { margin:0 0 10px; font-size:19px; }
+h3 { margin:14px 0 8px; font-size:15px; }
+p { margin:7px 0; }
+ul, ol { margin:6px 0; padding-left:20px; }
+li { margin:4px 0; }
+a { color:#1a4d9c; }
+.muted { color:var(--muted); font-size:13px; }
+.note { border-left:4px solid; padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
+.ok { background:var(--ok-bg); border-color:var(--accent); color:var(--ok-ink); }
+.warn { background:var(--warn-bg); border-color:#d97706; color:var(--warn-ink); }
+.info { background:var(--info-bg); border-color:#2563eb; color:var(--info-ink); }
+.kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin:10px 0 14px; }
+.kpi div { border:1px solid var(--line); border-radius:10px; padding:11px 14px; background:#fff; }
+.kpi b { display:block; font-size:20px; line-height:1.15; margin-bottom:2px; }
+.kpi small { color:var(--muted); font-size:12px; display:block; }
+.kpi .g b { color:var(--ok-ink); } .kpi .o b { color:var(--warn-ink); } .kpi .v b { color:var(--vio); } .kpi .b b { color:var(--info-ink); }
+
+/* Map section */
+.map-card { padding:14px 16px 16px; }
+.controls-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
+.controls-row .lbl { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; margin-right:4px; }
+.btn { font:inherit; font-size:13px; font-weight:600; min-height:36px; padding:4px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:background .15s,border-color .15s,color .15s; }
+.btn:hover { background:#f1f3f5; }
+.btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.day.active { background:#1f2933; border-color:#1f2933; color:#fff; }
+.btn.secondary { background:#f8fafc; }
+.btn.kml { background:var(--info-bg); border-color:#93c5fd; color:var(--info-ink); margin-left:auto; }
+.btn.kml:hover { background:#dbeafe; }
+.btn-sm { font-size:12px; min-height:32px; padding:3px 9px; border-radius:6px; }
+/* Interactive zero-CDN map */
+.map-canvas, #map { position:relative; width:100%; height:580px; border-radius:10px; border:1px solid var(--line); background:#cfe5f5; overflow:hidden; touch-action:none; cursor:grab; user-select:none; }
+.map-canvas.dragging, #map.dragging { cursor:grabbing; }
+.map-tiles, .map-vector, .map-borders-overlay, .map-routes, .map-markers { position:absolute; inset:0; width:100%; height:100%; }
+.map-tiles { overflow:hidden; pointer-events:none; }
+.map-tiles img { position:absolute; width:256px; height:256px; max-width:none; pointer-events:none; }
+.map-vector, .map-borders-overlay { pointer-events:none; }
+.map-routes { pointer-events:none; }
+.map-routes polyline.hit { pointer-events:stroke; cursor:pointer; }
+.map-markers { pointer-events:none; }
+.mk-btn { position:absolute; padding:0; margin:0; border:0; background:none; cursor:pointer; pointer-events:auto; transform:translate(-50%,-100%); z-index:4; }
+.mk-btn:hover, .mk-btn:focus-visible { z-index:9; outline:none; transform:translate(-50%,-100%) scale(1.14); }
+.map-zoom { position:absolute; top:10px; left:10px; z-index:12; display:flex; flex-direction:column; gap:4px; }
+.map-zoom button { width:34px; height:34px; border:1px solid rgba(0,0,0,.18); border-radius:8px; background:rgba(255,255,255,.95); color:var(--ink); font:700 18px/1 sans-serif; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; }
+.map-zoom button:hover { background:#fff; }
+.map-attrib { position:absolute; right:6px; bottom:4px; z-index:11; background:rgba(255,255,255,.82); padding:1px 6px; border-radius:4px; font-size:10.5px; color:#334155; pointer-events:none; }
+.map-tip { position:absolute; z-index:15; background:rgba(31,41,51,.93); color:#fff; font-size:12px; padding:4px 8px; border-radius:6px; pointer-events:none; max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none; box-shadow:0 2px 8px rgba(0,0,0,.22); }
+.map-popup { position:absolute; z-index:20; width:min(300px, calc(100% - 24px)); background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px 13px; box-shadow:0 8px 28px rgba(0,0,0,.22); font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; display:none; pointer-events:auto; cursor:auto; user-select:text; }
+.map-popup.open { display:block; }
+.pop-close { position:absolute; top:6px; right:8px; width:24px; height:24px; border:0; background:#f1f3f5; border-radius:50%; cursor:pointer; font:700 15px/1 sans-serif; color:#475569; }
+.pop-close:hover { background:#e2e8f0; color:#0f172a; }
+.map-status { margin-top:8px; font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
+.legend-bar { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); margin-top:6px; }
+.legend-item { display:inline-flex; align-items:center; gap:4px; }
+.dot { width:12px; height:12px; border-radius:50%; display:inline-block; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.2); }
+
+/* Custom map pins */
+.pin { width:32px; height:32px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.32); }
+.pin span { transform:rotate(45deg); font-size:15px; line-height:1; }
+.pin-sm { width:26px; height:26px; }
+.pin-sm span { font-size:13px; }
+.pop-cat { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; color:#fff; margin-bottom:4px; }
+.pop-title { font-weight:700; font-size:14.5px; margin:2px 24px 3px 0; color:var(--ink); }
+.pop-meta { font-size:12px; color:var(--muted); margin-bottom:5px; }
+.pop-desc { margin:4px 0 7px; color:#334155; }
+.pop-links { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.pop-links a { display:inline-flex; align-items:center; padding:3px 8px; border-radius:6px; background:#f1f3f5; color:#1a4d9c; text-decoration:none; font-size:12px; font-weight:600; border:1px solid var(--line); }
+.pop-links a:hover { background:#e2e8f0; }
+.pop-links a.bk { background:#003580; color:#fff; border-color:#003580; }
+.pop-links a.bk:hover { background:#00265c; }
+.pop-thumb { width:100%; height:118px; object-fit:cover; border-radius:7px; margin:2px 0 6px; display:block; border:1px solid var(--line); }
+
+/* Photo medallion strips */
+.medallion-strip { display:flex; gap:10px; overflow-x:auto; padding:10px 2px 4px; margin-top:8px; border-top:1px solid var(--line); }
+.medallion { flex:0 0 auto; width:146px; border:1px solid var(--line); border-radius:9px; padding:5px; background:#fff; cursor:pointer; text-align:left; font:inherit; color:var(--ink); transition:border-color .15s,box-shadow .15s,transform .15s; }
+.medallion:hover { border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.09); transform:translateY(-1px); }
+.medallion img { width:100%; height:72px; object-fit:cover; border-radius:6px; display:block; margin-bottom:4px; }
+.medallion b { display:block; font-size:11.5px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.medallion small { display:block; font-size:10.5px; color:var(--muted); }
+.mini-thumbs { display:flex; gap:4px; margin:5px 0 2px; }
+.mini-thumbs img { width:44px; height:32px; object-fit:cover; border-radius:5px; border:1px solid var(--line); display:block; }
+
+/* Sticky tabs */
+.tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:6px 0 14px; position:sticky; top:0; z-index:10; background:var(--bg); padding:6px 0 0; }
+.tabs button { font:inherit; font-size:14px; font-weight:600; min-height:40px; border:0; background:none; color:var(--muted); padding:8px 14px; cursor:pointer; border-bottom:3px solid transparent; }
+.tabs button:hover { color:var(--ink); }
+.tabs button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); }
+.tabpanel[hidden] { display:none; }
+
+/* Cards & Tables */
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:10px; }
+.ac-card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; }
+.ac-card.z1 { border-top:4px solid #0b6e4f; }
+.ac-card.z2 { border-top:4px solid #7c3aed; }
+.ac-card h4 { margin:0 0 2px; font-size:15.5px; }
+.ac-price { display:inline-block; font-size:12.5px; font-weight:700; padding:2px 8px; border-radius:10px; margin:6px 0; background:#f1f3f5; color:var(--ink); }
+.ac-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.ac-links a, .ac-links button { font:inherit; font-size:12.5px; font-weight:600; min-height:34px; padding:4px 9px; border-radius:6px; border:1px solid var(--line); background:#fff; color:#1a4d9c; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.ac-links a:hover, .ac-links button:hover { background:#f1f3f5; }
+.ac-links a.bk { background:#003580; border-color:#003580; color:#fff; }
+.ac-links a.bk:hover { background:#00265c; }
+.ac-links button.loc { background:var(--ok-bg); border-color:#9ccfb8; color:var(--ok-ink); }
+.ac-links button.loc:hover { background:#d1fae5; }
+
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { background:#f1f3f5; font-weight:600; white-space:nowrap; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:10px; color:#fff; white-space:nowrap; }
+.var-card { border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:#fff; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; gap:6px; border-top:5px solid var(--accent); transition:box-shadow .15s, transform .15s; }
+.var-card:hover { box-shadow:0 6px 18px rgba(0,0,0,.08); transform:translateY(-2px); }
+.var-card .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; align-self:flex-start; }
+.var-card h3 { margin:2px 0; font-size:17px; }
+.var-card .go { margin-top:auto; padding-top:8px; font-weight:700; font-size:13.5px; color:var(--accent); }
+
+@media (max-width:720px) {
+  header { padding:14px 14px 10px; }
+  header h1 { font-size:18px; overflow-wrap:anywhere; }
+  header p { font-size:13.5px; }
+  nav.pages a { font-size:12px; padding:4px 10px; }
+  main { padding:10px 10px 44px; max-width:100vw; }
+  section { padding:12px 12px; }
+  .kpi { grid-template-columns:1fr 1fr; gap:8px; }
+  .kpi div { padding:9px 10px; min-width:0; }
+  .kpi b { font-size:16px; overflow-wrap:anywhere; }
+  .controls-row { max-width:100%; }
+  .controls-row .btn { font-size:12px; padding:4px 8px; }
+  .map-canvas, #map { height:400px; }
+  .btn, nav.pages a, .tabs button { min-height:38px; }
+  .tabs button { font-size:13px; padding:6px 10px; }
+  .btn.kml { margin-left:0; width:100%; justify-content:center; }
+  .cards-grid { grid-template-columns:1fr; }
+  .map-status { flex-direction:column; align-items:flex-start; }
+  .legend-bar { gap:6px; font-size:11.5px; }
+}
+@media print {
+  .controls-row, .tabs, nav.pages { display:none; }
+  .tabpanel[hidden] { display:block !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="crumb">Letní dovolená 2027 · 8 osob autem z Prahy · HR (100 % EU / Schengen)</div>
+  <h1>Varianta 4: Zelené vnitrozemí Istrie (Pazin / Buzet / Učka) + Kamenjak &amp; Pula (HR)</h1>
+  <p>Ne 18. 7. – Út 27. 7. 2027 · 10 dní / 9 nocí · 8 osob · rekordních 6 hradů, mořské kajaky do jeskyní, Zipline Pazin a kryty Zerostrasse.</p>
+  <nav class="pages"><a href="index.html">Přehled 8 variant</a><a href="varianta-a-grado-julske-alpy.html">A · Grado → Julské Alpy</a><a href="varianta-b-duino-bohinj-rupnik.html">B · Duino → Bohinj &amp; Rupnik. l. ⭐</a><a href="varianta-c-caorle-osttirol-dolomity.html">C · Caorle → Osttirol &amp; Dolomity</a><a href="varianta-d-delta-po-trentino.html">D · Delta del Po → Trentino</a><a href="varianta-1-furlansko.html">1 · Furlansko</a><a href="varianta-2-gorski-kotar-pivka.html">2 · Gorski Kotar + Pivka ⭐</a><a href="varianta-3-lika-gacka-paklenica.html">3 · Lika / Gacka + Paklenica</a><a href="varianta-4-istrie-kamenjak.html" class="active">4 · Vnitrozemí Istrie</a></nav>
+</header>
+
+<main>
+  <div class="kpi">
+    <div class="g"><b>38–49 tis. Kč</b><small>Ubytování 9 nocí CELKEM (8 os., cíl ≤ 50 tis.)</small></div>
+    <div class="b"><b>10,5–15 tis. Kč</b><small>Aktivity &amp; vstupy (1 rodina = 4 os.)</small></div>
+    <div class="v"><b>825.7 km · ~9 h 21 min</b><small>Tam Praha → Z1 · zpět 795.5 km (~9 h 19 min)</small></div>
+    <div class="o"><b>~823 km výlety</b><small>Součet denních tras Dny 2–9 na místě</small></div>
+  </div>
+
+  <section class="map-card">
+    <div class="controls-row">
+      <span class="lbl">Filtr:</span>
+      <button type="button" class="btn active" data-cat="all">Vše</button><button type="button" class="btn" data-cat="accom">🏠☕ Ubytování (6)</button><button type="button" class="btn" data-cat="adrenalin">🌊 Canyoning / Kajaky</button><button type="button" class="btn" data-cat="hrad">🏰 Hrady</button><button type="button" class="btn" data-cat="ww2">🪖 2. sv. válka</button><button type="button" class="btn" data-cat="priroda">⛰️ Hory &amp; jezera</button><button type="button" class="btn" data-cat="more">🏖️ Moře</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Den &amp; trasa:</span>
+      <button type="button" class="btn day active" data-day="all">Celý pobyt</button><button type="button" class="btn day" data-day="1">Den 1</button><button type="button" class="btn day" data-day="2">Den 2</button><button type="button" class="btn day" data-day="3">Den 3</button><button type="button" class="btn day" data-day="4">Den 4</button><button type="button" class="btn day" data-day="5">Den 5</button><button type="button" class="btn day" data-day="6">Den 6</button><button type="button" class="btn day" data-day="7">Den 7</button><button type="button" class="btn day" data-day="8">Den 8</button><button type="button" class="btn day" data-day="9">Den 9</button><button type="button" class="btn day" data-day="10">Den 10</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Pohled:</span>
+      <button type="button" class="btn secondary btn-region">📍 Region</button>
+      <button type="button" class="btn secondary btn-prague">🇨🇿 Celá trasa z Prahy</button>
+      <span class="lbl" style="margin-left:8px;">Podklad:</span>
+      <button type="button" class="btn btn-sm active" data-prov="esri">Esri</button>
+      <button type="button" class="btn btn-sm" data-prov="topo">Topo</button>
+      <button type="button" class="btn btn-sm" data-prov="osm">OSM</button>
+      <button type="button" class="btn btn-sm" data-prov="offline">Offline vektor</button>
+      <button type="button" class="btn btn-sm active btn-borders">🚧 Hranice</button>
+      <button type="button" class="btn kml btn-kml">⬇️ Stáhnout KML (Mapy.cz / Google Maps)</button>
+    </div>
+    <div class="map-canvas" aria-label="Interaktivní mapa varianty Varianta 4: Zelené vnitrozemí Istrie (Pazin / Buzet / Učka) + Kamenjak &amp; Pula (HR)"></div>
+    <div class="map-status">
+      <span class="status-text">Zobrazen celý pobyt — klikni na špendlík pro odkazy na Booking, Mapy.cz a Google Maps.</span>
+      <span class="muted">Reálné silniční trasy z OSRM + vestavěná offline mapa (funguje i bez internetu)</span>
+    </div>
+    <div class="legend-bar">
+      <span class="legend-item"><span class="dot" style="background:#0b6e4f"></span>Ubytování Z1 (6 nocí)</span>
+      <span class="legend-item"><span class="dot" style="background:#7c3aed"></span>Ubytování Z2 (3 noci, snídaně)</span>
+      <span class="legend-item"><span class="dot" style="background:#2563eb"></span>Canyoning / Kajaky / Zipline</span>
+      <span class="legend-item"><span class="dot" style="background:#d97706"></span>Hrady</span>
+      <span class="legend-item"><span class="dot" style="background:#a12622"></span>2. sv. válka</span>
+      <span class="legend-item"><span class="dot" style="background:#15803d"></span>Hory &amp; jezera</span>
+      <span class="legend-item"><span class="dot" style="background:#0891b2"></span>Moře</span>
+      <span class="legend-item"><span style="display:inline-block;width:18px;border-top:2.5px dashed #be123c;"></span>Státní hranice</span>
+    </div>
+    <div class="medallion-strip"><button type="button" class="medallion" data-focus="v4-p-motovun" title="Opevněný Motovun &amp; cyklostezka Parenzana"><img src="img/v4-p-motovun.jpg" alt="Opevněný Motovun &amp; cyklostezka Parenzana" loading="lazy"><b>🏰 Opevněný Motovun &amp; cyklostezka Parenzana</b><small>Den 1, Den 6</small></button><button type="button" class="medallion" data-focus="v4-p-ucka" title="PP Učka (Vojak 1 401 m) &amp; soutěska Vela Draga"><img src="img/v4-p-ucka.jpg" alt="PP Učka" loading="lazy"><b>⛰️ PP Učka</b><small>Den 2</small></button><button type="button" class="medallion" data-focus="v4-p-pazin" title="Hrad Pazin &amp; Zipline Pazinska jama"><img src="img/v4-p-pazin.jpg" alt="Hrad Pazin &amp; Zipline Pazinska jama" loading="lazy"><b>🌊 Hrad Pazin &amp; Zipline Pazinska jama</b><small>Den 5</small></button><button type="button" class="medallion" data-focus="v4-p-dvigrad" title="Opuštěné středověké město Dvigrad"><img src="img/v4-p-dvigrad.jpg" alt="Opuštěné středověké město Dvigrad" loading="lazy"><b>🏰 Opuštěné středověké město Dvigrad</b><small>Den 5</small></button><button type="button" class="medallion" data-focus="v4-p-pula" title="Pula: podzemní kryty Zerostrasse + Kaštel + Amfiteátr"><img src="img/v4-p-pula.jpg" alt="Pula: podzemní kryty Zerostrasse + Kaštel + Amfiteátr" loading="lazy"><b>🪖 Pula: podzemní kryty Zerostrasse + Kaštel + Amfiteátr</b><small>Den 8</small></button><button type="button" class="medallion" data-focus="v4-p-brijuni" title="NP Brijuni (výlet lodí &amp; kola)"><img src="img/v4-p-brijuni.jpg" alt="NP Brijuni" loading="lazy"><b>🏖️ NP Brijuni</b><small>Den 9</small></button></div><div class="muted" style="font-size:11px;margin-top:3px;">Fotografie: Wikimedia Commons (CC BY-SA) · kliknutím na medailonek skočí mapa na místo.</div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Podrobnosti varianty">
+    <button type="button" role="tab" aria-selected="true" data-tab="tab-ubyt">A · Ubytování (6 míst s odkazy)</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-itin">B · Itinerář &amp; trasy autem</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-mista">C · Místa, hrady &amp; 2. sv. válka</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-budget">D · Rozpočet &amp; rezervace</button>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-ubyt" role="tabpanel">
+    <section>
+      <h2>Základna 1 — Vnitrozemí Istrie: Buzet / Gračišće / Pazin (6 nocí: Ne 18. 7. – So 24. 7., vlastní vaření)</h2>
+      <p class="muted">Rozpočtový cíl: <strong>23 000 – 30 000 Kč celkem za 8 os. (cca 155–205 €/noc — mimo drahé západní pobřeží)</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>18.–24. 7. 2027</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <div class="cards-grid">
+            <article class="ac-card z1">
+              <div>
+                <h4>🏠 Holiday house with a swimming pool Buzet (ID 22842)</h4>
+                <div class="muted">Buzet</div>
+                <div class="ac-price">~160–210 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">4 ložnice a 3 koupelny pohodlně pro 8 osob, soukromý bazén, terasa a plná kuchyň. Blízko Stezky 7 vodopádů i pohoří Učka.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Hledat na Booking.com podle názvu / Property ID 22842.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v4-z1-1">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Holiday+house+with+a+swimming+pool+Buzet+22842&amp;checkin=2027-07-18&amp;checkout=2027-07-24&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=13.96610&amp;y=45.40860&amp;z=14&amp;source=coor&amp;id=13.96610,45.40860" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.40860,13.96610" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z1">
+              <div>
+                <h4>🏠 Vila Mira</h4>
+                <div class="muted">Gračišće</div>
+                <div class="ac-price">~165–215 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Prostorný dům v tichých kopcích střední Istrie s bazénem, výhledem do údolí, saunou a sluneční terasou.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Ověřit přesnou kapacitu pro 8 osob na Booking.com.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v4-z1-2">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Vila+Mira+Gracisce&amp;checkin=2027-07-18&amp;checkout=2027-07-24&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=14.00670&amp;y=45.22080&amp;z=14&amp;source=coor&amp;id=14.00670,45.22080" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.22080,14.00670" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z1">
+              <div>
+                <h4>🏠 Kamenné venkovské vily u Pazinu / Žminje</h4>
+                <div class="muted">Frankovići / okolí Pazinu</div>
+                <div class="ac-price">~160–210 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Soukromé kamenné domy pro 8 osob se zahradou, bazénem a grilem uprostřed Istrie (~30–40 min jak na mys Kamenjak, tak pod Učku). Vyhnout se drahému pobřeží Rovinj / Poreč.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Vždy zkontrolovat konečnou cenu vč. závěrečného úklidu.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v4-z1-3">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Villa+Frankovici+Pazin+swimming+pool&amp;checkin=2027-07-18&amp;checkout=2027-07-24&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=13.91420&amp;y=45.24390&amp;z=14&amp;source=coor&amp;id=13.91420,45.24390" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.24390,13.91420" target="_blank" rel="noopener">Google Maps</a></div>
+            </article></div>
+    </section>
+    <section>
+      <h2>Základna 2 — Střední Istrie: Cerovlje / Pazin / Sv. Petar u Šumi (3 noci: So 24. 7. – Út 27. 7., agroturizam se snídaní)</h2>
+      <p class="muted">Rozpočtový cíl: <strong>15 000 – 19 000 Kč celkem za 8 os. (cca 200–255 €/noc)</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>24.–27. 7. 2027</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <div class="cards-grid">
+            <article class="ac-card z2">
+              <div>
+                <h4>☕ Agroturism Stara Štala</h4>
+                <div class="muted">Borut (u Pazinu / Cerovlje)</div>
+                <div class="ac-price">~195–245 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Tradiční kamenný statek v přírodě, bohatá domácí snídaně v kamenné konobě z bio surovin, malá farma a turistické trasy hned od domu.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Rezervovat 2 rodinné pokoje se snídaní.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v4-z2-1">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Agroturism+Stara+Stala+Borut&amp;checkin=2027-07-24&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=14.05110&amp;y=45.29140&amp;z=14&amp;source=coor&amp;id=14.05110,45.29140" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.29140,14.05110" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z2">
+              <div>
+                <h4>☕ Apartments / B&amp;B Pruga</h4>
+                <div class="muted">Lovrinići (u Pazinu)</div>
+                <div class="ac-price">~200–255 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Zrekonstruovaný kamenný dům v tiché přírodě s infinity bazénem nad lesy a vyhlášenou bufetovou snídaní pod pergolou (domácí koláče, džemy, ovčí sýry, med).</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Včas poptat dostupnost pro 2 rodiny na So–Út.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v4-z2-2">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=B%26B+Pruga+Lovrinici+Pazin&amp;checkin=2027-07-24&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=13.90220&amp;y=45.20940&amp;z=14&amp;source=coor&amp;id=13.90220,45.20940" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.20940,13.90220" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z2">
+              <div>
+                <h4>☕ Agroturizam Pod čeripnjon</h4>
+                <div class="muted">Sveti Petar u Šumi / Cerovlje</div>
+                <div class="ac-price">~195–245 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Autentické venkovské hospodářství s domácí snídaní a tradiční istrijskou kuchyní pod pekou (čeripnja).</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Možno ověřit i přes oficiální portál střední Istrie.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="v4-z2-3">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Agroturizam+Pod+ceripnjon&amp;checkin=2027-07-24&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://www.central-istria.com/" target="_blank" rel="noopener">🌐 central-istria.com</a><a href="https://mapy.cz/zakladni?x=13.86470&amp;y=45.18280&amp;z=14&amp;source=coor&amp;id=13.86470,45.18280" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.18280,13.86470" target="_blank" rel="noopener">Google Maps</a></div>
+            </article></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-itin" role="tabpanel" hidden>
+    <section>
+      <h2>10denní itinerář &amp; reálné silniční trasy (OSRM)</h2>
+      <p class="note info"><strong>Cesta autem:</strong> Vídeň → Maribor → Lublaň → Koper / Učka (komplet po dálnici v EU). Kliknutím na <strong>Den N</strong> vpravo se mapa přepne na trasu a body daného dne.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Den</th><th>Plán</th><th class="num">Trasa autem (tam / okruh)</th><th>Mapa</th></tr></thead>
+        <tbody>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 1</strong><br><span class="muted">Ne 18. 7.</span></td>
+          <td><span class="pill" style="background:#1f2933;">Příjezd do střední Istrie</span><br><span style="font-size:13.5px;">Příjezd z Prahy (~7,5–8,5 h po dálnici v EU), ubytování v kopcích, podvečerní Motovun nebo Gračišće.</span></td>
+          <td class="num">825.7 km · ~9 h 21 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="1">🗺️ Den 1</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/50.07550,14.43780/45.24390,13.91420" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 2</strong><br><span class="muted">Po 19. 7.</span></td>
+          <td><span class="pill" style="background:#0b6e4f;">PP Učka, Vela Draga &amp; hrad Kožljak</span><br><span style="font-size:13.5px;">Výstup na Vojak (1 401 m, 360° výhled) + skalní soutěska Vela Draga + zřícenina Kožljak.</span></td>
+          <td class="num">111.1 km · ~2 h 52 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="2">🗺️ Den 2</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.24390,13.91420/45.28420,14.20280/45.17440,14.17060/45.24390,13.91420" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 3</strong><br><span class="muted">Út 20. 7.</span></td>
+          <td><span class="pill" style="background:#2563eb;">Stezka 7 vodopádů &amp; Hum</span><br><span style="font-size:13.5px;">Chladná soutěska 7 vodopádů u Buzetu (tůně, stín lesa) + nejmenší město světa Hum / Roč.</span></td>
+          <td class="num">91.5 km · ~1 h 45 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="3">🗺️ Den 3</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.24390,13.91420/45.41190,13.97220/45.34940,14.04970/45.24390,13.91420" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 4</strong><br><span class="muted">St 21. 7.</span></td>
+          <td><span class="pill" style="background:#d97706;">Mořské kajaky do jeskyní &amp; bunkry Kamenjak</span><br><span style="font-size:13.5px;">Pádlování do mořských jeskyní na mysu Kamenjak / Galebove stijene (60–72 €/os., od 4–7 let) + bunkry a útesy.</span></td>
+          <td class="num">134.4 km · ~2 h 23 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="4">🗺️ Den 4</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.24390,13.91420/44.77310,13.91250/45.24390,13.91420" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 5</strong><br><span class="muted">Čt 22. 7.</span></td>
+          <td><span class="pill" style="background:#0891b2;">Hrad Pazin, Zipline, Dvigrad &amp; Rabac</span><br><span style="font-size:13.5px;">Hrad Pazin + Zipline Pazinska jama (24 €/os.) + opuštěné město Dvigrad + koupání u Rabacu / Brseče.</span></td>
+          <td class="num">113.5 km · ~2 h 45 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="5">🗺️ Den 5</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.24390,13.91420/45.24030,13.93080/45.12560,13.81250/45.07890,14.15580/45.24390,13.91420" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 6</strong><br><span class="muted">Pá 23. 7.</span></td>
+          <td><span class="pill" style="background:#15803d;">Cyklostezka Parenzana / relax u bazénu</span><br><span style="font-size:13.5px;">Tunely a viadukty bývalé úzkokolejky Parenzana kolem Grožnjanu a Motovunu nebo volnější den u bazénu.</span></td>
+          <td class="num">39.6 km · ~1 h 02 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="6">🗺️ Den 6</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.24390,13.91420/45.33670,13.82860/45.24390,13.91420" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 7</strong><br><span class="muted">So 24. 7.</span></td>
+          <td><span class="pill" style="background:#7c3aed;">Přesun do agroturismu + Morosini-Grimani</span><br><span style="font-size:13.5px;">Krátký přesun (~20–30 min) do usedlosti se snídaní, odpoledne hrad Morosini-Grimani (Svetvinčenat).</span></td>
+          <td class="num">60.3 km · ~1 h 09 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="7">🗺️ Den 7</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.24390,13.91420/45.08860,13.88250/45.29140,14.05110" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 8</strong><br><span class="muted">Ne 25. 7.</span></td>
+          <td><span class="pill" style="background:#a12622;">Pula: Zerostrasse, Kaštel &amp; Punta Christo</span><br><span style="font-size:13.5px;">Ráno podzemní kryty Zerostrasse (8 € / 3 €) + pevnost Kaštel + římský amfiteátr → odpoledne Fort Punta Christo a moře.</span></td>
+          <td class="num">144.3 km · ~2 h 48 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="8">🗺️ Den 8</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.29140,14.05110/44.87030,13.84530/44.89280,13.79750/45.29140,14.05110" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 9</strong><br><span class="muted">Po 26. 7.</span></td>
+          <td><span class="pill" style="background:#db2777;">NP Brijuni (lodí &amp; na kolech)</span><br><span style="font-size:13.5px;">Výlet lodí na souostroví Brijuni mezi římské vily a dinosauří stopy, nebo druhý den v divokých zátokách východní Istrie.</span></td>
+          <td class="num">128.3 km · ~2 h 20 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="9">🗺️ Den 9</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.29140,14.05110/44.91670,13.76670/45.29140,14.05110" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 10</strong><br><span class="muted">Út 27. 7.</span></td>
+          <td><span class="pill" style="background:#475569;">Návrat do Prahy (~7,5–8 h)</span><br><span style="font-size:13.5px;">Po bohaté domácí snídani odjezd po dálnici do Prahy mimo víkendové kolony.</span></td>
+          <td class="num">795.5 km · ~9 h 19 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="10">🗺️ Den 10</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.29140,14.05110/50.07550,14.43780" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-mista" role="tabpanel" hidden>
+    <section>
+      <h2>Kam jít — podle kategorií</h2>
+      <p class="muted">Kliknutím na <strong>Na mapu</strong> odroluješ k mapě a otevřeš detail místa s navigací.</p>
+      
+        <h3><span class="pill" style="background:#2563eb;">🌊 Canyoning / Kajaky / Zipline</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Mořské kajaky do jeskyní (mys Kamenjak) &amp; bunkry</strong><br><span class="muted">Den 4</span></td>
+              <td style="font-size:13.5px;">Pádlování pod útesy, vplutí do mořských jeskyní, skoky ze skal a šnorchlování (např. Feelfree Adventure / Jistra) + bunkry 2. sv. války na mysu Kamenjak.</td>
+              <td style="white-space:nowrap;font-size:13px;">~60–72 €/os.<br><span class="muted">OK od 4–7 let</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-kamenjak">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=13.91250&amp;y=44.77310&amp;z=14&amp;source=coor&amp;id=13.91250,44.77310" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.77310,13.91250" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Hrad Pazin &amp; Zipline Pazinska jama</strong><br><span class="muted">Den 5</span></td>
+              <td style="font-size:13.5px;">Dramatický hrad přímo na hraně propasti a přelet na zipline nad ~130 m hlubokou Pazinskou jámou.</td>
+              <td style="white-space:nowrap;font-size:13px;">24 €/os. (zipline)<br><span class="muted">Do 16 let se souhlasem rodičů</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-pazin">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=13.93080&amp;y=45.24030&amp;z=14&amp;source=coor&amp;id=13.93080,45.24030" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.24030,13.93080" target="_blank" rel="noopener">Google Maps</a><a href="https://www.central-istria.com/" target="_blank" rel="noopener">Web</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#a12622;">🪖 2. světová válka</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Pula: podzemní kryty Zerostrasse + Kaštel + Amfiteátr</strong><br><span class="muted">Den 8</span></td>
+              <td style="font-size:13.5px;">Rozsáhlé podzemní tunely využívané jako protiletecké kryty za 2. sv. války (stálých 14–18 °C), výtahem přímo nahoru na pevnost Kaštel + nedaleký římský amfiteátr.</td>
+              <td style="white-space:nowrap;font-size:13px;">8 € dosp. / 3 € (5–16 let)<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-pula">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=13.84530&amp;y=44.87030&amp;z=14&amp;source=coor&amp;id=13.84530,44.87030" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.87030,13.84530" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Fort Punta Christo (pobřežní pevnost)</strong><br><span class="muted">Den 8</span></td>
+              <td style="font-size:13.5px;">Mohutná pobřežní pevnost u Puly využívaná v obou světových válkách a koupání mimo hlavní městské pláže.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma / akce dle webu<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-puntachristo">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=13.79750&amp;y=44.89280&amp;z=14&amp;source=coor&amp;id=13.79750,44.89280" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.89280,13.79750" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#d97706;">🏰 Hrady &amp; pevnosti</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Opevněný Motovun &amp; cyklostezka Parenzana</strong><br><span class="muted">Den 1, Den 6</span></td>
+              <td style="font-size:13.5px;">Ikonické kopcové opevněné město + bývalá úzkokolejka Parenzana přes staré tunely a viadukty směrem ke Grožnjanu.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma / kola dle půjčovny<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-motovun">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=13.82860&amp;y=45.33670&amp;z=14&amp;source=coor&amp;id=13.82860,45.33670" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.33670,13.82860" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Zřícenina hradu Kožljak</strong><br><span class="muted">Den 2</span></td>
+              <td style="font-size:13.5px;">Kamenný hrad na strmé skále přímo pod masivem Učky.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-kozljak">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=14.17060&amp;y=45.17440&amp;z=14&amp;source=coor&amp;id=14.17060,45.17440" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.17440,14.17060" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Hum &amp; Roč (nejmenší město světa)</strong><br><span class="muted">Den 3</span></td>
+              <td style="font-size:13.5px;">Opevněné středověké městečko v kopcích nad údolím řeky Mirny.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-hum">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=14.04970&amp;y=45.34940&amp;z=14&amp;source=coor&amp;id=14.04970,45.34940" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.34940,14.04970" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Opuštěné středověké město Dvigrad</strong><br><span class="muted">Den 5</span></td>
+              <td style="font-size:13.5px;">Rozsáhlé tajemné ruiny opuštěného opevněného města s hradbami a věžemi.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-dvigrad">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=13.81250&amp;y=45.12560&amp;z=14&amp;source=coor&amp;id=13.81250,45.12560" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.12560,13.81250" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Hrad Morosini-Grimani (Svetvinčenat)</strong><br><span class="muted">Den 7</span></td>
+              <td style="font-size:13.5px;">Skvěle zachovalý renesanční hrad s věží a interaktivním centrem uprostřed Istrie.</td>
+              <td style="white-space:nowrap;font-size:13px;">Standardní vstupné<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-grimani">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=13.88250&amp;y=45.08860&amp;z=14&amp;source=coor&amp;id=13.88250,45.08860" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.08860,13.88250" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#15803d;">⛰️ Hory, soutěsky &amp; jezera</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>PP Učka (Vojak 1 401 m) &amp; soutěska Vela Draga</strong><br><span class="muted">Den 2</span></td>
+              <td style="font-size:13.5px;">Nejvyšší vrchol Istrie s 360° výhledem na Alpy i ostrovy + dramatické skalní věže soutěsky Vela Draga.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-ucka">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=14.20280&amp;y=45.28420&amp;z=14&amp;source=coor&amp;id=14.20280,45.28420" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.28420,14.20280" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Stezka 7 vodopádů u Buzetu</strong><br><span class="muted">Den 3</span></td>
+              <td style="font-size:13.5px;">Chladná zalesněná soutěska s tůněmi a sedmi vodopády — ideální letní túra.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-buzet7">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=13.97220&amp;y=45.41190&amp;z=14&amp;source=coor&amp;id=13.97220,45.41190" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.41190,13.97220" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#0891b2;">🏖️ Moře &amp; zátoky</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Východní pobřeží: Rabac / Brseč</strong><br><span class="muted">Den 5</span></td>
+              <td style="font-size:13.5px;">Klidnější oblázkové zátoky na východní straně Istrie s čistou vodou.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-rabac">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=14.15580&amp;y=45.07890&amp;z=14&amp;source=coor&amp;id=14.15580,45.07890" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.07890,14.15580" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>NP Brijuni (výlet lodí &amp; kola)</strong><br><span class="muted">Den 9</span></td>
+              <td style="font-size:13.5px;">Souostroví bez aut — projížďka na kolech mezi římskými vilami, zátokami a dinosauřími stopami.</td>
+              <td style="white-space:nowrap;font-size:13px;">Dle sezónního ceníku<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="v4-p-brijuni">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=13.76670&amp;y=44.91670&amp;z=14&amp;source=coor&amp;id=13.76670,44.91670" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.91670,13.76670" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-budget" role="tabpanel" hidden>
+    <section>
+      <h2>Orientační rozpočet (Ne 18. 7. – Út 27. 7. 2027)</h2>
+      <p class="muted">Ubytování je uvedeno <strong>celkem za všech 8 osob</strong>; aktivity, doprava a jídlo za <strong>1 rodinu (4 osoby)</strong>. Přepočet počítá s kurzem ~25 Kč/€.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Položka</th><th class="num">CELKEM 8 osob</th><th class="num">Na 1 rodinu (4 os.)</th><th>Poznámka</th></tr></thead>
+        <tbody><tr><td><strong>Ubytování (9 nocí)</strong></td><td class='num'><strong>38 000 – 49 000 Kč</strong></td><td class='num'><strong>19 000 – 24 500 Kč</strong></td><td style='font-size:13.5px;'>6 nocí Buzet/Pazin (23–30 tis.) + 3 noci agroturizam se snídaní (15–19 tis.)</td></tr><tr><td>Aktivity &amp; vstupy</td><td class='num'>—</td><td class='num'>10 500 – 15 000 Kč</td><td style='font-size:13.5px;'>Mořské kajaky (~6–7,2 tis.) + Zipline Pazin (~2,4 tis.) + Zerostrasse (~0,55 tis.) + hrady/Brijuni</td></tr><tr><td>Doprava (1 auto)</td><td class='num'>—</td><td class='num'>10 500 – 13 000 Kč</td><td style='font-size:13.5px;'>Cca 1 900–2 000 km vč. výletů, AT + SI známky, HR dálnice / tunel Učka</td></tr><tr><td>Jídlo &amp; pití</td><td class='num'>—</td><td class='num'>14 000 – 18 000 Kč</td><td style='font-size:13.5px;'>6 dní vlastní vaření + 3× domácí snídaně v ceně + pár konob</td></tr><tr><td><strong>Celkem orientačně</strong></td><td class='num'><strong>—</strong></td><td class='num'><strong>54 000 – 70 500 Kč</strong></td><td style='font-size:13.5px;'>6 hradů + mořské kajaky do jeskyní + Zipline + kryty Zerostrasse</td></tr></tbody>
+      </table></div>
+      <h3>Akční checklist rezervací pro tuto variantu</h3>
+      <ul><li>Leden–únor 2027: poptat napřímo vily v Buzetu / Gračišće / Pazinu (Ne 18. 7. – So 24. 7.) a agroturisma Stara Štala / Pruga / Pod čeripnjon (So 24. 7. – Út 27. 7.).</li><li>Vyhnout se předraženému západnímu pobřeží (Rovinj / Poreč) — vnitrozemí drží cenu pod 50 tis. Kč za 8 osob i soukromí.</li><li>Březen–květen 2027: rezervovat mořské kajaky do jeskyní (Kamenjak / Galebove stijene) a ověřit slot na Zipline Pazin (souhlas rodičů pro děti pod 16 let).</li><li>Červen 2027: dálniční známky AT + SI a offline mapy. Stačí občanské průkazy, platí běžný EU roaming.</li></ul>
+    </section>
+  </div></main>
+
+<script>
+
+const VEC_ADRIATIC = [
+  [45.65,13.78],[45.77,13.60],[45.74,13.38],[45.68,13.10],[45.55,12.75],[45.45,12.33],
+  [45.18,12.32],[44.83,12.48],[44.45,12.28],[44.06,12.57],[43.62,13.52],[43.18,13.80],
+  [42.45,14.22],[41.88,16.18],[40.0,18.5],[40.0,19.8],[42.40,18.55],[42.65,18.08],
+  [43.02,17.45],[43.29,17.02],[43.51,16.44],[43.74,15.89],[44.11,15.23],[44.28,15.46],
+  [44.20,15.65],[44.31,15.42],[44.52,15.08],[44.70,14.90],[44.99,14.90],[45.16,14.68],
+  [45.33,14.44],[45.28,14.27],[45.14,14.18],[44.87,13.84],[44.77,13.91],[44.93,13.75],
+  [45.08,13.63],[45.23,13.59],[45.44,13.52],[45.52,13.57],[45.55,13.73],[45.65,13.78]
+];
+const VEC_ISLANDS = [
+  [[45.25,14.54],[45.18,14.66],[45.03,14.77],[44.96,14.74],[45.00,14.55],[45.14,14.46],[45.25,14.54]],
+  [[45.18,14.34],[45.06,14.43],[44.78,14.46],[44.62,14.52],[44.70,14.36],[44.95,14.33],[45.18,14.34]],
+  [[44.84,14.72],[44.79,14.85],[44.70,14.81],[44.74,14.70],[44.84,14.72]],
+  [[44.68,14.86],[44.55,14.98],[44.34,15.22],[44.31,15.10],[44.45,14.95],[44.63,14.78],[44.68,14.86]]
+];
+const VEC_BORDERS = [
+  // CZ-DE & CZ-AT
+  [[50.25,12.10],[49.85,12.50],[49.30,13.00],[48.80,13.83],[48.57,14.42],[48.95,15.05],[48.72,16.95]],
+  // AT-DE (around Salzburg/Passau to Tyrol)
+  [[48.55,13.45],[48.10,12.88],[47.68,13.02],[47.55,12.60],[47.42,12.15],[47.58,11.50],[47.45,10.65]],
+  // AT-IT (Resia -> Brenner -> Carnic Alps)
+  [[46.85,10.48],[47.00,11.50],[47.06,12.18],[46.68,12.40],[46.62,12.75],[46.58,13.10],[46.53,13.71]],
+  // AT-SI
+  [[46.53,13.71],[46.68,14.35],[46.64,14.88],[46.70,15.35],[46.72,15.98],[46.87,16.12]],
+  // AT-HU
+  [[48.02,17.16],[47.65,16.65],[47.18,16.40],[46.87,16.12]],
+  // IT-SI
+  [[46.53,13.71],[46.31,13.48],[46.02,13.49],[45.80,13.62],[45.58,13.73]],
+  // SI-HR
+  [[45.47,13.61],[45.43,14.08],[45.52,14.42],[45.48,14.95],[45.64,15.28],[45.84,15.65],[46.17,15.62],[46.42,16.36],[46.55,16.60]],
+  // HR-BA
+  [[45.22,15.75],[44.95,15.78],[44.70,15.98],[44.28,16.18],[43.80,16.65],[43.25,17.20],[42.65,18.25]]
+];
+const VEC_COUNTRIES = [
+  [49.55,15.35,"CZ · ČESKO"],
+  [47.55,14.35,"AT · RAKOUSKO"],
+  [46.10,12.15,"IT · ITÁLIE"],
+  [46.08,14.85,"SI · SLOVINSKO"],
+  [45.05,15.65,"HR · CHORVATSKO"],
+  [48.55,12.15,"DE · NĚMECKO"],
+  [47.15,17.25,"HU · MAĎARSKO"],
+  [44.45,16.65,"BA · BOSNA A H."]
+];
+const VEC_CITIES = [
+  [50.0755,14.4378,"Praha"],[48.3069,14.2858,"Linz"],[48.2082,16.3738,"Vídeň"],
+  [47.8095,13.0550,"Salzburg"],[47.0707,15.4395,"Graz"],[46.6103,13.8558,"Villach"],
+  [46.0569,14.5058,"Lublaň"],[46.5547,15.6459,"Maribor"],[45.8150,15.9819,"Záhřeb"],
+  [46.0711,13.2346,"Udine"],[45.6495,13.7768,"Terst"],[45.4408,12.3155,"Benátky"],
+  [45.3271,14.4422,"Rijeka"],[44.8666,13.8496,"Pula"],[44.1194,15.2314,"Zadar"],
+  [43.5081,16.4402,"Split"],[47.2692,11.4041,"Innsbruck"],[48.1351,11.5820,"Mnichov"],
+  [46.4983,11.3548,"Bolzano"],[46.0748,11.1217,"Trento"],[46.8278,12.7690,"Lienz"],
+  [45.2206,12.2794,"Chioggia"]
+];
+
+function createMercatorMap(target, opts) {
+  const el = typeof target === 'string' ? document.getElementById(target) : target;
+  el.innerHTML =
+    '<svg class="map-vector" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<div class="map-tiles"></div>' +
+    '<svg class="map-borders-overlay" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<svg class="map-routes" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<div class="map-markers"></div>' +
+    '<div class="map-zoom"><button type="button" data-z="1" aria-label="Přiblížit">+</button><button type="button" data-z="-1" aria-label="Oddálit">−</button></div>' +
+    '<div class="map-tip"></div>' +
+    '<div class="map-popup"><button type="button" class="pop-close" aria-label="Zavřít">×</button><div class="pop-body"></div></div>' +
+    '<div class="map-attrib">Esri World Street · OSRM</div>';
+
+  const svgVec = el.querySelector('.map-vector');
+  const tilesEl = el.querySelector('.map-tiles');
+  const svgBorders = el.querySelector('.map-borders-overlay');
+  const svgRoutes = el.querySelector('.map-routes');
+  const markersEl = el.querySelector('.map-markers');
+  const tipEl = el.querySelector('.map-tip');
+  const popupEl = el.querySelector('.map-popup');
+  const popBody = el.querySelector('.pop-body');
+  const attribEl = el.querySelector('.map-attrib');
+
+  const TILE_PROVIDERS = {
+    esri: { label: '© Esri / HERE / OSM · OSRM', url: (z,x,y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}` },
+    topo: { label: '© Esri World Topo · OSRM', url: (z,x,y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}` },
+    osm: { label: '© OpenStreetMap · OSRM', url: (z,x,y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png` },
+    offline: { label: 'Offline vektorová mapa · OSRM', url: null }
+  };
+
+  let state = { lat: 45.8, lon: 14.0, zoom: 7, provider: opts.provider || 'esri', showBorders: true, routes: [], markers: [], openId: null };
+  let activePopupCoord = null;
+  let dragging = false, dragStart = null, justDragged = false;
+  let tileCache = {};
+
+  function project(lat, lon, z) {
+    const scale = 256 * Math.pow(2, z);
+    const x = (lon + 180) / 360 * scale;
+    const clat = Math.max(-85, Math.min(85, lat));
+    const rad = clat * Math.PI / 180;
+    const y = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * scale;
+    return [x, y];
+  }
+  function unproject(x, y, z) {
+    const scale = 256 * Math.pow(2, z);
+    const lon = x / scale * 360 - 180;
+    const n = Math.PI - 2 * Math.PI * y / scale;
+    const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return [lat, lon];
+  }
+  function toScreen(lat, lon) {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const c = project(state.lat, state.lon, state.zoom);
+    const p = project(lat, lon, state.zoom);
+    return [w / 2 + (p[0] - c[0]), h / 2 + (p[1] - c[1])];
+  }
+
+  function polyAttr(coords) {
+    return coords.map(pt => {
+      const s = toScreen(pt[0], pt[1]);
+      return s[0].toFixed(1) + ',' + s[1].toFixed(1);
+    }).join(' ');
+  }
+
+  function drawVector() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgVec.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const parts = [];
+    // Soft green-beige land background
+    parts.push(`<rect x="0" y="0" width="${w}" height="${h}" fill="#eef2e6"/>`);
+    // Subtle lat/lon graticule
+    for (let lo = 8; lo <= 20; lo += 2) {
+      const x1 = toScreen(52, lo)[0];
+      parts.push(`<line x1="${x1.toFixed(1)}" y1="0" x2="${x1.toFixed(1)}" y2="${h}" stroke="#dde3d2" stroke-width="1"/>`);
+    }
+    for (let la = 40; la <= 52; la += 2) {
+      const y1 = toScreen(la, 14)[1];
+      parts.push(`<line x1="0" y1="${y1.toFixed(1)}" x2="${w}" y2="${y1.toFixed(1)}" stroke="#dde3d2" stroke-width="1"/>`);
+    }
+    // Adriatic sea
+    parts.push(`<polygon points="${polyAttr(VEC_ADRIATIC)}" fill="#bfe0f7" stroke="#7fb3d5" stroke-width="1.3"/>`);
+    // Islands
+    VEC_ISLANDS.forEach(isl => {
+      parts.push(`<polygon points="${polyAttr(isl)}" fill="#eef2e6" stroke="#7fb3d5" stroke-width="1.1"/>`);
+    });
+    // Borders
+    VEC_BORDERS.forEach(b => {
+      parts.push(`<polyline points="${polyAttr(b)}" fill="none" stroke="#9aa5b1" stroke-width="1.4" stroke-dasharray="5,4"/>`);
+    });
+    // Reference cities (vector fallback)
+    VEC_CITIES.forEach(([la, lo, name]) => {
+      const [sx, sy] = toScreen(la, lo);
+      if (sx < -40 || sx > w + 40 || sy < -20 || sy > h + 20) return;
+      parts.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.8" fill="#64748b"/>`);
+      parts.push(`<text x="${(sx + 5).toFixed(1)}" y="${(sy + 4).toFixed(1)}" font-size="11" font-weight="600" fill="#475569" stroke="#eef2e6" stroke-width="3" paint-order="stroke">${name}</text>`);
+    });
+    svgVec.innerHTML = parts.join('');
+  }
+
+  function drawBordersOverlay() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgBorders.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    if (!state.showBorders) { svgBorders.innerHTML = ''; return; }
+    const parts = [];
+    VEC_BORDERS.forEach(b => {
+      const pts = polyAttr(b);
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="5" stroke-opacity="0.88" stroke-linejoin="round" stroke-linecap="round"/>`);
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#be123c" stroke-width="2.6" stroke-dasharray="8,5" stroke-linejoin="round" stroke-linecap="round"/>`);
+    });
+    VEC_COUNTRIES.forEach(([la, lo, label]) => {
+      const [sx, sy] = toScreen(la, lo);
+      if (sx < -30 || sx > w + 30 || sy < -20 || sy > h + 20) return;
+      const bw = label.length * 6.8 + 16;
+      const bx = sx - bw / 2, by = sy - 10;
+      parts.push(`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="20" rx="10" fill="rgba(255,255,255,0.88)" stroke="#be123c" stroke-width="1.2"/>`);
+      parts.push(`<text x="${sx.toFixed(1)}" y="${(sy + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#881337">${label}</text>`);
+    });
+    svgBorders.innerHTML = parts.join('');
+  }
+
+  function drawTiles() {
+    const prov = TILE_PROVIDERS[state.provider];
+    attribEl.textContent = prov.label;
+    tilesEl.innerHTML = '';
+    if (!prov.url) return;
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const z = Math.round(state.zoom);
+    const maxTile = Math.pow(2, z);
+    const c = project(state.lat, state.lon, z);
+    const x0 = Math.floor((c[0] - w / 2) / 256) - 0;
+    const x1 = Math.floor((c[0] + w / 2) / 256) + 0;
+    const y0 = Math.floor((c[1] - h / 2) / 256) - 0;
+    const y1 = Math.floor((c[1] + h / 2) / 256) + 0;
+    const frag = document.createDocumentFragment();
+    for (let tx = x0; tx <= x1; tx++) {
+      for (let ty = y0; ty <= y1; ty++) {
+        if (ty < 0 || ty >= maxTile) continue;
+        const wtx = ((tx % maxTile) + maxTile) % maxTile;
+        const url = prov.url(z, wtx, ty);
+        const img = document.createElement('img');
+        img.alt = '';
+        img.style.left = Math.round(w / 2 + tx * 256 - c[0]) + 'px';
+        img.style.top = Math.round(h / 2 + ty * 256 - c[1]) + 'px';
+        img.onerror = () => { img.remove(); };
+        img.src = url;
+        frag.appendChild(img);
+      }
+    }
+    tilesEl.appendChild(frag);
+  }
+
+  function drawRoutes() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgRoutes.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svgRoutes.innerHTML = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    state.routes.forEach(r => {
+      const pts = polyAttr(r.coords);
+      // White halo for crispness
+      const halo = document.createElementNS(ns, 'polyline');
+      halo.setAttribute('points', pts);
+      halo.setAttribute('fill', 'none');
+      halo.setAttribute('stroke', '#ffffff');
+      halo.setAttribute('stroke-opacity', '0.75');
+      halo.setAttribute('stroke-width', (r.weight || 4) + 3);
+      halo.setAttribute('stroke-linejoin', 'round');
+      halo.setAttribute('stroke-linecap', 'round');
+      svgRoutes.appendChild(halo);
+
+      const line = document.createElementNS(ns, 'polyline');
+      line.setAttribute('points', pts);
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', r.color);
+      line.setAttribute('stroke-opacity', r.opacity ?? 0.88);
+      line.setAttribute('stroke-width', r.weight || 4);
+      line.setAttribute('stroke-linejoin', 'round');
+      line.setAttribute('stroke-linecap', 'round');
+      if (r.dash) line.setAttribute('stroke-dasharray', r.dash);
+      svgRoutes.appendChild(line);
+
+      if (r.tooltip || r.onClick) {
+        const hit = document.createElementNS(ns, 'polyline');
+        hit.setAttribute('points', pts);
+        hit.setAttribute('fill', 'none');
+        hit.setAttribute('stroke', 'transparent');
+        hit.setAttribute('stroke-width', '14');
+        hit.setAttribute('class', 'hit');
+        hit.addEventListener('pointermove', ev => {
+          if (!r.tooltip) return;
+          const rect = el.getBoundingClientRect();
+          tipEl.textContent = r.tooltip;
+          tipEl.style.display = 'block';
+          tipEl.style.left = Math.min(rect.width - 260, Math.max(8, ev.clientX - rect.left + 12)) + 'px';
+          tipEl.style.top = Math.max(8, ev.clientY - rect.top - 30) + 'px';
+        });
+        hit.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
+        if (r.onClick) {
+          hit.addEventListener('click', ev => {
+            if (justDragged) return;
+            ev.stopPropagation();
+            r.onClick();
+          });
+        }
+        svgRoutes.appendChild(hit);
+      }
+    });
+  }
+
+  function positionPopup() {
+    if (!popupEl.classList.contains('open') || !activePopupCoord) return;
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const [sx, sy] = toScreen(activePopupCoord[0], activePopupCoord[1]);
+    const pw = Math.min(300, w - 24);
+    const left = Math.max(12, Math.min(w - pw - 12, sx - pw / 2));
+    const ph = popupEl.offsetHeight || 190;
+    let top = sy - ph - 38;
+    if (top < 12) top = Math.min(h - ph - 12, sy + 10);
+    popupEl.style.left = Math.round(left) + 'px';
+    popupEl.style.top = Math.round(Math.max(12, top)) + 'px';
+  }
+
+  function drawMarkers() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    markersEl.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    state.markers.forEach(m => {
+      const [sx, sy] = toScreen(m.lat, m.lon);
+      if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mk-btn';
+      btn.style.left = sx.toFixed(1) + 'px';
+      btn.style.top = sy.toFixed(1) + 'px';
+      btn.title = m.title || m.name || '';
+      btn.innerHTML = m.html;
+      btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (m.onClick) m.onClick();
+        else if (m.popupHtml) api.openPopup(m.id, [m.lat, m.lon], m.popupHtml);
+      });
+      frag.appendChild(btn);
+    });
+    markersEl.appendChild(frag);
+    positionPopup();
+  }
+
+  function draw() {
+    drawVector();
+    drawTiles();
+    drawBordersOverlay();
+    drawRoutes();
+    drawMarkers();
+  }
+
+  const api = {
+    setData(routes, markers, skipDraw) {
+      state.routes = routes;
+      state.markers = markers;
+      if (!skipDraw) draw();
+    },
+    setProvider(p) {
+      state.provider = TILE_PROVIDERS[p] ? p : 'esri';
+      drawTiles();
+    },
+    setBorders(show) {
+      state.showBorders = !!show;
+      drawBordersOverlay();
+    },
+    setView(lat, lon, zoom) {
+      state.lat = lat; state.lon = lon;
+      state.zoom = Math.max(4, Math.min(16, Math.round(zoom)));
+      draw();
+    },
+    fitBounds(coords, pad) {
+      if (!coords || !coords.length) return;
+      const w = el.clientWidth || 800, h = el.clientHeight || 520;
+      const p = pad || 40;
+      let minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
+      coords.forEach(([la, lo]) => {
+        if (la < minLa) minLa = la; if (la > maxLa) maxLa = la;
+        if (lo < minLo) minLo = lo; if (lo > maxLo) maxLo = lo;
+      });
+      const cLat = (minLa + maxLa) / 2, cLon = (minLo + maxLo) / 2;
+      let bestZ = 5;
+      for (let z = 14; z >= 4; z--) {
+        const a = project(maxLa, minLo, z);
+        const b = project(minLa, maxLo, z);
+        if (Math.abs(b[0] - a[0]) <= Math.max(120, w - 2 * p) && Math.abs(b[1] - a[1]) <= Math.max(120, h - 2 * p)) {
+          bestZ = z; break;
+        }
+      }
+      state.lat = cLat; state.lon = cLon; state.zoom = bestZ;
+      draw();
+    },
+    openPopup(id, coord, html) {
+      state.openId = id;
+      activePopupCoord = coord;
+      popBody.innerHTML = html;
+      popupEl.classList.add('open');
+      positionPopup();
+    },
+    closePopup() {
+      state.openId = null;
+      activePopupCoord = null;
+      popupEl.classList.remove('open');
+    },
+    destroy() {
+      window.removeEventListener('resize', draw);
+    }
+  };
+
+  popupEl.querySelector('.pop-close').addEventListener('click', () => api.closePopup());
+  popupEl.addEventListener('pointerdown', e => e.stopPropagation());
+  popupEl.addEventListener('click', e => e.stopPropagation());
+  el.querySelectorAll('.map-zoom button').forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      const nz = Math.max(4, Math.min(16, state.zoom + parseInt(b.dataset.z, 10)));
+      if (nz !== state.zoom) { state.zoom = nz; draw(); }
+    });
+  });
+  el.addEventListener('pointerdown', e => {
+    if (e.target.closest('.map-zoom') || e.target.closest('.map-popup') || e.target.closest('.mk-btn')) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const c = project(state.lat, state.lon, state.zoom);
+    dragStart = { x: e.clientX, y: e.clientY, cx: c[0], cy: c[1], pointerId: e.pointerId, moved: false };
+    dragging = false;
+  });
+  el.addEventListener('pointermove', e => {
+    if (!dragStart) return;
+    const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+    if (!dragStart.moved) {
+      if (Math.hypot(dx, dy) <= 4) return;
+      dragStart.moved = true;
+      dragging = true;
+      el.classList.add('dragging');
+      try { el.setPointerCapture(dragStart.pointerId); } catch (_) {}
+    }
+    const np = unproject(dragStart.cx - dx, dragStart.cy - dy, state.zoom);
+    state.lat = Math.max(36, Math.min(56, np[0]));
+    state.lon = Math.max(5, Math.min(25, np[1]));
+    draw();
+  });
+  const endDrag = () => {
+    if (dragStart && dragStart.moved) {
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 60);
+    }
+    dragging = false;
+    dragStart = null;
+    el.classList.remove('dragging');
+  };
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    const nz = Math.max(4, Math.min(16, state.zoom + (e.deltaY < 0 ? 1 : -1)));
+    if (nz !== state.zoom) { state.zoom = nz; draw(); }
+  }, { passive: false });
+  el.addEventListener('click', () => { if (!justDragged) api.closePopup(); });
+  window.addEventListener('resize', draw);
+  return api;
+}
+
+
+function escHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function xmlEsc(s) {
+  return String(s || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+}
+
+function mountVariantView(root, DATA, opts) {
+  const syncHash = !(opts && opts.noHash);
+  const mapEl = root.querySelector('.map-canvas');
+  const mapSec = root.querySelector('.map-card');
+  const status = root.querySelector('.status-text');
+  const map = createMercatorMap(mapEl, { provider: 'esri' });
+
+  function openTab(tabId) {
+    root.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+      const on = btn.dataset.tab === tabId;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    root.querySelectorAll('.tabpanel').forEach(panel => {
+      panel.hidden = panel.dataset.panel !== tabId;
+    });
+    if (syncHash) {
+      try { history.replaceState(null, '', '#' + tabId); } catch (e) {}
+    }
+  }
+  root.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+    btn.addEventListener('click', () => openTab(btn.dataset.tab));
+  });
+  if (syncHash) {
+    const h = location.hash.replace('#', '');
+    if (h) {
+      const direct = root.querySelector('.tabpanel[data-panel="' + h + '"]');
+      if (direct) openTab(h);
+    }
+  }
+
+  function pinHtml(m) {
+    const sm = (m.cat === 'praha' || m.cat === 'priroda' || m.cat === 'more') ? ' pin-sm' : '';
+    return `<div class="pin${sm}" style="background:${m.color}"><span>${m.emoji}</span></div>`;
+  }
+  function makePopupHtml(m) {
+    const metaParts = [];
+    if (m.place) metaParts.push(m.place);
+    if (m.price) metaParts.push(m.price);
+    if (m.age) metaParts.push(m.age);
+    const links = [];
+    if (m.booking) links.push(`<a class="bk" href="${escHtml(m.booking)}" target="_blank" rel="noopener">Booking 2027</a>`);
+    if (m.url) links.push(`<a href="${escHtml(m.url)}" target="_blank" rel="noopener">${escHtml(m.urlLabel || 'Web')}</a>`);
+    links.push(`<a href="${escHtml(m.mapycz)}" target="_blank" rel="noopener">Mapy.cz</a>`);
+    links.push(`<a href="${escHtml(m.gmaps)}" target="_blank" rel="noopener">Google Maps</a>`);
+    const days = (m.cat === 'z1' || m.cat === 'z2' || m.cat === 'praha') ? '' : `<div class="pop-meta">🗓️ ${m.days.map(d => 'Den ' + d).join(', ')}</div>`;
+    const thumbHtml = m.thumb ? `<img class="pop-thumb" src="${escHtml(m.thumb)}" alt="${escHtml(m.name)}">` : '';
+    return `
+      ${thumbHtml}
+      <span class="pop-cat" style="background:${m.color}">${m.emoji} ${escHtml(m.catLabel)}</span>
+      <div class="pop-title">${escHtml(m.name)}</div>
+      ${metaParts.length ? `<div class="pop-meta">${escHtml(metaParts.join(' · '))}</div>` : ''}
+      ${days}
+      <div class="pop-desc">${escHtml(m.desc)}</div>
+      <div class="pop-links">${links.join('')}</div>`;
+  }
+
+  const markerById = {};
+  DATA.markers.forEach(m => { markerById[m.id] = m; });
+
+  let activeCat = 'all';
+  let activeDay = 'all';
+
+  function render(fitMode) {
+    const routesToShow = [];
+    const markersToShow = [];
+    const boundsPts = [];
+
+    DATA.routes.forEach(r => {
+      const show = activeDay === 'all' ? !r.longTrip || fitMode === 'prague' : r.day === activeDay;
+      if (!show) return;
+      routesToShow.push({
+        coords: r.coords,
+        color: r.color,
+        weight: activeDay === 'all' ? (r.longTrip ? 3 : 3.5) : 5,
+        opacity: activeDay === 'all' ? (r.longTrip ? 0.72 : 0.8) : 0.95,
+        dash: r.longTrip ? '8,7' : null,
+        tooltip: `Den ${r.day} (${r.date}): ${r.title} · ${r.km} km · ~${r.dur}`
+      });
+      if (activeDay !== 'all' || fitMode === 'prague') r.coords.forEach(c => boundsPts.push(c));
+    });
+
+    DATA.markers.forEach(m => {
+      const catOk = activeCat === 'all' ||
+        (activeCat === 'accom' && (m.cat === 'z1' || m.cat === 'z2')) ||
+        m.cat === activeCat;
+      const dayOk = activeDay === 'all' || m.days.includes(activeDay);
+      if (activeDay === 'all' && m.cat === 'praha' && fitMode !== 'prague') return;
+      if (catOk && dayOk) {
+        markersToShow.push({
+          id: m.id, lat: m.lat, lon: m.lon, title: m.name,
+          html: pinHtml(m), popupHtml: makePopupHtml(m)
+        });
+        if (activeDay !== 'all' || fitMode === 'prague' || m.cat !== 'praha') boundsPts.push([m.lat, m.lon]);
+      }
+    });
+
+    map.setData(routesToShow, markersToShow, fitMode === 'prague' || fitMode === 'region' || fitMode === 'day');
+
+    if (fitMode === 'prague') {
+      map.fitBounds(boundsPts, 38);
+      status.textContent = 'Zobrazena celá trasa z Prahy a zpět (čárkovaně dálkové přesuny).';
+    } else if (fitMode === 'region') {
+      const regPts = DATA.markers.filter(m => m.cat !== 'praha').map(m => [m.lat, m.lon]);
+      map.fitBounds(regPts, 48);
+      status.textContent = `Zobrazen region (${markersToShow.length} bodů). Klikni na špendlík pro odkazy.`;
+    } else if (fitMode === 'day') {
+      const rd = DATA.routes.find(r => r.day === activeDay);
+      if (boundsPts.length) map.fitBounds(boundsPts, 56);
+      if (rd) status.textContent = `Den ${rd.day} (${rd.date}): ${rd.title} — ${rd.km} km · ~${rd.dur} (${markersToShow.length} bodů).`;
+    } else {
+      status.textContent = `Filtr: zobrazeno ${markersToShow.length} bodů.`;
+    }
+  }
+
+  root.querySelectorAll('[data-prov]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      root.querySelectorAll('[data-prov]').forEach(b => b.classList.toggle('active', b === btn));
+      map.setProvider(btn.dataset.prov);
+    });
+  });
+  let bordersOn = true;
+  root.querySelector('.btn-borders').addEventListener('click', e => {
+    bordersOn = !bordersOn;
+    e.currentTarget.classList.toggle('active', bordersOn);
+    map.setBorders(bordersOn);
+  });
+
+  root.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b === btn));
+      render(null);
+    });
+  });
+  root.querySelectorAll('[data-day]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeDay = btn.dataset.day === 'all' ? 'all' : parseInt(btn.dataset.day, 10);
+      root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b === btn));
+      render(activeDay === 'all' ? 'region' : 'day');
+    });
+  });
+  root.querySelector('.btn-region').addEventListener('click', () => {
+    activeDay = 'all';
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    map.closePopup();
+    render('region');
+  });
+  root.querySelector('.btn-prague').addEventListener('click', () => {
+    activeDay = 'all'; activeCat = 'all';
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+    map.closePopup();
+    render('prague');
+  });
+
+  function focusMarker(id) {
+    const m = markerById[id];
+    if (!m) return;
+    activeCat = 'all'; activeDay = 'all';
+    root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    render(null);
+    mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      map.setView(m.lat, m.lon, 11);
+      map.openPopup(m.id, [m.lat, m.lon], makePopupHtml(m));
+    }, 240);
+  }
+  root.querySelectorAll('[data-focus]').forEach(el => el.addEventListener('click', () => focusMarker(el.dataset.focus)));
+  root.querySelectorAll('[data-day-btn]').forEach(el => {
+    el.addEventListener('click', () => {
+      const d = parseInt(el.dataset.dayBtn, 10);
+      activeDay = d; activeCat = 'all';
+      root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+      root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.day, 10) === d));
+      mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => render('day'), 180);
+    });
+  });
+
+  root.querySelector('.btn-kml').addEventListener('click', () => {
+    const parts = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>',
+      `<name>${xmlEsc(DATA.title)}</name>`,
+      '<Folder><name>Ubytování a místa</name>',
+    ];
+    DATA.markers.forEach(m => {
+      const desc = [m.catLabel, m.place, m.price, m.age, m.desc, m.booking ? 'Booking: ' + m.booking : '', m.url ? 'Web: ' + m.url : ''].filter(Boolean).join('\n');
+      parts.push(`<Placemark><name>${xmlEsc(m.emoji + ' ' + m.name)}</name><description>${xmlEsc(desc)}</description><Point><coordinates>${m.lon},${m.lat},0</coordinates></Point></Placemark>`);
+    });
+    parts.push('</Folder><Folder><name>Trasy autem</name>');
+    DATA.routes.forEach(r => {
+      const coordText = r.coords.map(c => `${c[1]},${c[0]},0`).join(' ');
+      parts.push(`<Placemark><name>${xmlEsc('Den ' + r.day + ' (' + r.date + '): ' + r.title + ' - ' + r.km + ' km')}</name><description>${xmlEsc(r.plan)}</description><LineString><tessellate>1</tessellate><coordinates>${coordText}</coordinates></LineString></Placemark>`);
+    });
+    parts.push('</Folder></Document></kml>');
+    const blob = new Blob([parts.join('\n')], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = DATA.fileSlug + '.kml';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
+  render('region');
+  return () => map.destroy();
+}
+
+const DATA = {"variantId":"v4","fileSlug":"varianta-4-istrie-kamenjak","title":"Varianta 4: Zelené vnitrozemí Istrie (Pazin / Buzet / Učka) + Kamenjak & Pula (HR)","markers":[{"id":"praha","cat":"praha","emoji":"🇨🇿","color":"#1f2933","catLabel":"Praha (start / cíl)","name":"Praha (start a cíl)","place":"Česko","lat":50.0755,"lon":14.4378,"days":[1,10],"price":"","age":"","desc":"Odjezd v neděli 18. 7. 2027, návrat v úterý 27. 7. 2027.","gmaps":"https://www.google.com/maps/search/?api=1&query=50.07550,14.43780","mapycz":"https://mapy.cz/zakladni?x=14.43780&y=50.07550&z=14&source=coor&id=14.43780,50.07550","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v4-z1-1","cat":"z1","emoji":"🏠","color":"#0b6e4f","catLabel":"Ubytování Z1 (6 nocí)","name":"Holiday house with a swimming pool Buzet (ID 22842)","place":"Buzet","lat":45.4086,"lon":13.9661,"days":[1,2,3,4,5,6,7],"price":"~160–210 €/noc celkem","age":"","desc":"4 ložnice a 3 koupelny pohodlně pro 8 osob, soukromý bazén, terasa a plná kuchyň. Blízko Stezky 7 vodopádů i pohoří Učka.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.40860,13.96610","mapycz":"https://mapy.cz/zakladni?x=13.96610&y=45.40860&z=14&source=coor&id=13.96610,45.40860","booking":"https://www.booking.com/searchresults.html?ss=Holiday+house+with+a+swimming+pool+Buzet+22842&checkin=2027-07-18&checkout=2027-07-24&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v4-z1-2","cat":"z1","emoji":"🏠","color":"#0b6e4f","catLabel":"Ubytování Z1 (6 nocí)","name":"Vila Mira","place":"Gračišće","lat":45.2208,"lon":14.0067,"days":[1,2,3,4,5,6,7],"price":"~165–215 €/noc celkem","age":"","desc":"Prostorný dům v tichých kopcích střední Istrie s bazénem, výhledem do údolí, saunou a sluneční terasou.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.22080,14.00670","mapycz":"https://mapy.cz/zakladni?x=14.00670&y=45.22080&z=14&source=coor&id=14.00670,45.22080","booking":"https://www.booking.com/searchresults.html?ss=Vila+Mira+Gracisce&checkin=2027-07-18&checkout=2027-07-24&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v4-z1-3","cat":"z1","emoji":"🏠","color":"#0b6e4f","catLabel":"Ubytování Z1 (6 nocí)","name":"Kamenné venkovské vily u Pazinu / Žminje","place":"Frankovići / okolí Pazinu","lat":45.2439,"lon":13.9142,"days":[1,2,3,4,5,6,7],"price":"~160–210 €/noc celkem","age":"","desc":"Soukromé kamenné domy pro 8 osob se zahradou, bazénem a grilem uprostřed Istrie (~30–40 min jak na mys Kamenjak, tak pod Učku). Vyhnout se drahému pobřeží Rovinj / Poreč.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.24390,13.91420","mapycz":"https://mapy.cz/zakladni?x=13.91420&y=45.24390&z=14&source=coor&id=13.91420,45.24390","booking":"https://www.booking.com/searchresults.html?ss=Villa+Frankovici+Pazin+swimming+pool&checkin=2027-07-18&checkout=2027-07-24&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v4-z2-1","cat":"z2","emoji":"☕","color":"#7c3aed","catLabel":"Ubytování Z2 (3 noci, snídaně)","name":"Agroturism Stara Štala","place":"Borut (u Pazinu / Cerovlje)","lat":45.2914,"lon":14.0511,"days":[7,8,9,10],"price":"~195–245 €/noc celkem","age":"","desc":"Tradiční kamenný statek v přírodě, bohatá domácí snídaně v kamenné konobě z bio surovin, malá farma a turistické trasy hned od domu.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.29140,14.05110","mapycz":"https://mapy.cz/zakladni?x=14.05110&y=45.29140&z=14&source=coor&id=14.05110,45.29140","booking":"https://www.booking.com/searchresults.html?ss=Agroturism+Stara+Stala+Borut&checkin=2027-07-24&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v4-z2-2","cat":"z2","emoji":"☕","color":"#7c3aed","catLabel":"Ubytování Z2 (3 noci, snídaně)","name":"Apartments / B&B Pruga","place":"Lovrinići (u Pazinu)","lat":45.2094,"lon":13.9022,"days":[7,8,9,10],"price":"~200–255 €/noc celkem","age":"","desc":"Zrekonstruovaný kamenný dům v tiché přírodě s infinity bazénem nad lesy a vyhlášenou bufetovou snídaní pod pergolou (domácí koláče, džemy, ovčí sýry, med).","gmaps":"https://www.google.com/maps/search/?api=1&query=45.20940,13.90220","mapycz":"https://mapy.cz/zakladni?x=13.90220&y=45.20940&z=14&source=coor&id=13.90220,45.20940","booking":"https://www.booking.com/searchresults.html?ss=B%26B+Pruga+Lovrinici+Pazin&checkin=2027-07-24&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"v4-z2-3","cat":"z2","emoji":"☕","color":"#7c3aed","catLabel":"Ubytování Z2 (3 noci, snídaně)","name":"Agroturizam Pod čeripnjon","place":"Sveti Petar u Šumi / Cerovlje","lat":45.1828,"lon":13.8647,"days":[7,8,9,10],"price":"~195–245 €/noc celkem","age":"","desc":"Autentické venkovské hospodářství s domácí snídaní a tradiční istrijskou kuchyní pod pekou (čeripnja).","gmaps":"https://www.google.com/maps/search/?api=1&query=45.18280,13.86470","mapycz":"https://mapy.cz/zakladni?x=13.86470&y=45.18280&z=14&source=coor&id=13.86470,45.18280","booking":"https://www.booking.com/searchresults.html?ss=Agroturizam+Pod+ceripnjon&checkin=2027-07-24&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":"https://www.central-istria.com/","urlLabel":"central-istria.com","thumb":null},{"id":"v4-p-motovun","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Opevněný Motovun & cyklostezka Parenzana","place":"","lat":45.3367,"lon":13.8286,"days":[1,6],"price":"Zdarma / kola dle půjčovny","age":"Bez omezení","desc":"Ikonické kopcové opevněné město + bývalá úzkokolejka Parenzana přes staré tunely a viadukty směrem ke Grožnjanu.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.33670,13.82860","mapycz":"https://mapy.cz/zakladni?x=13.82860&y=45.33670&z=14&source=coor&id=13.82860,45.33670","booking":null,"url":null,"urlLabel":null,"thumb":"img/v4-p-motovun.jpg"},{"id":"v4-p-ucka","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"PP Učka (Vojak 1 401 m) & soutěska Vela Draga","place":"","lat":45.2842,"lon":14.2028,"days":[2],"price":"Zdarma","age":"Bez omezení","desc":"Nejvyšší vrchol Istrie s 360° výhledem na Alpy i ostrovy + dramatické skalní věže soutěsky Vela Draga.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.28420,14.20280","mapycz":"https://mapy.cz/zakladni?x=14.20280&y=45.28420&z=14&source=coor&id=14.20280,45.28420","booking":null,"url":null,"urlLabel":null,"thumb":"img/v4-p-ucka.jpg"},{"id":"v4-p-kozljak","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Zřícenina hradu Kožljak","place":"","lat":45.1744,"lon":14.1706,"days":[2],"price":"Zdarma","age":"Bez omezení","desc":"Kamenný hrad na strmé skále přímo pod masivem Učky.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.17440,14.17060","mapycz":"https://mapy.cz/zakladni?x=14.17060&y=45.17440&z=14&source=coor&id=14.17060,45.17440","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v4-p-buzet7","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Stezka 7 vodopádů u Buzetu","place":"","lat":45.4119,"lon":13.9722,"days":[3],"price":"Zdarma","age":"Bez omezení","desc":"Chladná zalesněná soutěska s tůněmi a sedmi vodopády — ideální letní túra.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.41190,13.97220","mapycz":"https://mapy.cz/zakladni?x=13.97220&y=45.41190&z=14&source=coor&id=13.97220,45.41190","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v4-p-hum","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Hum & Roč (nejmenší město světa)","place":"","lat":45.3494,"lon":14.0497,"days":[3],"price":"Zdarma","age":"Bez omezení","desc":"Opevněné středověké městečko v kopcích nad údolím řeky Mirny.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.34940,14.04970","mapycz":"https://mapy.cz/zakladni?x=14.04970&y=45.34940&z=14&source=coor&id=14.04970,45.34940","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v4-p-kamenjak","cat":"adrenalin","emoji":"🌊","color":"#2563eb","catLabel":"Canyoning / Kajaky / Zipline","name":"Mořské kajaky do jeskyní (mys Kamenjak) & bunkry","place":"","lat":44.7731,"lon":13.9125,"days":[4],"price":"~60–72 €/os.","age":"OK od 4–7 let","desc":"Pádlování pod útesy, vplutí do mořských jeskyní, skoky ze skal a šnorchlování (např. Feelfree Adventure / Jistra) + bunkry 2. sv. války na mysu Kamenjak.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.77310,13.91250","mapycz":"https://mapy.cz/zakladni?x=13.91250&y=44.77310&z=14&source=coor&id=13.91250,44.77310","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v4-p-pazin","cat":"adrenalin","emoji":"🌊","color":"#2563eb","catLabel":"Canyoning / Kajaky / Zipline","name":"Hrad Pazin & Zipline Pazinska jama","place":"","lat":45.2403,"lon":13.9308,"days":[5],"price":"24 €/os. (zipline)","age":"Do 16 let se souhlasem rodičů","desc":"Dramatický hrad přímo na hraně propasti a přelet na zipline nad ~130 m hlubokou Pazinskou jámou.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.24030,13.93080","mapycz":"https://mapy.cz/zakladni?x=13.93080&y=45.24030&z=14&source=coor&id=13.93080,45.24030","booking":null,"url":"https://www.central-istria.com/","urlLabel":"Oficiální web","thumb":"img/v4-p-pazin.jpg"},{"id":"v4-p-dvigrad","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Opuštěné středověké město Dvigrad","place":"","lat":45.1256,"lon":13.8125,"days":[5],"price":"Zdarma","age":"Bez omezení","desc":"Rozsáhlé tajemné ruiny opuštěného opevněného města s hradbami a věžemi.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.12560,13.81250","mapycz":"https://mapy.cz/zakladni?x=13.81250&y=45.12560&z=14&source=coor&id=13.81250,45.12560","booking":null,"url":null,"urlLabel":null,"thumb":"img/v4-p-dvigrad.jpg"},{"id":"v4-p-rabac","cat":"more","emoji":"🏖️","color":"#0891b2","catLabel":"Moře & zátoky","name":"Východní pobřeží: Rabac / Brseč","place":"","lat":45.0789,"lon":14.1558,"days":[5],"price":"Zdarma","age":"Bez omezení","desc":"Klidnější oblázkové zátoky na východní straně Istrie s čistou vodou.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.07890,14.15580","mapycz":"https://mapy.cz/zakladni?x=14.15580&y=45.07890&z=14&source=coor&id=14.15580,45.07890","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v4-p-grimani","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Hrad Morosini-Grimani (Svetvinčenat)","place":"","lat":45.0886,"lon":13.8825,"days":[7],"price":"Standardní vstupné","age":"Bez omezení","desc":"Skvěle zachovalý renesanční hrad s věží a interaktivním centrem uprostřed Istrie.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.08860,13.88250","mapycz":"https://mapy.cz/zakladni?x=13.88250&y=45.08860&z=14&source=coor&id=13.88250,45.08860","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v4-p-pula","cat":"ww2","emoji":"🪖","color":"#a12622","catLabel":"2. světová válka","name":"Pula: podzemní kryty Zerostrasse + Kaštel + Amfiteátr","place":"","lat":44.8703,"lon":13.8453,"days":[8],"price":"8 € dosp. / 3 € (5–16 let)","age":"Bez omezení","desc":"Rozsáhlé podzemní tunely využívané jako protiletecké kryty za 2. sv. války (stálých 14–18 °C), výtahem přímo nahoru na pevnost Kaštel + nedaleký římský amfiteátr.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.87030,13.84530","mapycz":"https://mapy.cz/zakladni?x=13.84530&y=44.87030&z=14&source=coor&id=13.84530,44.87030","booking":null,"url":null,"urlLabel":null,"thumb":"img/v4-p-pula.jpg"},{"id":"v4-p-puntachristo","cat":"ww2","emoji":"🪖","color":"#a12622","catLabel":"2. světová válka","name":"Fort Punta Christo (pobřežní pevnost)","place":"","lat":44.8928,"lon":13.7975,"days":[8],"price":"Zdarma / akce dle webu","age":"Bez omezení","desc":"Mohutná pobřežní pevnost u Puly využívaná v obou světových válkách a koupání mimo hlavní městské pláže.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.89280,13.79750","mapycz":"https://mapy.cz/zakladni?x=13.79750&y=44.89280&z=14&source=coor&id=13.79750,44.89280","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"v4-p-brijuni","cat":"more","emoji":"🏖️","color":"#0891b2","catLabel":"Moře & zátoky","name":"NP Brijuni (výlet lodí & kola)","place":"","lat":44.9167,"lon":13.7667,"days":[9],"price":"Dle sezónního ceníku","age":"Bez omezení","desc":"Souostroví bez aut — projížďka na kolech mezi římskými vilami, zátokami a dinosauřími stopami.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.91670,13.76670","mapycz":"https://mapy.cz/zakladni?x=13.76670&y=44.91670&z=14&source=coor&id=13.76670,44.91670","booking":null,"url":null,"urlLabel":null,"thumb":"img/v4-p-brijuni.jpg"}],"routes":[{"day":1,"date":"Ne 18. 7.","title":"Příjezd do střední Istrie","plan":"Příjezd z Prahy (~7,5–8,5 h po dálnici v EU), ubytování v kopcích, podvečerní Motovun nebo Gračišće.","color":"#1f2933","km":825.7,"min":561,"dur":"9 h 21 min","fallback":false,"coords":[[50.0755,14.43775],[49.90392,14.71518],[49.65459,14.63291],[49.31135,14.73891],[48.84088,14.42723],[48.36207,14.48113],[48.32332,14.29643],[48.22103,14.29744],[48.02243,13.96049],[47.95319,13.53024],[47.83736,13.42381],[47.85605,13.12532],[47.77583,12.97878],[47.72477,13.09494],[47.44164,13.22046],[47.41806,13.38685],[47.18757,13.43277],[47.09455,13.6089],[46.96207,13.6208],[46.8223,13.48674],[46.68622,13.65832],[46.5904,13.98239],[46.45137,13.99256],[46.17957,14.4852],[46.0306,14.44545],[45.93415,14.27161],[45.80976,14.28396],[45.75784,14.05474],[45.58393,13.92649],[45.4511,13.61831],[45.21401,13.72204],[45.24349,13.91534]],"longTrip":true,"poiIds":["v4-p-motovun"]},{"day":2,"date":"Po 19. 7.","title":"PP Učka, Vela Draga & hrad Kožljak","plan":"Výstup na Vojak (1 401 m, 360° výhled) + skalní soutěska Vela Draga + zřícenina Kožljak.","color":"#0b6e4f","km":111.1,"min":172,"dur":"2 h 52 min","fallback":false,"coords":[[45.24349,13.91534],[45.24429,13.92011],[45.24182,13.91911],[45.24001,13.91156],[45.23503,13.92081],[45.22773,13.91214],[45.22692,13.92216],[45.23319,13.93608],[45.23356,13.94634],[45.24266,13.95392],[45.2452,13.97735],[45.25335,13.98607],[45.26242,14.00607],[45.26717,14.0128],[45.28068,14.02171],[45.30245,14.05279],[45.30513,14.06091],[45.31324,14.06706],[45.3188,14.07503],[45.33069,14.07426],[45.33698,14.07867],[45.34257,14.07914],[45.34961,14.087],[45.35037,14.0984],[45.34616,14.10729],[45.34525,14.11469],[45.34102,14.11992],[45.33947,14.12622],[45.33235,14.13415],[45.33101,14.14233],[45.32485,14.15181],[45.31938,14.17388],[45.31302,14.18107],[45.31316,14.18897],[45.30657,14.19526],[45.3042,14.1935],[45.3033,14.19895],[45.30691,14.20479],[45.30689,14.2122],[45.29752,14.21133],[45.30134,14.20992],[45.30271,14.20605],[45.29365,14.2088],[45.28719,14.20678],[45.29031,14.2032],[45.2862,14.20259],[45.29031,14.2032],[45.28719,14.20678],[45.29365,14.2088],[45.30271,14.20605],[45.30134,14.20992],[45.29752,14.21133],[45.30668,14.21256],[45.30691,14.20479],[45.3033,14.19895],[45.304,14.19414],[45.30997,14.19338],[45.31335,14.18839],[45.31307,14.18096],[45.31938,14.17388],[45.32271,14.14849],[45.32629,14.14105],[45.3253,14.13751],[45.31774,14.13967],[45.31151,14.13406],[45.2976,14.1355],[45.29515,14.12507],[45.29178,14.12221],[45.28308,14.12314],[45.27774,14.12916],[45.27213,14.12691],[45.25866,14.12871],[45.24678,14.14311],[45.24038,14.14557],[45.2136,14.14583],[45.20685,14.14134],[45.20334,14.13506],[45.1896,14.13323],[45.17818,14.15111],[45.16527,14.1498],[45.15635,14.16033],[45.15688,14.16586],[45.17272,14.17357],[45.15688,14.16586],[45.15652,14.16065],[45.17553,14.13662],[45.18482,14.10691],[45.188,14.1006],[45.19168,14.09984],[45.19255,14.09135],[45.18926,14.08671],[45.18728,14.07832],[45.19297,14.07807],[45.19341,14.07258],[45.19735,14.06762],[45.19961,14.06008],[45.20105,14.03934],[45.21189,14.02234],[45.21173,14.01143],[45.21648,14.00727],[45.2206,14.00874],[45.22265,14.00552],[45.22026,13.99435],[45.22104,13.98707],[45.21607,13.96794],[45.22015,13.95917],[45.22697,13.95633],[45.2278,13.94804],[45.23358,13.94829],[45.23926,13.93952],[45.23699,13.93501],[45.24182,13.91911],[45.24429,13.92011],[45.24349,13.91534]],"longTrip":false,"poiIds":["v4-p-ucka","v4-p-kozljak"]},{"day":3,"date":"Út 20. 7.","title":"Stezka 7 vodopádů & Hum","plan":"Chladná soutěska 7 vodopádů u Buzetu (tůně, stín lesa) + nejmenší město světa Hum / Roč.","color":"#2563eb","km":91.5,"min":105,"dur":"1 h 45 min","fallback":false,"coords":[[45.24349,13.91534],[45.24429,13.92011],[45.24182,13.91911],[45.24001,13.91156],[45.23503,13.92081],[45.22773,13.91214],[45.22667,13.9201],[45.23319,13.93608],[45.23356,13.94634],[45.24266,13.95392],[45.24587,13.97876],[45.25335,13.98607],[45.25535,13.99337],[45.26628,14.01189],[45.28089,14.022],[45.30245,14.05279],[45.30549,14.06137],[45.31324,14.06706],[45.31935,14.07542],[45.33037,14.07415],[45.33698,14.07867],[45.34212,14.07887],[45.34871,14.08479],[45.35046,14.09783],[45.34507,14.11054],[45.35677,14.10317],[45.36964,14.08173],[45.3835,14.0717],[45.38923,14.06208],[45.39103,14.04692],[45.40006,14.02609],[45.4029,14.01166],[45.40062,14.00697],[45.40052,14.00059],[45.39525,13.99402],[45.41204,13.97121],[45.41327,13.97035],[45.40722,13.97576],[45.40597,13.98047],[45.39525,13.99402],[45.40052,14.00059],[45.40062,14.00697],[45.4029,14.01166],[45.40006,14.02609],[45.39282,14.04379],[45.38834,14.04566],[45.3811,14.04161],[45.36633,14.04093],[45.35994,14.04598],[45.35242,14.04668],[45.35428,14.04355],[45.35119,14.04464],[45.34926,14.04942],[45.35006,14.04799],[45.35221,14.05732],[45.34357,14.07159],[45.34478,14.0758],[45.34329,14.08004],[45.34706,14.08759],[45.34775,14.09406],[45.34341,14.10642],[45.34346,14.11308],[45.34634,14.10913],[45.34694,14.11087],[45.34623,14.10742],[45.35047,14.09845],[45.34877,14.08466],[45.34237,14.07883],[45.33724,14.0786],[45.3307,14.07412],[45.31911,14.07492],[45.31314,14.06677],[45.3058,14.06148],[45.30228,14.05229],[45.28096,14.0219],[45.26634,14.01178],[45.25544,13.99328],[45.25342,13.98598],[45.24595,13.97868],[45.24277,13.95392],[45.23365,13.94627],[45.23332,13.9361],[45.22676,13.91978],[45.22837,13.91231],[45.23503,13.92081],[45.24001,13.91156],[45.24144,13.92046],[45.24429,13.92011],[45.24349,13.91534]],"longTrip":false,"poiIds":["v4-p-buzet7","v4-p-hum"]},{"day":4,"date":"St 21. 7.","title":"Mořské kajaky do jeskyní & bunkry Kamenjak","plan":"Pádlování do mořských jeskyní na mysu Kamenjak / Galebove stijene (60–72 €/os., od 4–7 let) + bunkry a útesy.","color":"#d97706","km":134.4,"min":143,"dur":"2 h 23 min","fallback":false,"coords":[[45.24349,13.91534],[45.24429,13.92011],[45.24009,13.91151],[45.23273,13.91983],[45.2242,13.90366],[45.20902,13.89246],[45.13092,13.87796],[45.12046,13.85959],[45.11264,13.81059],[45.07359,13.84225],[45.03635,13.83051],[45.02114,13.84237],[44.99724,13.83928],[44.98667,13.84623],[44.97511,13.86961],[44.94827,13.87374],[44.93187,13.89085],[44.89848,13.88663],[44.86626,13.90875],[44.82943,13.89755],[44.82526,13.87861],[44.81689,13.88809],[44.81412,13.9127],[44.81002,13.90842],[44.77298,13.91254],[44.81002,13.90842],[44.81412,13.9127],[44.81689,13.88809],[44.82474,13.87871],[44.82929,13.89786],[44.86626,13.90875],[44.89812,13.88688],[44.93182,13.89102],[44.94915,13.87347],[44.97504,13.86982],[44.98641,13.84679],[44.99756,13.83929],[45.02097,13.84256],[45.03652,13.83066],[45.07322,13.84247],[45.08576,13.83592],[45.09923,13.81988],[45.10974,13.81657],[45.1152,13.82106],[45.11447,13.83552],[45.12055,13.86024],[45.13122,13.87836],[45.20904,13.89262],[45.22367,13.90319],[45.23281,13.92024],[45.24009,13.91151],[45.24144,13.92046],[45.24349,13.91534]],"longTrip":false,"poiIds":["v4-p-kamenjak"]},{"day":5,"date":"Čt 22. 7.","title":"Hrad Pazin, Zipline, Dvigrad & Rabac","plan":"Hrad Pazin + Zipline Pazinska jama (24 €/os.) + opuštěné město Dvigrad + koupání u Rabacu / Brseče.","color":"#0891b2","km":113.5,"min":165,"dur":"2 h 45 min","fallback":false,"coords":[[45.24349,13.91534],[45.24429,13.92011],[45.24182,13.91911],[45.23775,13.93156],[45.24036,13.93101],[45.23864,13.92926],[45.23997,13.92245],[45.23701,13.92438],[45.23423,13.92265],[45.2242,13.90366],[45.20902,13.89246],[45.1968,13.89319],[45.17762,13.88446],[45.1673,13.8867],[45.15279,13.88542],[45.13786,13.87905],[45.13675,13.88729],[45.13248,13.87962],[45.12572,13.84109],[45.12128,13.83437],[45.12225,13.81921],[45.12393,13.81915],[45.1247,13.82397],[45.1261,13.81252],[45.12911,13.80957],[45.12674,13.8081],[45.12908,13.80812],[45.12416,13.79772],[45.12834,13.80048],[45.12403,13.79799],[45.12908,13.80812],[45.12675,13.80822],[45.12911,13.80957],[45.12613,13.8124],[45.1247,13.82397],[45.12393,13.81915],[45.12225,13.81921],[45.12128,13.83437],[45.12572,13.84109],[45.13248,13.87962],[45.13619,13.88358],[45.1425,13.90522],[45.14041,13.91133],[45.12788,13.92995],[45.12349,13.93199],[45.11259,13.95174],[45.10197,13.9572],[45.08166,13.95916],[45.07917,13.97345],[45.07319,13.98987],[45.06433,14.00465],[45.0645,14.01651],[45.06107,14.02519],[45.06347,14.03038],[45.0668,14.02999],[45.06817,14.01631],[45.06839,14.03186],[45.06046,14.03777],[45.05677,14.05315],[45.05704,14.05951],[45.06543,14.06811],[45.07172,14.06891],[45.07289,14.07405],[45.08181,14.08475],[45.08523,14.08558],[45.08917,14.10008],[45.09365,14.10782],[45.09202,14.1085],[45.09311,14.11267],[45.09102,14.11229],[45.08858,14.11936],[45.09029,14.12372],[45.08839,14.12649],[45.092,14.1331],[45.08552,14.13694],[45.08585,14.14325],[45.08125,14.14808],[45.08138,14.15305],[45.07912,14.15701],[45.08047,14.15848],[45.07892,14.15582],[45.08148,14.15269],[45.08125,14.14808],[45.08585,14.14325],[45.08552,14.13694],[45.092,14.1331],[45.08894,14.1252],[45.1005,14.11463],[45.1267,14.12205],[45.13748,14.14463],[45.15644,14.16066],[45.17553,14.13662],[45.18482,14.10691],[45.18782,14.10082],[45.19227,14.09783],[45.19255,14.09135],[45.18718,14.07875],[45.19297,14.07807],[45.19341,14.07258],[45.19735,14.06762],[45.19955,14.06049],[45.20113,14.03905],[45.21189,14.02234],[45.21072,14.01598],[45.21281,14.00937],[45.21648,14.00727],[45.2206,14.00874],[45.22262,14.00565],[45.22026,13.99435],[45.22104,13.98707],[45.21607,13.96794],[45.22015,13.95917],[45.22697,13.95633],[45.2278,13.94804],[45.23358,13.94829],[45.23926,13.93952],[45.23699,13.93501],[45.24182,13.91911],[45.24429,13.92011],[45.24349,13.91534]],"longTrip":false,"poiIds":["v4-p-pazin","v4-p-dvigrad","v4-p-rabac"]},{"day":6,"date":"Pá 23. 7.","title":"Cyklostezka Parenzana / relax u bazénu","plan":"Tunely a viadukty bývalé úzkokolejky Parenzana kolem Grožnjanu a Motovunu nebo volnější den u bazénu.","color":"#15803d","km":39.6,"min":62,"dur":"1 h 02 min","fallback":false,"coords":[[45.24349,13.91534],[45.24334,13.91841],[45.24429,13.92011],[45.24182,13.91911],[45.24072,13.91177],[45.24322,13.90444],[45.24395,13.89645],[45.25429,13.89292],[45.24968,13.88119],[45.2529,13.88385],[45.25403,13.88078],[45.2542,13.87512],[45.25645,13.87147],[45.26302,13.87099],[45.26455,13.86979],[45.27015,13.85897],[45.27321,13.85555],[45.27635,13.84791],[45.28058,13.84221],[45.2827,13.83444],[45.28813,13.83291],[45.29168,13.82384],[45.29444,13.82444],[45.29948,13.82271],[45.3021,13.82437],[45.30538,13.8218],[45.3072,13.82468],[45.31334,13.82349],[45.31356,13.8253],[45.31657,13.82433],[45.31764,13.82711],[45.32023,13.82486],[45.32355,13.82707],[45.32632,13.82456],[45.33077,13.82419],[45.3344,13.82488],[45.3334,13.82656],[45.33391,13.8283],[45.33378,13.82679],[45.33518,13.83002],[45.33695,13.83042],[45.33784,13.8322],[45.33722,13.82836],[45.3366,13.82857],[45.33555,13.82752],[45.33535,13.83024],[45.3334,13.827],[45.3344,13.82488],[45.33072,13.82418],[45.32632,13.82456],[45.32355,13.82707],[45.32023,13.82486],[45.31764,13.82711],[45.31657,13.82433],[45.31356,13.8253],[45.31334,13.82349],[45.3072,13.82468],[45.30553,13.82182],[45.3022,13.82435],[45.29948,13.82271],[45.29444,13.82444],[45.29168,13.82384],[45.28813,13.83291],[45.2827,13.83444],[45.28058,13.84221],[45.27635,13.84791],[45.27321,13.85555],[45.27015,13.85897],[45.26455,13.86979],[45.26302,13.87099],[45.25645,13.87147],[45.2542,13.87512],[45.25403,13.88078],[45.2529,13.88385],[45.24968,13.88119],[45.25429,13.89292],[45.24395,13.89645],[45.24322,13.90444],[45.24005,13.91344],[45.24144,13.92046],[45.24182,13.91911],[45.24429,13.92011],[45.24334,13.91841],[45.24349,13.91534]],"longTrip":false,"poiIds":["v4-p-motovun"]},{"day":7,"date":"So 24. 7.","title":"Přesun do agroturismu + Morosini-Grimani","plan":"Krátký přesun (~20–30 min) do usedlosti se snídaní, odpoledne hrad Morosini-Grimani (Svetvinčenat).","color":"#7c3aed","km":60.3,"min":69,"dur":"1 h 09 min","fallback":false,"coords":[[45.24349,13.91534],[45.24429,13.92011],[45.24182,13.91911],[45.24009,13.91151],[45.23613,13.92025],[45.23278,13.91986],[45.2242,13.90366],[45.21039,13.89318],[45.18892,13.89115],[45.17831,13.88458],[45.15351,13.88555],[45.13759,13.87907],[45.13675,13.88729],[45.14136,13.89983],[45.13968,13.90118],[45.1202,13.88485],[45.11351,13.88255],[45.10116,13.88348],[45.09485,13.88072],[45.08853,13.88274],[45.09485,13.88072],[45.10103,13.88346],[45.11351,13.88255],[45.1202,13.88485],[45.1392,13.90114],[45.14132,13.89954],[45.1369,13.88766],[45.13961,13.88162],[45.1659,13.8868],[45.17824,13.88471],[45.18741,13.89078],[45.19728,13.89353],[45.20904,13.89262],[45.22232,13.90191],[45.22776,13.91072],[45.22692,13.92216],[45.23319,13.93608],[45.23334,13.94585],[45.24266,13.95392],[45.24587,13.97876],[45.25335,13.98607],[45.25535,13.99337],[45.26628,14.01189],[45.27443,14.01919],[45.27306,14.01854],[45.27468,14.01192],[45.27774,14.01234],[45.30033,14.04631],[45.30031,14.0535],[45.29689,14.05892],[45.29312,14.05795],[45.29069,14.05155]],"longTrip":false,"poiIds":["v4-p-grimani"]},{"day":8,"date":"Ne 25. 7.","title":"Pula: Zerostrasse, Kaštel & Punta Christo","plan":"Ráno podzemní kryty Zerostrasse (8 € / 3 €) + pevnost Kaštel + římský amfiteátr → odpoledne Fort Punta Christo a moře.","color":"#a12622","km":144.3,"min":168,"dur":"2 h 48 min","fallback":false,"coords":[[45.29069,14.05155],[45.29689,14.05892],[45.30033,14.04631],[45.27774,14.01234],[45.27333,14.01656],[45.26634,14.01178],[45.24595,13.97868],[45.24317,13.95515],[45.23345,13.9458],[45.22483,13.90445],[45.20814,13.8922],[45.13092,13.87796],[45.12046,13.85959],[45.11331,13.81074],[45.07359,13.84225],[45.03635,13.83051],[45.02114,13.84237],[44.99724,13.83928],[44.98667,13.84623],[44.97511,13.86961],[44.94907,13.87336],[44.93092,13.89106],[44.91773,13.88587],[44.89275,13.88718],[44.88129,13.86364],[44.87019,13.8525],[44.87018,13.84478],[44.8883,13.85005],[44.893,13.84526],[44.89738,13.83298],[44.89139,13.81688],[44.89514,13.81095],[44.89247,13.79845],[44.89514,13.81095],[44.89139,13.81688],[44.89738,13.83298],[44.89272,13.8453],[44.94625,13.85362],[44.95162,13.87388],[44.9746,13.87015],[44.987,13.84602],[44.99886,13.83879],[45.02097,13.84256],[45.03652,13.83066],[45.07322,13.84247],[45.08576,13.83592],[45.09966,13.8196],[45.11368,13.81853],[45.1204,13.85975],[45.13091,13.87812],[45.20815,13.89234],[45.22419,13.90379],[45.23334,13.94585],[45.24304,13.95518],[45.24587,13.97876],[45.26628,14.01189],[45.27443,14.01919],[45.27468,14.01192],[45.27774,14.01234],[45.30033,14.04631],[45.29689,14.05892],[45.29069,14.05155]],"longTrip":false,"poiIds":["v4-p-pula","v4-p-puntachristo"]},{"day":9,"date":"Po 26. 7.","title":"NP Brijuni (lodí & na kolech)","plan":"Výlet lodí na souostroví Brijuni mezi římské vily a dinosauří stopy, nebo druhý den v divokých zátokách východní Istrie.","color":"#db2777","km":128.3,"min":140,"dur":"2 h 20 min","fallback":false,"coords":[[45.29069,14.05155],[45.29689,14.05892],[45.30033,14.04631],[45.27774,14.01234],[45.27333,14.01656],[45.26634,14.01178],[45.24595,13.97868],[45.24317,13.95515],[45.23345,13.9458],[45.22483,13.90445],[45.20814,13.8922],[45.13092,13.87796],[45.12046,13.85959],[45.11345,13.81082],[45.07359,13.84225],[45.03579,13.83052],[45.02114,13.84237],[45.00291,13.83778],[44.98658,13.84569],[44.96793,13.84673],[44.95604,13.84462],[44.95237,13.83179],[44.93297,13.80631],[44.92674,13.80429],[44.91726,13.81116],[44.91953,13.8023],[44.9157,13.81508],[44.92591,13.80488],[44.92717,13.80958],[44.92271,13.82974],[44.92813,13.85144],[44.94644,13.85374],[44.95162,13.87388],[44.9746,13.87015],[44.987,13.84602],[44.99886,13.83879],[45.02097,13.84256],[45.03652,13.83066],[45.07322,13.84247],[45.08576,13.83592],[45.09966,13.8196],[45.11368,13.81853],[45.1204,13.85975],[45.13091,13.87812],[45.20815,13.89234],[45.22419,13.90379],[45.23334,13.94585],[45.24304,13.95518],[45.24587,13.97876],[45.26628,14.01189],[45.27443,14.01919],[45.27468,14.01192],[45.27774,14.01234],[45.30033,14.04631],[45.29689,14.05892],[45.29069,14.05155]],"longTrip":false,"poiIds":["v4-p-brijuni"]},{"day":10,"date":"Út 27. 7.","title":"Návrat do Prahy (~7,5–8 h)","plan":"Po bohaté domácí snídani odjezd po dálnici do Prahy mimo víkendové kolony.","color":"#475569","km":795.5,"min":559,"dur":"9 h 19 min","fallback":false,"coords":[[45.29069,14.05155],[45.37346,14.07997],[45.46009,13.89549],[45.55252,13.85665],[45.75286,14.04632],[45.81048,14.28493],[45.93402,14.27171],[46.03039,14.44545],[46.1816,14.48456],[46.45137,13.99256],[46.59046,13.98247],[46.68633,13.6584],[46.82124,13.48892],[46.96201,13.62091],[47.09522,13.60947],[47.18428,13.43676],[47.41812,13.38696],[47.44168,13.22073],[47.7248,13.0951],[47.77855,12.98043],[47.85598,13.12577],[47.83698,13.42285],[47.95309,13.53033],[48.02234,13.96056],[48.22189,14.3038],[48.32268,14.29789],[48.36221,14.4814],[48.84087,14.42739],[49.31135,14.73907],[49.65459,14.63291],[49.91474,14.71223],[50.0755,14.43775]],"longTrip":true,"poiIds":[]}]};
+mountVariantView(document.querySelector('main'), DATA);
+</script>
+</body>
+</html>

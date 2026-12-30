@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Varianta D: Delta del Po (Rosolina / Albarella) → Trentino (Val di Non &amp; Val di Ledro) — Mapa &amp; itinerář 2027</title>
+<style>
+:root {
+  --bg:#f6f7f9; --card:#fff; --ink:#1f2933; --muted:#616e7c; --line:#e4e7eb; --accent:#0b6e4f;
+  --ok-bg:#e6f4ee; --ok-ink:#0b6e4f; --warn-bg:#fff4e5; --warn-ink:#8a4b00;
+  --bad-bg:#fdecea; --bad-ink:#a12622; --info-bg:#e8f0fe; --info-ink:#1a4d9c;
+  --vio-bg:#f3e8ff; --vio:#7c3aed; --cyan-bg:#e0f2fe; --cyan-ink:#0e7490;
+}
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; max-width:100%; overflow-x:hidden; }
+body { font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--card); border-bottom:1px solid var(--line); padding:18px 28px 12px; max-width:100%; overflow-x:hidden; }
+header .crumb { font-size:12px; color:var(--muted); margin-bottom:2px; }
+header h1 { margin:0 0 4px; font-size:22px; line-height:1.25; }
+header p { margin:0 0 10px; color:var(--muted); max-width:960px; }
+nav.pages { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+nav.pages a { display:inline-flex; align-items:center; min-height:36px; padding:5px 12px; border:1px solid var(--line); border-radius:18px; color:var(--muted); text-decoration:none; font-weight:600; font-size:13px; background:#fff; transition:background .15s,color .15s,border-color .15s; }
+nav.pages a:hover { background:#f1f3f5; color:var(--ink); }
+nav.pages a.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+main { max-width:1320px; margin:0 auto; padding:18px 28px 64px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin-bottom:16px; }
+h2 { margin:0 0 10px; font-size:19px; }
+h3 { margin:14px 0 8px; font-size:15px; }
+p { margin:7px 0; }
+ul, ol { margin:6px 0; padding-left:20px; }
+li { margin:4px 0; }
+a { color:#1a4d9c; }
+.muted { color:var(--muted); font-size:13px; }
+.note { border-left:4px solid; padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
+.ok { background:var(--ok-bg); border-color:var(--accent); color:var(--ok-ink); }
+.warn { background:var(--warn-bg); border-color:#d97706; color:var(--warn-ink); }
+.info { background:var(--info-bg); border-color:#2563eb; color:var(--info-ink); }
+.kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin:10px 0 14px; }
+.kpi div { border:1px solid var(--line); border-radius:10px; padding:11px 14px; background:#fff; }
+.kpi b { display:block; font-size:20px; line-height:1.15; margin-bottom:2px; }
+.kpi small { color:var(--muted); font-size:12px; display:block; }
+.kpi .g b { color:var(--ok-ink); } .kpi .o b { color:var(--warn-ink); } .kpi .v b { color:var(--vio); } .kpi .b b { color:var(--info-ink); }
+
+/* Map section */
+.map-card { padding:14px 16px 16px; }
+.controls-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
+.controls-row .lbl { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; margin-right:4px; }
+.btn { font:inherit; font-size:13px; font-weight:600; min-height:36px; padding:4px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:background .15s,border-color .15s,color .15s; }
+.btn:hover { background:#f1f3f5; }
+.btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.day.active { background:#1f2933; border-color:#1f2933; color:#fff; }
+.btn.secondary { background:#f8fafc; }
+.btn.kml { background:var(--info-bg); border-color:#93c5fd; color:var(--info-ink); margin-left:auto; }
+.btn.kml:hover { background:#dbeafe; }
+.btn-sm { font-size:12px; min-height:32px; padding:3px 9px; border-radius:6px; }
+/* Interactive zero-CDN map */
+.map-canvas, #map { position:relative; width:100%; height:580px; border-radius:10px; border:1px solid var(--line); background:#cfe5f5; overflow:hidden; touch-action:none; cursor:grab; user-select:none; }
+.map-canvas.dragging, #map.dragging { cursor:grabbing; }
+.map-tiles, .map-vector, .map-borders-overlay, .map-routes, .map-markers { position:absolute; inset:0; width:100%; height:100%; }
+.map-tiles { overflow:hidden; pointer-events:none; }
+.map-tiles img { position:absolute; width:256px; height:256px; max-width:none; pointer-events:none; }
+.map-vector, .map-borders-overlay { pointer-events:none; }
+.map-routes { pointer-events:none; }
+.map-routes polyline.hit { pointer-events:stroke; cursor:pointer; }
+.map-markers { pointer-events:none; }
+.mk-btn { position:absolute; padding:0; margin:0; border:0; background:none; cursor:pointer; pointer-events:auto; transform:translate(-50%,-100%); z-index:4; }
+.mk-btn:hover, .mk-btn:focus-visible { z-index:9; outline:none; transform:translate(-50%,-100%) scale(1.14); }
+.map-zoom { position:absolute; top:10px; left:10px; z-index:12; display:flex; flex-direction:column; gap:4px; }
+.map-zoom button { width:34px; height:34px; border:1px solid rgba(0,0,0,.18); border-radius:8px; background:rgba(255,255,255,.95); color:var(--ink); font:700 18px/1 sans-serif; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; }
+.map-zoom button:hover { background:#fff; }
+.map-attrib { position:absolute; right:6px; bottom:4px; z-index:11; background:rgba(255,255,255,.82); padding:1px 6px; border-radius:4px; font-size:10.5px; color:#334155; pointer-events:none; }
+.map-tip { position:absolute; z-index:15; background:rgba(31,41,51,.93); color:#fff; font-size:12px; padding:4px 8px; border-radius:6px; pointer-events:none; max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none; box-shadow:0 2px 8px rgba(0,0,0,.22); }
+.map-popup { position:absolute; z-index:20; width:min(300px, calc(100% - 24px)); background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px 13px; box-shadow:0 8px 28px rgba(0,0,0,.22); font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; display:none; pointer-events:auto; cursor:auto; user-select:text; }
+.map-popup.open { display:block; }
+.pop-close { position:absolute; top:6px; right:8px; width:24px; height:24px; border:0; background:#f1f3f5; border-radius:50%; cursor:pointer; font:700 15px/1 sans-serif; color:#475569; }
+.pop-close:hover { background:#e2e8f0; color:#0f172a; }
+.map-status { margin-top:8px; font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
+.legend-bar { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); margin-top:6px; }
+.legend-item { display:inline-flex; align-items:center; gap:4px; }
+.dot { width:12px; height:12px; border-radius:50%; display:inline-block; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.2); }
+
+/* Custom map pins */
+.pin { width:32px; height:32px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.32); }
+.pin span { transform:rotate(45deg); font-size:15px; line-height:1; }
+.pin-sm { width:26px; height:26px; }
+.pin-sm span { font-size:13px; }
+.pop-cat { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; color:#fff; margin-bottom:4px; }
+.pop-title { font-weight:700; font-size:14.5px; margin:2px 24px 3px 0; color:var(--ink); }
+.pop-meta { font-size:12px; color:var(--muted); margin-bottom:5px; }
+.pop-desc { margin:4px 0 7px; color:#334155; }
+.pop-links { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.pop-links a { display:inline-flex; align-items:center; padding:3px 8px; border-radius:6px; background:#f1f3f5; color:#1a4d9c; text-decoration:none; font-size:12px; font-weight:600; border:1px solid var(--line); }
+.pop-links a:hover { background:#e2e8f0; }
+.pop-links a.bk { background:#003580; color:#fff; border-color:#003580; }
+.pop-links a.bk:hover { background:#00265c; }
+.pop-thumb { width:100%; height:118px; object-fit:cover; border-radius:7px; margin:2px 0 6px; display:block; border:1px solid var(--line); }
+
+/* Photo medallion strips */
+.medallion-strip { display:flex; gap:10px; overflow-x:auto; padding:10px 2px 4px; margin-top:8px; border-top:1px solid var(--line); }
+.medallion { flex:0 0 auto; width:146px; border:1px solid var(--line); border-radius:9px; padding:5px; background:#fff; cursor:pointer; text-align:left; font:inherit; color:var(--ink); transition:border-color .15s,box-shadow .15s,transform .15s; }
+.medallion:hover { border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.09); transform:translateY(-1px); }
+.medallion img { width:100%; height:72px; object-fit:cover; border-radius:6px; display:block; margin-bottom:4px; }
+.medallion b { display:block; font-size:11.5px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.medallion small { display:block; font-size:10.5px; color:var(--muted); }
+.mini-thumbs { display:flex; gap:4px; margin:5px 0 2px; }
+.mini-thumbs img { width:44px; height:32px; object-fit:cover; border-radius:5px; border:1px solid var(--line); display:block; }
+
+/* Sticky tabs */
+.tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:6px 0 14px; position:sticky; top:0; z-index:10; background:var(--bg); padding:6px 0 0; }
+.tabs button { font:inherit; font-size:14px; font-weight:600; min-height:40px; border:0; background:none; color:var(--muted); padding:8px 14px; cursor:pointer; border-bottom:3px solid transparent; }
+.tabs button:hover { color:var(--ink); }
+.tabs button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); }
+.tabpanel[hidden] { display:none; }
+
+/* Cards & Tables */
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:10px; }
+.ac-card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; }
+.ac-card.z1 { border-top:4px solid #0b6e4f; }
+.ac-card.z2 { border-top:4px solid #7c3aed; }
+.ac-card h4 { margin:0 0 2px; font-size:15.5px; }
+.ac-price { display:inline-block; font-size:12.5px; font-weight:700; padding:2px 8px; border-radius:10px; margin:6px 0; background:#f1f3f5; color:var(--ink); }
+.ac-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.ac-links a, .ac-links button { font:inherit; font-size:12.5px; font-weight:600; min-height:34px; padding:4px 9px; border-radius:6px; border:1px solid var(--line); background:#fff; color:#1a4d9c; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.ac-links a:hover, .ac-links button:hover { background:#f1f3f5; }
+.ac-links a.bk { background:#003580; border-color:#003580; color:#fff; }
+.ac-links a.bk:hover { background:#00265c; }
+.ac-links button.loc { background:var(--ok-bg); border-color:#9ccfb8; color:var(--ok-ink); }
+.ac-links button.loc:hover { background:#d1fae5; }
+
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { background:#f1f3f5; font-weight:600; white-space:nowrap; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pill { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:10px; color:#fff; white-space:nowrap; }
+.var-card { border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:#fff; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; gap:6px; border-top:5px solid var(--accent); transition:box-shadow .15s, transform .15s; }
+.var-card:hover { box-shadow:0 6px 18px rgba(0,0,0,.08); transform:translateY(-2px); }
+.var-card .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; align-self:flex-start; }
+.var-card h3 { margin:2px 0; font-size:17px; }
+.var-card .go { margin-top:auto; padding-top:8px; font-weight:700; font-size:13.5px; color:var(--accent); }
+
+@media (max-width:720px) {
+  header { padding:14px 14px 10px; }
+  header h1 { font-size:18px; overflow-wrap:anywhere; }
+  header p { font-size:13.5px; }
+  nav.pages a { font-size:12px; padding:4px 10px; }
+  main { padding:10px 10px 44px; max-width:100vw; }
+  section { padding:12px 12px; }
+  .kpi { grid-template-columns:1fr 1fr; gap:8px; }
+  .kpi div { padding:9px 10px; min-width:0; }
+  .kpi b { font-size:16px; overflow-wrap:anywhere; }
+  .controls-row { max-width:100%; }
+  .controls-row .btn { font-size:12px; padding:4px 8px; }
+  .map-canvas, #map { height:400px; }
+  .btn, nav.pages a, .tabs button { min-height:38px; }
+  .tabs button { font-size:13px; padding:6px 10px; }
+  .btn.kml { margin-left:0; width:100%; justify-content:center; }
+  .cards-grid { grid-template-columns:1fr; }
+  .map-status { flex-direction:column; align-items:flex-start; }
+  .legend-bar { gap:6px; font-size:11.5px; }
+}
+@media print {
+  .controls-row, .tabs, nav.pages { display:none; }
+  .tabpanel[hidden] { display:block !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="crumb">Letní dovolená 2027 · 8 osob autem z Prahy · IT → IT (100 % EU / Schengen)</div>
+  <h1>Varianta D: Delta del Po (Rosolina / Albarella) → Trentino (Val di Non &amp; Val di Ledro)</h1>
+  <p>Ne 18. 7. – Út 27. 7. 2027 · Nejlevnější z nových variant: 3 noci divoké písečné ostrovy delty Pádu s nejlevnějším 40 HP člunem → 6 nocí Val di Non &amp; Ledro s kajaky uvnitř kaňonu Rio Novella.</p>
+  <nav class="pages"><a href="index.html">Přehled 8 variant</a><a href="varianta-a-grado-julske-alpy.html">A · Grado → Julské Alpy</a><a href="varianta-b-duino-bohinj-rupnik.html">B · Duino → Bohinj &amp; Rupnik. l. ⭐</a><a href="varianta-c-caorle-osttirol-dolomity.html">C · Caorle → Osttirol &amp; Dolomity</a><a href="varianta-d-delta-po-trentino.html" class="active">D · Delta del Po → Trentino</a><a href="varianta-1-furlansko.html">1 · Furlansko</a><a href="varianta-2-gorski-kotar-pivka.html">2 · Gorski Kotar + Pivka ⭐</a><a href="varianta-3-lika-gacka-paklenica.html">3 · Lika / Gacka + Paklenica</a><a href="varianta-4-istrie-kamenjak.html">4 · Vnitrozemí Istrie</a></nav>
+</header>
+
+<main>
+  <div class="kpi">
+    <div class="g"><b>36–46 tis. Kč</b><small>Ubytování 9 nocí CELKEM (8 os., cíl ≤ 50 tis.)</small></div>
+    <div class="b"><b>14–19 tis. Kč</b><small>Aktivity &amp; vstupy (1 rodina = 4 os.)</small></div>
+    <div class="v"><b>893.7 km · ~10 h 25 min</b><small>Tam Praha → Z1 · zpět 726.9 km (~7 h 59 min)</small></div>
+    <div class="o"><b>~767 km výlety</b><small>Součet denních tras Dny 2–9 na místě</small></div>
+  </div>
+
+  <section class="map-card">
+    <div class="controls-row">
+      <span class="lbl">Filtr:</span>
+      <button type="button" class="btn active" data-cat="all">Vše</button><button type="button" class="btn" data-cat="accom">🏠☕ Ubytování (6)</button><button type="button" class="btn" data-cat="adrenalin">🌊 Canyoning / Kajaky</button><button type="button" class="btn" data-cat="hrad">🏰 Hrady</button><button type="button" class="btn" data-cat="ww2">🪖 2. sv. válka</button><button type="button" class="btn" data-cat="priroda">⛰️ Hory &amp; jezera</button><button type="button" class="btn" data-cat="more">🏖️ Moře</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Den &amp; trasa:</span>
+      <button type="button" class="btn day active" data-day="all">Celý pobyt</button><button type="button" class="btn day" data-day="1">Den 1</button><button type="button" class="btn day" data-day="2">Den 2</button><button type="button" class="btn day" data-day="3">Den 3</button><button type="button" class="btn day" data-day="4">Den 4</button><button type="button" class="btn day" data-day="5">Den 5</button><button type="button" class="btn day" data-day="6">Den 6</button><button type="button" class="btn day" data-day="7">Den 7</button><button type="button" class="btn day" data-day="8">Den 8</button><button type="button" class="btn day" data-day="9">Den 9</button><button type="button" class="btn day" data-day="10">Den 10</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Pohled:</span>
+      <button type="button" class="btn secondary btn-region">📍 Region</button>
+      <button type="button" class="btn secondary btn-prague">🇨🇿 Celá trasa z Prahy</button>
+      <span class="lbl" style="margin-left:8px;">Podklad:</span>
+      <button type="button" class="btn btn-sm active" data-prov="esri">Esri</button>
+      <button type="button" class="btn btn-sm" data-prov="topo">Topo</button>
+      <button type="button" class="btn btn-sm" data-prov="osm">OSM</button>
+      <button type="button" class="btn btn-sm" data-prov="offline">Offline vektor</button>
+      <button type="button" class="btn btn-sm active btn-borders">🚧 Hranice</button>
+      <button type="button" class="btn kml btn-kml">⬇️ Stáhnout KML (Mapy.cz / Google Maps)</button>
+    </div>
+    <div class="map-canvas" aria-label="Interaktivní mapa varianty Varianta D: Delta del Po (Rosolina / Albarella) → Trentino (Val di Non &amp; Val di Ledro)"></div>
+    <div class="map-status">
+      <span class="status-text">Zobrazen celý pobyt — klikni na špendlík pro odkazy na Booking, Mapy.cz a Google Maps.</span>
+      <span class="muted">Reálné silniční trasy z OSRM + vestavěná offline mapa (funguje i bez internetu)</span>
+    </div>
+    <div class="legend-bar">
+      <span class="legend-item"><span class="dot" style="background:#0b6e4f"></span>Ubytování Z1 (3 noci, moře + snídaně)</span>
+      <span class="legend-item"><span class="dot" style="background:#7c3aed"></span>Ubytování Z2 (6 nocí, hory + kuchyň)</span>
+      <span class="legend-item"><span class="dot" style="background:#2563eb"></span>Canyoning / Kajaky / Zipline</span>
+      <span class="legend-item"><span class="dot" style="background:#d97706"></span>Hrady</span>
+      <span class="legend-item"><span class="dot" style="background:#a12622"></span>2. sv. válka</span>
+      <span class="legend-item"><span class="dot" style="background:#15803d"></span>Hory &amp; jezera</span>
+      <span class="legend-item"><span class="dot" style="background:#0891b2"></span>Moře</span>
+      <span class="legend-item"><span style="display:inline-block;width:18px;border-top:2.5px dashed #be123c;"></span>Státní hranice</span>
+    </div>
+    <div class="medallion-strip"><button type="button" class="medallion" data-focus="vd-p-mesola" title="Castello di Mesola"><img src="img/vd-p-mesola.jpg" alt="Castello di Mesola" loading="lazy"><b>🏰 Castello di Mesola</b><small>Den 2</small></button><button type="button" class="medallion" data-focus="vd-p-chioggia" title="Chioggia („Malé Benátky“) &amp; ostrov Pellestrina"><img src="img/vd-p-chioggia.jpg" alt="Chioggia" loading="lazy"><b>🏖️ Chioggia</b><small>Den 3</small></button><button type="button" class="medallion" data-focus="vd-p-buonconsiglio" title="Trento: Castello del Buonconsiglio &amp; Gallerie di Piedicastello"><img src="img/vd-p-buonconsiglio.jpg" alt="Trento: Castello del Buonconsiglio &amp; Gallerie di Piedicastello" loading="lazy"><b>🪖 Trento: Castello del Buonconsiglio &amp; Gallerie di Piedicastello</b><small>Den 4</small></button><button type="button" class="medallion" data-focus="vd-p-ledro" title="Canyoning Rio Nero (Val di Ledro) &amp; Lago di Ledro"><img src="img/vd-p-ledro.jpg" alt="Canyoning Rio Nero" loading="lazy"><b>🌊 Canyoning Rio Nero</b><small>Den 6</small></button><button type="button" class="medallion" data-focus="vd-p-thun" title="Castel Thun (Val di Non)"><img src="img/vd-p-thun.jpg" alt="Castel Thun" loading="lazy"><b>🏰 Castel Thun</b><small>Den 7</small></button><button type="button" class="medallion" data-focus="vd-p-romedio" title="Skalní poustevna San Romedio (soutěska)"><img src="img/vd-p-romedio.jpg" alt="Skalní poustevna San Romedio" loading="lazy"><b>🏰 Skalní poustevna San Romedio</b><small>Den 7</small></button></div><div class="muted" style="font-size:11px;margin-top:3px;">Fotografie: Wikimedia Commons (CC BY-SA) · kliknutím na medailonek skočí mapa na místo.</div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Podrobnosti varianty">
+    <button type="button" role="tab" aria-selected="true" data-tab="tab-ubyt">A · Ubytování (6 míst s odkazy)</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-itin">B · Itinerář &amp; trasy autem</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-mista">C · Místa, hrady &amp; 2. sv. válka</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="tab-budget">D · Rozpočet &amp; rezervace</button>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-ubyt" role="tabpanel">
+    <section>
+      <h2>Základna 1 — Přírodní park Delta del Po (Taglio di Po / Rosolina / Porto Viro, 3 noci: Ne 18. 7. – St 21. 7., se snídaní)</h2>
+      <p class="muted">Rozpočtový cíl: <strong>15 000 – 19 000 Kč celkem za 8 os. (cca 190–245 €/noc — naprostý klid přírodního parku)</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>18.–21. 7. 2027</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <div class="cards-grid">
+            <article class="ac-card z1">
+              <div>
+                <h4>☕ Agriturismo La Presa</h4>
+                <div class="muted">Taglio di Po (Delta del Po)</div>
+                <div class="ac-price">~195–240 €/noc celkem (2 pokoje)</div>
+                <p style="font-size:13.5px;margin:4px 0;">Historický venkovský dvůr přímo na břehu Pádu pár minut od Porto Viro, domácí snídaně, zahrada a kola k zapůjčení.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Výborná poloha na výjezdy do Porto Levante i na jih ke hradu Mesola.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vd-z1-1">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Agriturismo+La+Presa+Taglio+di+Po&amp;checkin=2027-07-18&amp;checkout=2027-07-21&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://www.lapresa.it/" target="_blank" rel="noopener">🌐 lapresa.it</a><a href="https://mapy.cz/zakladni?x=12.20890&amp;y=44.99610&amp;z=14&amp;source=coor&amp;id=12.20890,44.99610" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.99610,12.20890" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z1">
+              <div>
+                <h4>☕ Rifugio Natura Delta Po</h4>
+                <div class="muted">Rosolina</div>
+                <div class="ac-price">~190–235 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Foresteria přírodního parku obklopená piniovým lesem a lagunou s italskou snídaní v ceně — klidné zázemí kousek od Rosolina Mare.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Ideální pro rychlý dojezd k Chioggii i do přístavů v deltě.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vd-z1-2">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Rifugio+Natura+Delta+Po+Rosolina&amp;checkin=2027-07-18&amp;checkout=2027-07-21&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://www.venetodeltapo.it/" target="_blank" rel="noopener">🌐 venetodeltapo.it</a><a href="https://mapy.cz/zakladni?x=12.28860&amp;y=45.08440&amp;z=14&amp;source=coor&amp;id=12.28860,45.08440" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.08440,12.28860" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z1">
+              <div>
+                <h4>☕ Agriturismo La Fraterna</h4>
+                <div class="muted">Porto Viro / Delta del Po</div>
+                <div class="ac-price">~195–245 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Rodinná farma s domácími koláči a marmeládami v tiché krajině ramen Pádu a rybářských údolí.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Poptat napřímo 2 rodinné jednotky pro 4+4 na termín Ne 18. 7. – St 21. 7.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vd-z1-3">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Agriturismo+La+Fraterna+Porto+Viro&amp;checkin=2027-07-18&amp;checkout=2027-07-21&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://www.agriturismolafraterna.it/" target="_blank" rel="noopener">🌐 agriturismolafraterna.it</a><a href="https://mapy.cz/zakladni?x=12.24170&amp;y=45.02190&amp;z=14&amp;source=coor&amp;id=12.24170,45.02190" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.02190,12.24170" target="_blank" rel="noopener">Google Maps</a></div>
+            </article></div>
+    </section>
+    <section>
+      <h2>Základna 2 — Trentino: Val di Non / Val di Ledro (6 nocí: St 21. 7. – Út 27. 7., vlastní vaření)</h2>
+      <p class="muted">Rozpočtový cíl: <strong>21 000 – 27 000 Kč celkem za 8 os. (cca 140–190 €/noc — výrazně levnější než Garda či Dolomity)</strong>. Odkaz Booking 2027 předvyplňuje termín <strong>21.–27. 7. 2027</strong>, 4 dospělé + 4 děti (13, 13, 14, 14 let), 2 pokoje, EUR.</p>
+      <div class="cards-grid">
+            <article class="ac-card z2">
+              <div>
+                <h4>🏠 Ciasa Erica</h4>
+                <div class="muted">Cles (Val di Non)</div>
+                <div class="ac-price">~145–190 €/noc celkem (2 apt.)</div>
+                <p style="font-size:13.5px;margin:4px 0;">Prostorné apartmány se zahradou, terasou a plně vybavenými kuchyněmi přímo u Lago di Santa Giustina a kajaků v kaňonu Novella.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Skvělý poměr cena/poloha i pro krátký úterní návrat přes Brenner.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vd-z2-1">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Ciasa+Erica+Cles+Val+di+Non&amp;checkin=2027-07-21&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=11.03390&amp;y=46.36530&amp;z=14&amp;source=coor&amp;id=11.03390,46.36530" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.36530,11.03390" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z2">
+              <div>
+                <h4>🏠 Chalet La Nos</h4>
+                <div class="muted">Molina di Ledro (Val di Ledro)</div>
+                <div class="ac-price">~155–200 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Dřevěný chalet v zeleni kousek od chladného horského jezera Lago di Ledro a startu canyoningu Rio Nero.</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Pokud upřednostníte delší dny u jezera Ledro a Gardy místo jablečných sadů Val di Non.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vd-z2-2">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Chalet+La+Nos+Molina+di+Ledro&amp;checkin=2027-07-21&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=10.76890&amp;y=45.87580&amp;z=14&amp;source=coor&amp;id=10.76890,45.87580" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.87580,10.76890" target="_blank" rel="noopener">Google Maps</a></div>
+            </article>
+            <article class="ac-card z2">
+              <div>
+                <h4>🏠 Venkovský dům / maso Fondo–Cavareno</h4>
+                <div class="muted">Fondo / Cavareno (Val di Non)</div>
+                <div class="ac-price">~140–185 €/noc celkem</div>
+                <p style="font-size:13.5px;margin:4px 0;">Samostatný horský dům nebo zrekonstruovaný maso se zahradou (3–4 ložnice) přímo u soutěsky Canyon Rio Sass ve vyšší nadmořské výšce (~980 m).</p>
+                <p class="muted" style="margin:6px 0 0;"><strong>Tip:</strong> Nejchladnější zázemí ve Val di Non; hledat na Booking / Novasol pro 8 osob.</p>
+              </div>
+              <div class="ac-links"><button type="button" class="loc" data-focus="vd-z2-3">📍 Ukázat na mapě</button><a class="bk" href="https://www.booking.com/searchresults.html?ss=Casa+vacanze+Fondo+Cavareno+Val+di+Non&amp;checkin=2027-07-21&amp;checkout=2027-07-27&amp;group_adults=4&amp;group_children=4&amp;age=13&amp;age=13&amp;age=14&amp;age=14&amp;no_rooms=2&amp;selected_currency=EUR" target="_blank" rel="noopener">Booking 2027 (8 os.)</a><a href="https://mapy.cz/zakladni?x=11.13560&amp;y=46.43750&amp;z=14&amp;source=coor&amp;id=11.13560,46.43750" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.43750,11.13560" target="_blank" rel="noopener">Google Maps</a></div>
+            </article></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-itin" role="tabpanel" hidden>
+    <section>
+      <h2>10denní itinerář &amp; reálné silniční trasy (OSRM)</h2>
+      <p class="note info"><strong>Cesta autem:</strong> Tam: Plzeň → Mnichov → Brenner → Verona → Padova → Delta del Po · Zpět: Val di Non → Brenner → Mnichov → Plzeň. Kliknutím na <strong>Den N</strong> vpravo se mapa přepne na trasu a body daného dne.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Den</th><th>Plán</th><th class="num">Trasa autem (tam / okruh)</th><th>Mapa</th></tr></thead>
+        <tbody>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 1</strong><br><span class="muted">Ne 18. 7.</span></td>
+          <td><span class="pill" style="background:#1f2933;">Příjezd do Delty del Po &amp; Rosolina Mare</span><br><span style="font-size:13.5px;">Cesta přes Brenner a Veronu (~8–8,5 h), ubytování v klidu přírodního parku se snídaní a podvečerní koupání v Rosolina Mare.</span></td>
+          <td class="num">893.7 km · ~10 h 25 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="1">🗺️ Den 1</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/50.07550,14.43780/45.00440,12.21220/45.10720,12.32750" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 2</strong><br><span class="muted">Po 19. 7.</span></td>
+          <td><span class="pill" style="background:#0b6e4f;">2× člun 40 HP: Scanno Cavallari &amp; Castello di Mesola</span><br><span style="font-size:13.5px;">Nejlevnější 40 HP plavba v Itálii (Porto Levante → Isola dell&#x27;Amore, Scanno Cavallari, plameňáci) + odpolední renesanční hrad Mesola.</span></td>
+          <td class="num">64.2 km · ~1 h 19 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="2">🗺️ Den 2</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.00440,12.21220/45.06080,12.34690/44.92060,12.22940/45.00440,12.21220" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 3</strong><br><span class="muted">Út 20. 7.</span></td>
+          <td><span class="pill" style="background:#2563eb;">Chioggia („Malé Benátky“) &amp; ostrov Pellestrina</span><br><span style="font-size:13.5px;">Dopoledne rybářské kanály Chioggie bez benátských davů, odpoledne koupání na klidné pláži ostrova Pellestrina.</span></td>
+          <td class="num">53.8 km · ~1 h 08 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="3">🗺️ Den 3</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.00440,12.21220/45.22060,12.27940/45.00440,12.21220" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 4</strong><br><span class="muted">St 21. 7.</span></td>
+          <td><span class="pill" style="background:#d97706;">Přesun do Trentina: Beseno, Trento &amp; Gallerie Piedicastello</span><br><span style="font-size:13.5px;">Cestou z delty do hor hrad Castel Beseno, v Trentu Castello del Buonconsiglio a muzejní tunely 2. sv. války Gallerie di Piedicastello. Check-in ve Val di Non (6 nocí).</span></td>
+          <td class="num">244.7 km · ~3 h 56 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="4">🗺️ Den 4</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/45.00440,12.21220/45.93250,11.11140/46.07140,11.12690/46.36530,11.03390" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 5</strong><br><span class="muted">Čt 22. 7.</span></td>
+          <td><span class="pill" style="background:#0891b2;">Kajaky kaňonem Rio Novella &amp; Canyon Rio Sass</span><br><span style="font-size:13.5px;">Unikátní pádlování hlubokou skalní rozsedlinou z Lago di Santa Giustina (60 € / 45 €, od 5 let) + odpolední soutěska po lávkách Rio Sass.</span></td>
+          <td class="num">43.5 km · ~54 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="5">🗺️ Den 5</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.36530,11.03390/46.37310,11.06420/46.43780,11.13670/46.36530,11.03390" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 6</strong><br><span class="muted">Pá 23. 7.</span></td>
+          <td><span class="pill" style="background:#15803d;">Canyoning Rio Nero (Val di Ledro) &amp; Forte Garda</span><br><span style="font-size:13.5px;">Canyoning Rio Nero (standardní trasa 8–12+, ~75–90 €/os.) + koupání v Lago di Ledro + pevnost Forte Garda a válečné kryty Monte Brione (1943–45).</span></td>
+          <td class="num">195.5 km · ~3 h 16 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="6">🗺️ Den 6</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.36530,11.03390/45.88190,10.75140/45.88060,10.86220/46.36530,11.03390" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 7</strong><br><span class="muted">So 24. 7.</span></td>
+          <td><span class="pill" style="background:#7c3aed;">Castel Thun &amp; skalní poustevna San Romedio</span><br><span style="font-size:13.5px;">Pohádkový renesanční hrad Castel Thun + pěší skalní cesta k poustevně San Romedio.</span></td>
+          <td class="num">56.8 km · ~1 h 49 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="7">🗺️ Den 7</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.36530,11.03390/46.26690,11.09330/46.36690,11.10970/46.36530,11.03390" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 8</strong><br><span class="muted">Ne 25. 7.</span></td>
+          <td><span class="pill" style="background:#a12622;">Lago di Tovel (Brentské Dolomity)</span><br><span style="font-size:13.5px;">Chladný horský den u tyrkysového Lago di Tovel v srdci NP Adamello-Brenta (1 178 m n. m.).</span></td>
+          <td class="num">31.8 km · ~1 h 06 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="8">🗺️ Den 8</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.36530,11.03390/46.26110,10.94890/46.36530,11.03390" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 9</strong><br><span class="muted">Po 26. 7.</span></td>
+          <td><span class="pill" style="background:#db2777;">Lago di Molveno &amp; Castel Stenico</span><br><span style="font-size:13.5px;">Odpočinkovější závěr pod stěnami Brenty: koupání u Lago di Molveno a návštěva hradu Stenico.</span></td>
+          <td class="num">76.9 km · ~1 h 21 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="9">🗺️ Den 9</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.36530,11.03390/46.13890,10.96280/46.36530,11.03390" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr>
+        <tr>
+          <td style="white-space:nowrap;"><strong>Den 10</strong><br><span class="muted">Út 27. 7.</span></td>
+          <td><span class="pill" style="background:#475569;">Návrat do Prahy (~6,5–7 h)</span><br><span style="font-size:13.5px;">Rychlý dálniční návrat z Val di Non přes Brenner → Innsbruck → Mnichov → Plzeň.</span></td>
+          <td class="num">726.9 km · ~7 h 59 min</td>
+          <td style="white-space:nowrap;"><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-day-btn="10">🗺️ Den 10</button><a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/46.36530,11.03390/50.07550,14.43780" target="_blank" rel="noopener">🧭 Google Maps</a></div></td>
+        </tr></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-mista" role="tabpanel" hidden>
+    <section>
+      <h2>Kam jít — podle kategorií</h2>
+      <p class="muted">Kliknutím na <strong>Na mapu</strong> odroluješ k mapě a otevřeš detail místa s navigací.</p>
+      
+        <h3><span class="pill" style="background:#2563eb;">🌊 Canyoning / Kajaky / Zipline</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Porto Levante — 40 HP čluny do delty Pádu</strong><br><span class="muted">Den 2</span></td>
+              <td style="font-size:13.5px;">Plavba rameny delty Pádu a lagunami k divokým písečným ostrovům Scanno Cavallari a Isola dell&#x27;Amore — volné koupání a pozorování plameňáků!</td>
+              <td style="white-space:nowrap;font-size:13px;">2×40 HP ~320–420 €/den + palivo (nejlevnější v IT!)<br><span class="muted">Bez průkazu (senza patente)</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-boat">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.34690&amp;y=45.06080&amp;z=14&amp;source=coor&amp;id=12.34690,45.06080" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.06080,12.34690" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Kajaky kaňonem Rio Novella (Lago di Santa Giustina)</strong><br><span class="muted">Den 5</span></td>
+              <td style="font-size:13.5px;">Unikátní pádlování z jezera přímo dovnitř úzké skalní rozsedliny kaňonu Rio Novella (Parco Fluviale Novella — včas rezervovat slot!).</td>
+              <td style="white-space:nowrap;font-size:13px;">60 € dosp. / 45 € (5–17 let)<br><span class="muted">OK od 5 let!</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-novella">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=11.06420&amp;y=46.37310&amp;z=14&amp;source=coor&amp;id=11.06420,46.37310" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.37310,11.06420" target="_blank" rel="noopener">Google Maps</a><a href="https://www.parcofluvialenovella.it/" target="_blank" rel="noopener">Web</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Canyoning Rio Nero (Val di Ledro) &amp; Lago di Ledro</strong><br><span class="muted">Den 6</span></td>
+              <td style="font-size:13.5px;">Hravý kaňon se skoky, skluzavkami a ~22m slaněním (záložně Palvico od 11–12 let / min. 35–40 kg) + odpolední koupání v chladném Lago di Ledro.</td>
+              <td style="white-space:nowrap;font-size:13px;">~75–90 €/os. (vč. výbavy)<br><span class="muted">OK od 8–12 let (nebrat „advanced 16+“!)</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-ledro">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=10.75140&amp;y=45.88190&amp;z=14&amp;source=coor&amp;id=10.75140,45.88190" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.88190,10.75140" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#a12622;">🪖 2. světová válka</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Trento: Castello del Buonconsiglio &amp; Gallerie di Piedicastello</strong><br><span class="muted">Den 4</span></td>
+              <td style="font-size:13.5px;">Monumentální hrad v Trentu + obří silniční tunely Gallerie di Piedicastello proměněné v moderní muzeum 20. století a bombardování Trenta za 2. sv. války.</td>
+              <td style="white-space:nowrap;font-size:13px;">Gallerie zdarma / hrad dle ceníku<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-buonconsiglio">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=11.12690&amp;y=46.07140&amp;z=14&amp;source=coor&amp;id=11.12690,46.07140" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.07140,11.12690" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Forte Garda / Monte Brione (Riva del Garda — kryty 1943–45)</strong><br><span class="muted">Den 6</span></td>
+              <td style="font-size:13.5px;">Rakousko-uherská pevnost nad Gardou a v podzemí Monte Brione německé kryty a podzemní továrny z let 1943–1945.</td>
+              <td style="white-space:nowrap;font-size:13px;">Volně přístupné (exteriéry / vyhlídka)<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-fortegarda">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=10.86220&amp;y=45.88060&amp;z=14&amp;source=coor&amp;id=10.86220,45.88060" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.88060,10.86220" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#d97706;">🏰 Hrady &amp; pevnosti</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Castello di Mesola</strong><br><span class="muted">Den 2</span></td>
+              <td style="font-size:13.5px;">Renesanční pevnost rodu Este na okraji delty Pádu a lesa Bosco della Mesola.</td>
+              <td style="white-space:nowrap;font-size:13px;">Exteriéry volné / muzeum dle ceníku<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-mesola">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.22940&amp;y=44.92060&amp;z=14&amp;source=coor&amp;id=12.22940,44.92060" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=44.92060,12.22940" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Castel Beseno (největší hrad Trentina)</strong><br><span class="muted">Den 4</span></td>
+              <td style="font-size:13.5px;">Obří renesanční pevnost na kopci nad údolím Adige přímo na cestě z delty do Trenta.</td>
+              <td style="white-space:nowrap;font-size:13px;">Dle ceníku<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-beseno">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=11.11140&amp;y=45.93250&amp;z=14&amp;source=coor&amp;id=11.11140,45.93250" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.93250,11.11140" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Castel Thun (Val di Non)</strong><br><span class="muted">Den 7</span></td>
+              <td style="font-size:13.5px;">Pohádkový renesanční hrad s věžemi a původním vybavením uprostřed jablečných sadů Val di Non.</td>
+              <td style="white-space:nowrap;font-size:13px;">Dle ceníku<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-thun">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=11.09330&amp;y=46.26690&amp;z=14&amp;source=coor&amp;id=11.09330,46.26690" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.26690,11.09330" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Skalní poustevna San Romedio (soutěska)</strong><br><span class="muted">Den 7</span></td>
+              <td style="font-size:13.5px;">Dramatický komplex pěti kostelů nalepený na 70m skalní věži — nádherná přístupová cesta vytesaná ve skále.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-romedio">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=11.10970&amp;y=46.36690&amp;z=14&amp;source=coor&amp;id=11.10970,46.36690" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.36690,11.10970" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#15803d;">⛰️ Hory, soutěsky &amp; jezera</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Canyon Rio Sass (Fondo — lávková soutěska)</strong><br><span class="muted">Den 5</span></td>
+              <td style="font-size:13.5px;">Hluboká chladná soutěska s kovovými lávkami, vodopády a helmou — ideální odpolední doplněk ke kajakům.</td>
+              <td style="white-space:nowrap;font-size:13px;">Vstupné s průvodcem<br><span class="muted">Bez věkového limitu</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-riosass">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=11.13670&amp;y=46.43780&amp;z=14&amp;source=coor&amp;id=11.13670,46.43780" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.43780,11.13670" target="_blank" rel="noopener">Google Maps</a><a href="https://www.canyonriosass.it/" target="_blank" rel="noopener">Web</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Lago di Tovel (Brentské Dolomity)</strong><br><span class="muted">Den 8</span></td>
+              <td style="font-size:13.5px;">Křišťálové horské jezero v 1 178 m n. m. v srdci NP Adamello-Brenta — okruh lesem a odpolední koupání/piknik.</td>
+              <td style="white-space:nowrap;font-size:13px;">Placené parkování (v létě rezervace)<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-tovel">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=10.94890&amp;y=46.26110&amp;z=14&amp;source=coor&amp;id=10.94890,46.26110" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.26110,10.94890" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Lago di Molveno &amp; Castel Stenico</strong><br><span class="muted">Den 9</span></td>
+              <td style="font-size:13.5px;">Jedno z nejhezčích italských horských jezer přímo pod masivem Brenty + středověký hrad Stenico na závěr.</td>
+              <td style="white-space:nowrap;font-size:13px;">Jezero zdarma / hrad dle ceníku<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-molveno">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=10.96280&amp;y=46.13890&amp;z=14&amp;source=coor&amp;id=10.96280,46.13890" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=46.13890,10.96280" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+        <h3><span class="pill" style="background:#0891b2;">🏖️ Moře &amp; zátoky</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Místo</th><th>Popis</th><th>Cena / věkový limit</th><th>Odkazy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Rosolina Mare &amp; botanická zahrada delty</strong><br><span class="muted">Den 1</span></td>
+              <td style="font-size:13.5px;">Podvečerní koupání na rozlehlé písčité pláži mezi mořem a piniovými lesy po příjezdu z Prahy.</td>
+              <td style="white-space:nowrap;font-size:13px;">Pláž volná<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-rosolina">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.32750&amp;y=45.10720&amp;z=14&amp;source=coor&amp;id=12.32750,45.10720" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.10720,12.32750" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr>
+            <tr>
+              <td><strong>Chioggia („Malé Benátky“) &amp; ostrov Pellestrina</strong><br><span class="muted">Den 3</span></td>
+              <td style="font-size:13.5px;">Autentické rybářské město s kanály bez davů Benátek a klidná úzká pláž na ostrově Pellestrina.</td>
+              <td style="white-space:nowrap;font-size:13px;">Zdarma (trajekt na Pellestrinu placený)<br><span class="muted">Bez omezení</span></td>
+              <td><div style="display:flex;flex-wrap:wrap;gap:4px;"><button type="button" class="btn btn-sm" data-focus="vd-p-chioggia">📍 Na mapu</button><a href="https://mapy.cz/zakladni?x=12.27940&amp;y=45.22060&amp;z=14&amp;source=coor&amp;id=12.27940,45.22060" target="_blank" rel="noopener">Mapy.cz</a><a href="https://www.google.com/maps/search/?api=1&amp;query=45.22060,12.27940" target="_blank" rel="noopener">Google Maps</a></div></td>
+            </tr></tbody>
+        </table></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" data-panel="tab-budget" role="tabpanel" hidden>
+    <section>
+      <h2>Orientační rozpočet (Ne 18. 7. – Út 27. 7. 2027)</h2>
+      <p class="muted">Ubytování je uvedeno <strong>celkem za všech 8 osob</strong>; aktivity, doprava a jídlo za <strong>1 rodinu (4 osoby)</strong>. Přepočet počítá s kurzem ~25 Kč/€.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Položka</th><th class="num">CELKEM 8 osob</th><th class="num">Na 1 rodinu (4 os.)</th><th>Poznámka</th></tr></thead>
+        <tbody><tr><td><strong>Ubytování (9 nocí)</strong></td><td class='num'><strong>36 000 – 46 000 Kč</strong></td><td class='num'><strong>18 000 – 23 000 Kč</strong></td><td style='font-size:13.5px;'>3 noci Delta del Po se snídaní (15–19 tis.) + 6 nocí Val di Non / Ledro (21–27 tis.)</td></tr><tr><td>Aktivity &amp; vstupy</td><td class='num'>—</td><td class='num'>14 000 – 19 000 Kč</td><td style='font-size:13.5px;'>2×40 HP delta (~4–5,2 tis.) + kajaky Novella (~5,25 tis.) + canyoning Rio Nero (~7,5–9 tis.) + hrady/Rio Sass</td></tr><tr><td>Doprava (1 auto)</td><td class='num'>—</td><td class='num'>10 500 – 13 000 Kč</td><td style='font-size:13.5px;'>Cca 1 850–2 050 km vč. výletů, AT známka, Brenner mýto, IT dálnice</td></tr><tr><td>Jídlo &amp; pití</td><td class='num'>—</td><td class='num'>14 000 – 18 000 Kč</td><td style='font-size:13.5px;'>3× domácí snídaně v ceně + 6 dní vlastní vaření + pár restaurací</td></tr><tr><td><strong>Celkem orientačně</strong></td><td class='num'><strong>—</strong></td><td class='num'><strong>56 500 – 73 000 Kč</strong></td><td style='font-size:13.5px;'>Největší cenová rezerva na ubytování + unikátní kajaky uvnitř skalního kaňonu</td></tr></tbody>
+      </table></div>
+      <h3>Akční checklist rezervací pro tuto variantu</h3>
+      <ul><li>Leden–únor 2027: poptat napřímo agriturisma v deltě (Ne 18. 7. – St 21. 7.) a Ciasa Erica / Chalet La Nos / maso u Fondo (St 21. 7. – Út 27. 7.).</li><li>Březen–květen 2027: rezervovat kajaky v kaňonu Rio Novella (parcofluvialenovella.it), canyoning Rio Nero (pozor: objednat standardní verzi 8–12+, ne „advanced 16+“!) a 40 HP čluny v Porto Levante.</li><li>Ověřit letní rezervaci parkování u Lago di Tovel a případně zastávku v Museo Storico Italiano della Guerra (Rovereto).</li><li>Červen 2027: dálniční známka AT, brennerské mýto a offline mapy. Stačí občanské průkazy, platí běžný EU roaming.</li></ul>
+    </section>
+  </div></main>
+
+<script>
+
+const VEC_ADRIATIC = [
+  [45.65,13.78],[45.77,13.60],[45.74,13.38],[45.68,13.10],[45.55,12.75],[45.45,12.33],
+  [45.18,12.32],[44.83,12.48],[44.45,12.28],[44.06,12.57],[43.62,13.52],[43.18,13.80],
+  [42.45,14.22],[41.88,16.18],[40.0,18.5],[40.0,19.8],[42.40,18.55],[42.65,18.08],
+  [43.02,17.45],[43.29,17.02],[43.51,16.44],[43.74,15.89],[44.11,15.23],[44.28,15.46],
+  [44.20,15.65],[44.31,15.42],[44.52,15.08],[44.70,14.90],[44.99,14.90],[45.16,14.68],
+  [45.33,14.44],[45.28,14.27],[45.14,14.18],[44.87,13.84],[44.77,13.91],[44.93,13.75],
+  [45.08,13.63],[45.23,13.59],[45.44,13.52],[45.52,13.57],[45.55,13.73],[45.65,13.78]
+];
+const VEC_ISLANDS = [
+  [[45.25,14.54],[45.18,14.66],[45.03,14.77],[44.96,14.74],[45.00,14.55],[45.14,14.46],[45.25,14.54]],
+  [[45.18,14.34],[45.06,14.43],[44.78,14.46],[44.62,14.52],[44.70,14.36],[44.95,14.33],[45.18,14.34]],
+  [[44.84,14.72],[44.79,14.85],[44.70,14.81],[44.74,14.70],[44.84,14.72]],
+  [[44.68,14.86],[44.55,14.98],[44.34,15.22],[44.31,15.10],[44.45,14.95],[44.63,14.78],[44.68,14.86]]
+];
+const VEC_BORDERS = [
+  // CZ-DE & CZ-AT
+  [[50.25,12.10],[49.85,12.50],[49.30,13.00],[48.80,13.83],[48.57,14.42],[48.95,15.05],[48.72,16.95]],
+  // AT-DE (around Salzburg/Passau to Tyrol)
+  [[48.55,13.45],[48.10,12.88],[47.68,13.02],[47.55,12.60],[47.42,12.15],[47.58,11.50],[47.45,10.65]],
+  // AT-IT (Resia -> Brenner -> Carnic Alps)
+  [[46.85,10.48],[47.00,11.50],[47.06,12.18],[46.68,12.40],[46.62,12.75],[46.58,13.10],[46.53,13.71]],
+  // AT-SI
+  [[46.53,13.71],[46.68,14.35],[46.64,14.88],[46.70,15.35],[46.72,15.98],[46.87,16.12]],
+  // AT-HU
+  [[48.02,17.16],[47.65,16.65],[47.18,16.40],[46.87,16.12]],
+  // IT-SI
+  [[46.53,13.71],[46.31,13.48],[46.02,13.49],[45.80,13.62],[45.58,13.73]],
+  // SI-HR
+  [[45.47,13.61],[45.43,14.08],[45.52,14.42],[45.48,14.95],[45.64,15.28],[45.84,15.65],[46.17,15.62],[46.42,16.36],[46.55,16.60]],
+  // HR-BA
+  [[45.22,15.75],[44.95,15.78],[44.70,15.98],[44.28,16.18],[43.80,16.65],[43.25,17.20],[42.65,18.25]]
+];
+const VEC_COUNTRIES = [
+  [49.55,15.35,"CZ · ČESKO"],
+  [47.55,14.35,"AT · RAKOUSKO"],
+  [46.10,12.15,"IT · ITÁLIE"],
+  [46.08,14.85,"SI · SLOVINSKO"],
+  [45.05,15.65,"HR · CHORVATSKO"],
+  [48.55,12.15,"DE · NĚMECKO"],
+  [47.15,17.25,"HU · MAĎARSKO"],
+  [44.45,16.65,"BA · BOSNA A H."]
+];
+const VEC_CITIES = [
+  [50.0755,14.4378,"Praha"],[48.3069,14.2858,"Linz"],[48.2082,16.3738,"Vídeň"],
+  [47.8095,13.0550,"Salzburg"],[47.0707,15.4395,"Graz"],[46.6103,13.8558,"Villach"],
+  [46.0569,14.5058,"Lublaň"],[46.5547,15.6459,"Maribor"],[45.8150,15.9819,"Záhřeb"],
+  [46.0711,13.2346,"Udine"],[45.6495,13.7768,"Terst"],[45.4408,12.3155,"Benátky"],
+  [45.3271,14.4422,"Rijeka"],[44.8666,13.8496,"Pula"],[44.1194,15.2314,"Zadar"],
+  [43.5081,16.4402,"Split"],[47.2692,11.4041,"Innsbruck"],[48.1351,11.5820,"Mnichov"],
+  [46.4983,11.3548,"Bolzano"],[46.0748,11.1217,"Trento"],[46.8278,12.7690,"Lienz"],
+  [45.2206,12.2794,"Chioggia"]
+];
+
+function createMercatorMap(target, opts) {
+  const el = typeof target === 'string' ? document.getElementById(target) : target;
+  el.innerHTML =
+    '<svg class="map-vector" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<div class="map-tiles"></div>' +
+    '<svg class="map-borders-overlay" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<svg class="map-routes" xmlns="http://www.w3.org/2000/svg"></svg>' +
+    '<div class="map-markers"></div>' +
+    '<div class="map-zoom"><button type="button" data-z="1" aria-label="Přiblížit">+</button><button type="button" data-z="-1" aria-label="Oddálit">−</button></div>' +
+    '<div class="map-tip"></div>' +
+    '<div class="map-popup"><button type="button" class="pop-close" aria-label="Zavřít">×</button><div class="pop-body"></div></div>' +
+    '<div class="map-attrib">Esri World Street · OSRM</div>';
+
+  const svgVec = el.querySelector('.map-vector');
+  const tilesEl = el.querySelector('.map-tiles');
+  const svgBorders = el.querySelector('.map-borders-overlay');
+  const svgRoutes = el.querySelector('.map-routes');
+  const markersEl = el.querySelector('.map-markers');
+  const tipEl = el.querySelector('.map-tip');
+  const popupEl = el.querySelector('.map-popup');
+  const popBody = el.querySelector('.pop-body');
+  const attribEl = el.querySelector('.map-attrib');
+
+  const TILE_PROVIDERS = {
+    esri: { label: '© Esri / HERE / OSM · OSRM', url: (z,x,y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}` },
+    topo: { label: '© Esri World Topo · OSRM', url: (z,x,y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}` },
+    osm: { label: '© OpenStreetMap · OSRM', url: (z,x,y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png` },
+    offline: { label: 'Offline vektorová mapa · OSRM', url: null }
+  };
+
+  let state = { lat: 45.8, lon: 14.0, zoom: 7, provider: opts.provider || 'esri', showBorders: true, routes: [], markers: [], openId: null };
+  let activePopupCoord = null;
+  let dragging = false, dragStart = null, justDragged = false;
+  let tileCache = {};
+
+  function project(lat, lon, z) {
+    const scale = 256 * Math.pow(2, z);
+    const x = (lon + 180) / 360 * scale;
+    const clat = Math.max(-85, Math.min(85, lat));
+    const rad = clat * Math.PI / 180;
+    const y = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * scale;
+    return [x, y];
+  }
+  function unproject(x, y, z) {
+    const scale = 256 * Math.pow(2, z);
+    const lon = x / scale * 360 - 180;
+    const n = Math.PI - 2 * Math.PI * y / scale;
+    const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return [lat, lon];
+  }
+  function toScreen(lat, lon) {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const c = project(state.lat, state.lon, state.zoom);
+    const p = project(lat, lon, state.zoom);
+    return [w / 2 + (p[0] - c[0]), h / 2 + (p[1] - c[1])];
+  }
+
+  function polyAttr(coords) {
+    return coords.map(pt => {
+      const s = toScreen(pt[0], pt[1]);
+      return s[0].toFixed(1) + ',' + s[1].toFixed(1);
+    }).join(' ');
+  }
+
+  function drawVector() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgVec.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const parts = [];
+    // Soft green-beige land background
+    parts.push(`<rect x="0" y="0" width="${w}" height="${h}" fill="#eef2e6"/>`);
+    // Subtle lat/lon graticule
+    for (let lo = 8; lo <= 20; lo += 2) {
+      const x1 = toScreen(52, lo)[0];
+      parts.push(`<line x1="${x1.toFixed(1)}" y1="0" x2="${x1.toFixed(1)}" y2="${h}" stroke="#dde3d2" stroke-width="1"/>`);
+    }
+    for (let la = 40; la <= 52; la += 2) {
+      const y1 = toScreen(la, 14)[1];
+      parts.push(`<line x1="0" y1="${y1.toFixed(1)}" x2="${w}" y2="${y1.toFixed(1)}" stroke="#dde3d2" stroke-width="1"/>`);
+    }
+    // Adriatic sea
+    parts.push(`<polygon points="${polyAttr(VEC_ADRIATIC)}" fill="#bfe0f7" stroke="#7fb3d5" stroke-width="1.3"/>`);
+    // Islands
+    VEC_ISLANDS.forEach(isl => {
+      parts.push(`<polygon points="${polyAttr(isl)}" fill="#eef2e6" stroke="#7fb3d5" stroke-width="1.1"/>`);
+    });
+    // Borders
+    VEC_BORDERS.forEach(b => {
+      parts.push(`<polyline points="${polyAttr(b)}" fill="none" stroke="#9aa5b1" stroke-width="1.4" stroke-dasharray="5,4"/>`);
+    });
+    // Reference cities (vector fallback)
+    VEC_CITIES.forEach(([la, lo, name]) => {
+      const [sx, sy] = toScreen(la, lo);
+      if (sx < -40 || sx > w + 40 || sy < -20 || sy > h + 20) return;
+      parts.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.8" fill="#64748b"/>`);
+      parts.push(`<text x="${(sx + 5).toFixed(1)}" y="${(sy + 4).toFixed(1)}" font-size="11" font-weight="600" fill="#475569" stroke="#eef2e6" stroke-width="3" paint-order="stroke">${name}</text>`);
+    });
+    svgVec.innerHTML = parts.join('');
+  }
+
+  function drawBordersOverlay() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgBorders.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    if (!state.showBorders) { svgBorders.innerHTML = ''; return; }
+    const parts = [];
+    VEC_BORDERS.forEach(b => {
+      const pts = polyAttr(b);
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="5" stroke-opacity="0.88" stroke-linejoin="round" stroke-linecap="round"/>`);
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#be123c" stroke-width="2.6" stroke-dasharray="8,5" stroke-linejoin="round" stroke-linecap="round"/>`);
+    });
+    VEC_COUNTRIES.forEach(([la, lo, label]) => {
+      const [sx, sy] = toScreen(la, lo);
+      if (sx < -30 || sx > w + 30 || sy < -20 || sy > h + 20) return;
+      const bw = label.length * 6.8 + 16;
+      const bx = sx - bw / 2, by = sy - 10;
+      parts.push(`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="20" rx="10" fill="rgba(255,255,255,0.88)" stroke="#be123c" stroke-width="1.2"/>`);
+      parts.push(`<text x="${sx.toFixed(1)}" y="${(sy + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#881337">${label}</text>`);
+    });
+    svgBorders.innerHTML = parts.join('');
+  }
+
+  function drawTiles() {
+    const prov = TILE_PROVIDERS[state.provider];
+    attribEl.textContent = prov.label;
+    tilesEl.innerHTML = '';
+    if (!prov.url) return;
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const z = Math.round(state.zoom);
+    const maxTile = Math.pow(2, z);
+    const c = project(state.lat, state.lon, z);
+    const x0 = Math.floor((c[0] - w / 2) / 256) - 0;
+    const x1 = Math.floor((c[0] + w / 2) / 256) + 0;
+    const y0 = Math.floor((c[1] - h / 2) / 256) - 0;
+    const y1 = Math.floor((c[1] + h / 2) / 256) + 0;
+    const frag = document.createDocumentFragment();
+    for (let tx = x0; tx <= x1; tx++) {
+      for (let ty = y0; ty <= y1; ty++) {
+        if (ty < 0 || ty >= maxTile) continue;
+        const wtx = ((tx % maxTile) + maxTile) % maxTile;
+        const url = prov.url(z, wtx, ty);
+        const img = document.createElement('img');
+        img.alt = '';
+        img.style.left = Math.round(w / 2 + tx * 256 - c[0]) + 'px';
+        img.style.top = Math.round(h / 2 + ty * 256 - c[1]) + 'px';
+        img.onerror = () => { img.remove(); };
+        img.src = url;
+        frag.appendChild(img);
+      }
+    }
+    tilesEl.appendChild(frag);
+  }
+
+  function drawRoutes() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    svgRoutes.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svgRoutes.innerHTML = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    state.routes.forEach(r => {
+      const pts = polyAttr(r.coords);
+      // White halo for crispness
+      const halo = document.createElementNS(ns, 'polyline');
+      halo.setAttribute('points', pts);
+      halo.setAttribute('fill', 'none');
+      halo.setAttribute('stroke', '#ffffff');
+      halo.setAttribute('stroke-opacity', '0.75');
+      halo.setAttribute('stroke-width', (r.weight || 4) + 3);
+      halo.setAttribute('stroke-linejoin', 'round');
+      halo.setAttribute('stroke-linecap', 'round');
+      svgRoutes.appendChild(halo);
+
+      const line = document.createElementNS(ns, 'polyline');
+      line.setAttribute('points', pts);
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', r.color);
+      line.setAttribute('stroke-opacity', r.opacity ?? 0.88);
+      line.setAttribute('stroke-width', r.weight || 4);
+      line.setAttribute('stroke-linejoin', 'round');
+      line.setAttribute('stroke-linecap', 'round');
+      if (r.dash) line.setAttribute('stroke-dasharray', r.dash);
+      svgRoutes.appendChild(line);
+
+      if (r.tooltip || r.onClick) {
+        const hit = document.createElementNS(ns, 'polyline');
+        hit.setAttribute('points', pts);
+        hit.setAttribute('fill', 'none');
+        hit.setAttribute('stroke', 'transparent');
+        hit.setAttribute('stroke-width', '14');
+        hit.setAttribute('class', 'hit');
+        hit.addEventListener('pointermove', ev => {
+          if (!r.tooltip) return;
+          const rect = el.getBoundingClientRect();
+          tipEl.textContent = r.tooltip;
+          tipEl.style.display = 'block';
+          tipEl.style.left = Math.min(rect.width - 260, Math.max(8, ev.clientX - rect.left + 12)) + 'px';
+          tipEl.style.top = Math.max(8, ev.clientY - rect.top - 30) + 'px';
+        });
+        hit.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
+        if (r.onClick) {
+          hit.addEventListener('click', ev => {
+            if (justDragged) return;
+            ev.stopPropagation();
+            r.onClick();
+          });
+        }
+        svgRoutes.appendChild(hit);
+      }
+    });
+  }
+
+  function positionPopup() {
+    if (!popupEl.classList.contains('open') || !activePopupCoord) return;
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    const [sx, sy] = toScreen(activePopupCoord[0], activePopupCoord[1]);
+    const pw = Math.min(300, w - 24);
+    const left = Math.max(12, Math.min(w - pw - 12, sx - pw / 2));
+    const ph = popupEl.offsetHeight || 190;
+    let top = sy - ph - 38;
+    if (top < 12) top = Math.min(h - ph - 12, sy + 10);
+    popupEl.style.left = Math.round(left) + 'px';
+    popupEl.style.top = Math.round(Math.max(12, top)) + 'px';
+  }
+
+  function drawMarkers() {
+    const w = el.clientWidth || 800, h = el.clientHeight || 520;
+    markersEl.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    state.markers.forEach(m => {
+      const [sx, sy] = toScreen(m.lat, m.lon);
+      if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mk-btn';
+      btn.style.left = sx.toFixed(1) + 'px';
+      btn.style.top = sy.toFixed(1) + 'px';
+      btn.title = m.title || m.name || '';
+      btn.innerHTML = m.html;
+      btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (m.onClick) m.onClick();
+        else if (m.popupHtml) api.openPopup(m.id, [m.lat, m.lon], m.popupHtml);
+      });
+      frag.appendChild(btn);
+    });
+    markersEl.appendChild(frag);
+    positionPopup();
+  }
+
+  function draw() {
+    drawVector();
+    drawTiles();
+    drawBordersOverlay();
+    drawRoutes();
+    drawMarkers();
+  }
+
+  const api = {
+    setData(routes, markers, skipDraw) {
+      state.routes = routes;
+      state.markers = markers;
+      if (!skipDraw) draw();
+    },
+    setProvider(p) {
+      state.provider = TILE_PROVIDERS[p] ? p : 'esri';
+      drawTiles();
+    },
+    setBorders(show) {
+      state.showBorders = !!show;
+      drawBordersOverlay();
+    },
+    setView(lat, lon, zoom) {
+      state.lat = lat; state.lon = lon;
+      state.zoom = Math.max(4, Math.min(16, Math.round(zoom)));
+      draw();
+    },
+    fitBounds(coords, pad) {
+      if (!coords || !coords.length) return;
+      const w = el.clientWidth || 800, h = el.clientHeight || 520;
+      const p = pad || 40;
+      let minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
+      coords.forEach(([la, lo]) => {
+        if (la < minLa) minLa = la; if (la > maxLa) maxLa = la;
+        if (lo < minLo) minLo = lo; if (lo > maxLo) maxLo = lo;
+      });
+      const cLat = (minLa + maxLa) / 2, cLon = (minLo + maxLo) / 2;
+      let bestZ = 5;
+      for (let z = 14; z >= 4; z--) {
+        const a = project(maxLa, minLo, z);
+        const b = project(minLa, maxLo, z);
+        if (Math.abs(b[0] - a[0]) <= Math.max(120, w - 2 * p) && Math.abs(b[1] - a[1]) <= Math.max(120, h - 2 * p)) {
+          bestZ = z; break;
+        }
+      }
+      state.lat = cLat; state.lon = cLon; state.zoom = bestZ;
+      draw();
+    },
+    openPopup(id, coord, html) {
+      state.openId = id;
+      activePopupCoord = coord;
+      popBody.innerHTML = html;
+      popupEl.classList.add('open');
+      positionPopup();
+    },
+    closePopup() {
+      state.openId = null;
+      activePopupCoord = null;
+      popupEl.classList.remove('open');
+    },
+    destroy() {
+      window.removeEventListener('resize', draw);
+    }
+  };
+
+  popupEl.querySelector('.pop-close').addEventListener('click', () => api.closePopup());
+  popupEl.addEventListener('pointerdown', e => e.stopPropagation());
+  popupEl.addEventListener('click', e => e.stopPropagation());
+  el.querySelectorAll('.map-zoom button').forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      const nz = Math.max(4, Math.min(16, state.zoom + parseInt(b.dataset.z, 10)));
+      if (nz !== state.zoom) { state.zoom = nz; draw(); }
+    });
+  });
+  el.addEventListener('pointerdown', e => {
+    if (e.target.closest('.map-zoom') || e.target.closest('.map-popup') || e.target.closest('.mk-btn')) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const c = project(state.lat, state.lon, state.zoom);
+    dragStart = { x: e.clientX, y: e.clientY, cx: c[0], cy: c[1], pointerId: e.pointerId, moved: false };
+    dragging = false;
+  });
+  el.addEventListener('pointermove', e => {
+    if (!dragStart) return;
+    const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+    if (!dragStart.moved) {
+      if (Math.hypot(dx, dy) <= 4) return;
+      dragStart.moved = true;
+      dragging = true;
+      el.classList.add('dragging');
+      try { el.setPointerCapture(dragStart.pointerId); } catch (_) {}
+    }
+    const np = unproject(dragStart.cx - dx, dragStart.cy - dy, state.zoom);
+    state.lat = Math.max(36, Math.min(56, np[0]));
+    state.lon = Math.max(5, Math.min(25, np[1]));
+    draw();
+  });
+  const endDrag = () => {
+    if (dragStart && dragStart.moved) {
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 60);
+    }
+    dragging = false;
+    dragStart = null;
+    el.classList.remove('dragging');
+  };
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    const nz = Math.max(4, Math.min(16, state.zoom + (e.deltaY < 0 ? 1 : -1)));
+    if (nz !== state.zoom) { state.zoom = nz; draw(); }
+  }, { passive: false });
+  el.addEventListener('click', () => { if (!justDragged) api.closePopup(); });
+  window.addEventListener('resize', draw);
+  return api;
+}
+
+
+function escHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function xmlEsc(s) {
+  return String(s || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+}
+
+function mountVariantView(root, DATA, opts) {
+  const syncHash = !(opts && opts.noHash);
+  const mapEl = root.querySelector('.map-canvas');
+  const mapSec = root.querySelector('.map-card');
+  const status = root.querySelector('.status-text');
+  const map = createMercatorMap(mapEl, { provider: 'esri' });
+
+  function openTab(tabId) {
+    root.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+      const on = btn.dataset.tab === tabId;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    root.querySelectorAll('.tabpanel').forEach(panel => {
+      panel.hidden = panel.dataset.panel !== tabId;
+    });
+    if (syncHash) {
+      try { history.replaceState(null, '', '#' + tabId); } catch (e) {}
+    }
+  }
+  root.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+    btn.addEventListener('click', () => openTab(btn.dataset.tab));
+  });
+  if (syncHash) {
+    const h = location.hash.replace('#', '');
+    if (h) {
+      const direct = root.querySelector('.tabpanel[data-panel="' + h + '"]');
+      if (direct) openTab(h);
+    }
+  }
+
+  function pinHtml(m) {
+    const sm = (m.cat === 'praha' || m.cat === 'priroda' || m.cat === 'more') ? ' pin-sm' : '';
+    return `<div class="pin${sm}" style="background:${m.color}"><span>${m.emoji}</span></div>`;
+  }
+  function makePopupHtml(m) {
+    const metaParts = [];
+    if (m.place) metaParts.push(m.place);
+    if (m.price) metaParts.push(m.price);
+    if (m.age) metaParts.push(m.age);
+    const links = [];
+    if (m.booking) links.push(`<a class="bk" href="${escHtml(m.booking)}" target="_blank" rel="noopener">Booking 2027</a>`);
+    if (m.url) links.push(`<a href="${escHtml(m.url)}" target="_blank" rel="noopener">${escHtml(m.urlLabel || 'Web')}</a>`);
+    links.push(`<a href="${escHtml(m.mapycz)}" target="_blank" rel="noopener">Mapy.cz</a>`);
+    links.push(`<a href="${escHtml(m.gmaps)}" target="_blank" rel="noopener">Google Maps</a>`);
+    const days = (m.cat === 'z1' || m.cat === 'z2' || m.cat === 'praha') ? '' : `<div class="pop-meta">🗓️ ${m.days.map(d => 'Den ' + d).join(', ')}</div>`;
+    const thumbHtml = m.thumb ? `<img class="pop-thumb" src="${escHtml(m.thumb)}" alt="${escHtml(m.name)}">` : '';
+    return `
+      ${thumbHtml}
+      <span class="pop-cat" style="background:${m.color}">${m.emoji} ${escHtml(m.catLabel)}</span>
+      <div class="pop-title">${escHtml(m.name)}</div>
+      ${metaParts.length ? `<div class="pop-meta">${escHtml(metaParts.join(' · '))}</div>` : ''}
+      ${days}
+      <div class="pop-desc">${escHtml(m.desc)}</div>
+      <div class="pop-links">${links.join('')}</div>`;
+  }
+
+  const markerById = {};
+  DATA.markers.forEach(m => { markerById[m.id] = m; });
+
+  let activeCat = 'all';
+  let activeDay = 'all';
+
+  function render(fitMode) {
+    const routesToShow = [];
+    const markersToShow = [];
+    const boundsPts = [];
+
+    DATA.routes.forEach(r => {
+      const show = activeDay === 'all' ? !r.longTrip || fitMode === 'prague' : r.day === activeDay;
+      if (!show) return;
+      routesToShow.push({
+        coords: r.coords,
+        color: r.color,
+        weight: activeDay === 'all' ? (r.longTrip ? 3 : 3.5) : 5,
+        opacity: activeDay === 'all' ? (r.longTrip ? 0.72 : 0.8) : 0.95,
+        dash: r.longTrip ? '8,7' : null,
+        tooltip: `Den ${r.day} (${r.date}): ${r.title} · ${r.km} km · ~${r.dur}`
+      });
+      if (activeDay !== 'all' || fitMode === 'prague') r.coords.forEach(c => boundsPts.push(c));
+    });
+
+    DATA.markers.forEach(m => {
+      const catOk = activeCat === 'all' ||
+        (activeCat === 'accom' && (m.cat === 'z1' || m.cat === 'z2')) ||
+        m.cat === activeCat;
+      const dayOk = activeDay === 'all' || m.days.includes(activeDay);
+      if (activeDay === 'all' && m.cat === 'praha' && fitMode !== 'prague') return;
+      if (catOk && dayOk) {
+        markersToShow.push({
+          id: m.id, lat: m.lat, lon: m.lon, title: m.name,
+          html: pinHtml(m), popupHtml: makePopupHtml(m)
+        });
+        if (activeDay !== 'all' || fitMode === 'prague' || m.cat !== 'praha') boundsPts.push([m.lat, m.lon]);
+      }
+    });
+
+    map.setData(routesToShow, markersToShow, fitMode === 'prague' || fitMode === 'region' || fitMode === 'day');
+
+    if (fitMode === 'prague') {
+      map.fitBounds(boundsPts, 38);
+      status.textContent = 'Zobrazena celá trasa z Prahy a zpět (čárkovaně dálkové přesuny).';
+    } else if (fitMode === 'region') {
+      const regPts = DATA.markers.filter(m => m.cat !== 'praha').map(m => [m.lat, m.lon]);
+      map.fitBounds(regPts, 48);
+      status.textContent = `Zobrazen region (${markersToShow.length} bodů). Klikni na špendlík pro odkazy.`;
+    } else if (fitMode === 'day') {
+      const rd = DATA.routes.find(r => r.day === activeDay);
+      if (boundsPts.length) map.fitBounds(boundsPts, 56);
+      if (rd) status.textContent = `Den ${rd.day} (${rd.date}): ${rd.title} — ${rd.km} km · ~${rd.dur} (${markersToShow.length} bodů).`;
+    } else {
+      status.textContent = `Filtr: zobrazeno ${markersToShow.length} bodů.`;
+    }
+  }
+
+  root.querySelectorAll('[data-prov]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      root.querySelectorAll('[data-prov]').forEach(b => b.classList.toggle('active', b === btn));
+      map.setProvider(btn.dataset.prov);
+    });
+  });
+  let bordersOn = true;
+  root.querySelector('.btn-borders').addEventListener('click', e => {
+    bordersOn = !bordersOn;
+    e.currentTarget.classList.toggle('active', bordersOn);
+    map.setBorders(bordersOn);
+  });
+
+  root.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b === btn));
+      render(null);
+    });
+  });
+  root.querySelectorAll('[data-day]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeDay = btn.dataset.day === 'all' ? 'all' : parseInt(btn.dataset.day, 10);
+      root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b === btn));
+      render(activeDay === 'all' ? 'region' : 'day');
+    });
+  });
+  root.querySelector('.btn-region').addEventListener('click', () => {
+    activeDay = 'all';
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    map.closePopup();
+    render('region');
+  });
+  root.querySelector('.btn-prague').addEventListener('click', () => {
+    activeDay = 'all'; activeCat = 'all';
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+    map.closePopup();
+    render('prague');
+  });
+
+  function focusMarker(id) {
+    const m = markerById[id];
+    if (!m) return;
+    activeCat = 'all'; activeDay = 'all';
+    root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+    root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', b.dataset.day === 'all'));
+    render(null);
+    mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      map.setView(m.lat, m.lon, 11);
+      map.openPopup(m.id, [m.lat, m.lon], makePopupHtml(m));
+    }, 240);
+  }
+  root.querySelectorAll('[data-focus]').forEach(el => el.addEventListener('click', () => focusMarker(el.dataset.focus)));
+  root.querySelectorAll('[data-day-btn]').forEach(el => {
+    el.addEventListener('click', () => {
+      const d = parseInt(el.dataset.dayBtn, 10);
+      activeDay = d; activeCat = 'all';
+      root.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+      root.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.day, 10) === d));
+      mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => render('day'), 180);
+    });
+  });
+
+  root.querySelector('.btn-kml').addEventListener('click', () => {
+    const parts = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>',
+      `<name>${xmlEsc(DATA.title)}</name>`,
+      '<Folder><name>Ubytování a místa</name>',
+    ];
+    DATA.markers.forEach(m => {
+      const desc = [m.catLabel, m.place, m.price, m.age, m.desc, m.booking ? 'Booking: ' + m.booking : '', m.url ? 'Web: ' + m.url : ''].filter(Boolean).join('\n');
+      parts.push(`<Placemark><name>${xmlEsc(m.emoji + ' ' + m.name)}</name><description>${xmlEsc(desc)}</description><Point><coordinates>${m.lon},${m.lat},0</coordinates></Point></Placemark>`);
+    });
+    parts.push('</Folder><Folder><name>Trasy autem</name>');
+    DATA.routes.forEach(r => {
+      const coordText = r.coords.map(c => `${c[1]},${c[0]},0`).join(' ');
+      parts.push(`<Placemark><name>${xmlEsc('Den ' + r.day + ' (' + r.date + '): ' + r.title + ' - ' + r.km + ' km')}</name><description>${xmlEsc(r.plan)}</description><LineString><tessellate>1</tessellate><coordinates>${coordText}</coordinates></LineString></Placemark>`);
+    });
+    parts.push('</Folder></Document></kml>');
+    const blob = new Blob([parts.join('\n')], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = DATA.fileSlug + '.kml';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
+  render('region');
+  return () => map.destroy();
+}
+
+const DATA = {"variantId":"vD","fileSlug":"varianta-d-delta-po-trentino","title":"Varianta D: Delta del Po (Rosolina / Albarella) → Trentino (Val di Non & Val di Ledro)","markers":[{"id":"praha","cat":"praha","emoji":"🇨🇿","color":"#1f2933","catLabel":"Praha (start / cíl)","name":"Praha (start a cíl)","place":"Česko","lat":50.0755,"lon":14.4378,"days":[1,10],"price":"","age":"","desc":"Odjezd v neděli 18. 7. 2027, návrat v úterý 27. 7. 2027.","gmaps":"https://www.google.com/maps/search/?api=1&query=50.07550,14.43780","mapycz":"https://mapy.cz/zakladni?x=14.43780&y=50.07550&z=14&source=coor&id=14.43780,50.07550","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vd-z1-1","cat":"z1","emoji":"☕","color":"#0b6e4f","catLabel":"Ubytování Z1 (3 noci, moře + snídaně)","name":"Agriturismo La Presa","place":"Taglio di Po (Delta del Po)","lat":44.9961,"lon":12.2089,"days":[1,2,3,4],"price":"~195–240 €/noc celkem (2 pokoje)","age":"","desc":"Historický venkovský dvůr přímo na břehu Pádu pár minut od Porto Viro, domácí snídaně, zahrada a kola k zapůjčení.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.99610,12.20890","mapycz":"https://mapy.cz/zakladni?x=12.20890&y=44.99610&z=14&source=coor&id=12.20890,44.99610","booking":"https://www.booking.com/searchresults.html?ss=Agriturismo+La+Presa+Taglio+di+Po&checkin=2027-07-18&checkout=2027-07-21&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":"https://www.lapresa.it/","urlLabel":"lapresa.it","thumb":null},{"id":"vd-z1-2","cat":"z1","emoji":"☕","color":"#0b6e4f","catLabel":"Ubytování Z1 (3 noci, moře + snídaně)","name":"Rifugio Natura Delta Po","place":"Rosolina","lat":45.0844,"lon":12.2886,"days":[1,2,3,4],"price":"~190–235 €/noc celkem","age":"","desc":"Foresteria přírodního parku obklopená piniovým lesem a lagunou s italskou snídaní v ceně — klidné zázemí kousek od Rosolina Mare.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.08440,12.28860","mapycz":"https://mapy.cz/zakladni?x=12.28860&y=45.08440&z=14&source=coor&id=12.28860,45.08440","booking":"https://www.booking.com/searchresults.html?ss=Rifugio+Natura+Delta+Po+Rosolina&checkin=2027-07-18&checkout=2027-07-21&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":"https://www.venetodeltapo.it/","urlLabel":"venetodeltapo.it","thumb":null},{"id":"vd-z1-3","cat":"z1","emoji":"☕","color":"#0b6e4f","catLabel":"Ubytování Z1 (3 noci, moře + snídaně)","name":"Agriturismo La Fraterna","place":"Porto Viro / Delta del Po","lat":45.0219,"lon":12.2417,"days":[1,2,3,4],"price":"~195–245 €/noc celkem","age":"","desc":"Rodinná farma s domácími koláči a marmeládami v tiché krajině ramen Pádu a rybářských údolí.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.02190,12.24170","mapycz":"https://mapy.cz/zakladni?x=12.24170&y=45.02190&z=14&source=coor&id=12.24170,45.02190","booking":"https://www.booking.com/searchresults.html?ss=Agriturismo+La+Fraterna+Porto+Viro&checkin=2027-07-18&checkout=2027-07-21&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":"https://www.agriturismolafraterna.it/","urlLabel":"agriturismolafraterna.it","thumb":null},{"id":"vd-z2-1","cat":"z2","emoji":"🏠","color":"#7c3aed","catLabel":"Ubytování Z2 (6 nocí, hory + kuchyň)","name":"Ciasa Erica","place":"Cles (Val di Non)","lat":46.3653,"lon":11.0339,"days":[4,5,6,7,8,9,10],"price":"~145–190 €/noc celkem (2 apt.)","age":"","desc":"Prostorné apartmány se zahradou, terasou a plně vybavenými kuchyněmi přímo u Lago di Santa Giustina a kajaků v kaňonu Novella.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.36530,11.03390","mapycz":"https://mapy.cz/zakladni?x=11.03390&y=46.36530&z=14&source=coor&id=11.03390,46.36530","booking":"https://www.booking.com/searchresults.html?ss=Ciasa+Erica+Cles+Val+di+Non&checkin=2027-07-21&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"vd-z2-2","cat":"z2","emoji":"🏠","color":"#7c3aed","catLabel":"Ubytování Z2 (6 nocí, hory + kuchyň)","name":"Chalet La Nos","place":"Molina di Ledro (Val di Ledro)","lat":45.8758,"lon":10.7689,"days":[4,5,6,7,8,9,10],"price":"~155–200 €/noc celkem","age":"","desc":"Dřevěný chalet v zeleni kousek od chladného horského jezera Lago di Ledro a startu canyoningu Rio Nero.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.87580,10.76890","mapycz":"https://mapy.cz/zakladni?x=10.76890&y=45.87580&z=14&source=coor&id=10.76890,45.87580","booking":"https://www.booking.com/searchresults.html?ss=Chalet+La+Nos+Molina+di+Ledro&checkin=2027-07-21&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"vd-z2-3","cat":"z2","emoji":"🏠","color":"#7c3aed","catLabel":"Ubytování Z2 (6 nocí, hory + kuchyň)","name":"Venkovský dům / maso Fondo–Cavareno","place":"Fondo / Cavareno (Val di Non)","lat":46.4375,"lon":11.1356,"days":[4,5,6,7,8,9,10],"price":"~140–185 €/noc celkem","age":"","desc":"Samostatný horský dům nebo zrekonstruovaný maso se zahradou (3–4 ložnice) přímo u soutěsky Canyon Rio Sass ve vyšší nadmořské výšce (~980 m).","gmaps":"https://www.google.com/maps/search/?api=1&query=46.43750,11.13560","mapycz":"https://mapy.cz/zakladni?x=11.13560&y=46.43750&z=14&source=coor&id=11.13560,46.43750","booking":"https://www.booking.com/searchresults.html?ss=Casa+vacanze+Fondo+Cavareno+Val+di+Non&checkin=2027-07-21&checkout=2027-07-27&group_adults=4&group_children=4&age=13&age=13&age=14&age=14&no_rooms=2&selected_currency=EUR","url":null,"urlLabel":"Oficiální web","thumb":null},{"id":"vd-p-rosolina","cat":"more","emoji":"🏖️","color":"#0891b2","catLabel":"Moře & zátoky","name":"Rosolina Mare & botanická zahrada delty","place":"","lat":45.1072,"lon":12.3275,"days":[1],"price":"Pláž volná","age":"Bez omezení","desc":"Podvečerní koupání na rozlehlé písčité pláži mezi mořem a piniovými lesy po příjezdu z Prahy.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.10720,12.32750","mapycz":"https://mapy.cz/zakladni?x=12.32750&y=45.10720&z=14&source=coor&id=12.32750,45.10720","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vd-p-boat","cat":"adrenalin","emoji":"🌊","color":"#2563eb","catLabel":"Canyoning / Kajaky / Zipline","name":"Porto Levante — 40 HP čluny do delty Pádu","place":"","lat":45.0608,"lon":12.3469,"days":[2],"price":"2×40 HP ~320–420 €/den + palivo (nejlevnější v IT!)","age":"Bez průkazu (senza patente)","desc":"Plavba rameny delty Pádu a lagunami k divokým písečným ostrovům Scanno Cavallari a Isola dell'Amore — volné koupání a pozorování plameňáků!","gmaps":"https://www.google.com/maps/search/?api=1&query=45.06080,12.34690","mapycz":"https://mapy.cz/zakladni?x=12.34690&y=45.06080&z=14&source=coor&id=12.34690,45.06080","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vd-p-mesola","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Castello di Mesola","place":"","lat":44.9206,"lon":12.2294,"days":[2],"price":"Exteriéry volné / muzeum dle ceníku","age":"Bez omezení","desc":"Renesanční pevnost rodu Este na okraji delty Pádu a lesa Bosco della Mesola.","gmaps":"https://www.google.com/maps/search/?api=1&query=44.92060,12.22940","mapycz":"https://mapy.cz/zakladni?x=12.22940&y=44.92060&z=14&source=coor&id=12.22940,44.92060","booking":null,"url":null,"urlLabel":null,"thumb":"img/vd-p-mesola.jpg"},{"id":"vd-p-chioggia","cat":"more","emoji":"🏖️","color":"#0891b2","catLabel":"Moře & zátoky","name":"Chioggia („Malé Benátky“) & ostrov Pellestrina","place":"","lat":45.2206,"lon":12.2794,"days":[3],"price":"Zdarma (trajekt na Pellestrinu placený)","age":"Bez omezení","desc":"Autentické rybářské město s kanály bez davů Benátek a klidná úzká pláž na ostrově Pellestrina.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.22060,12.27940","mapycz":"https://mapy.cz/zakladni?x=12.27940&y=45.22060&z=14&source=coor&id=12.27940,45.22060","booking":null,"url":null,"urlLabel":null,"thumb":"img/vd-p-chioggia.jpg"},{"id":"vd-p-beseno","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Castel Beseno (největší hrad Trentina)","place":"","lat":45.9325,"lon":11.1114,"days":[4],"price":"Dle ceníku","age":"Bez omezení","desc":"Obří renesanční pevnost na kopci nad údolím Adige přímo na cestě z delty do Trenta.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.93250,11.11140","mapycz":"https://mapy.cz/zakladni?x=11.11140&y=45.93250&z=14&source=coor&id=11.11140,45.93250","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vd-p-buonconsiglio","cat":"ww2","emoji":"🪖","color":"#a12622","catLabel":"2. světová válka","name":"Trento: Castello del Buonconsiglio & Gallerie di Piedicastello","place":"","lat":46.0714,"lon":11.1269,"days":[4],"price":"Gallerie zdarma / hrad dle ceníku","age":"Bez omezení","desc":"Monumentální hrad v Trentu + obří silniční tunely Gallerie di Piedicastello proměněné v moderní muzeum 20. století a bombardování Trenta za 2. sv. války.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.07140,11.12690","mapycz":"https://mapy.cz/zakladni?x=11.12690&y=46.07140&z=14&source=coor&id=11.12690,46.07140","booking":null,"url":null,"urlLabel":null,"thumb":"img/vd-p-buonconsiglio.jpg"},{"id":"vd-p-novella","cat":"adrenalin","emoji":"🌊","color":"#2563eb","catLabel":"Canyoning / Kajaky / Zipline","name":"Kajaky kaňonem Rio Novella (Lago di Santa Giustina)","place":"","lat":46.3731,"lon":11.0642,"days":[5],"price":"60 € dosp. / 45 € (5–17 let)","age":"OK od 5 let!","desc":"Unikátní pádlování z jezera přímo dovnitř úzké skalní rozsedliny kaňonu Rio Novella (Parco Fluviale Novella — včas rezervovat slot!).","gmaps":"https://www.google.com/maps/search/?api=1&query=46.37310,11.06420","mapycz":"https://mapy.cz/zakladni?x=11.06420&y=46.37310&z=14&source=coor&id=11.06420,46.37310","booking":null,"url":"https://www.parcofluvialenovella.it/","urlLabel":"Oficiální web","thumb":null},{"id":"vd-p-riosass","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Canyon Rio Sass (Fondo — lávková soutěska)","place":"","lat":46.4378,"lon":11.1367,"days":[5],"price":"Vstupné s průvodcem","age":"Bez věkového limitu","desc":"Hluboká chladná soutěska s kovovými lávkami, vodopády a helmou — ideální odpolední doplněk ke kajakům.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.43780,11.13670","mapycz":"https://mapy.cz/zakladni?x=11.13670&y=46.43780&z=14&source=coor&id=11.13670,46.43780","booking":null,"url":"https://www.canyonriosass.it/","urlLabel":"Oficiální web","thumb":null},{"id":"vd-p-ledro","cat":"adrenalin","emoji":"🌊","color":"#2563eb","catLabel":"Canyoning / Kajaky / Zipline","name":"Canyoning Rio Nero (Val di Ledro) & Lago di Ledro","place":"","lat":45.8819,"lon":10.7514,"days":[6],"price":"~75–90 €/os. (vč. výbavy)","age":"OK od 8–12 let (nebrat „advanced 16+“!)","desc":"Hravý kaňon se skoky, skluzavkami a ~22m slaněním (záložně Palvico od 11–12 let / min. 35–40 kg) + odpolední koupání v chladném Lago di Ledro.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.88190,10.75140","mapycz":"https://mapy.cz/zakladni?x=10.75140&y=45.88190&z=14&source=coor&id=10.75140,45.88190","booking":null,"url":null,"urlLabel":null,"thumb":"img/vd-p-ledro.jpg"},{"id":"vd-p-fortegarda","cat":"ww2","emoji":"🪖","color":"#a12622","catLabel":"2. světová válka","name":"Forte Garda / Monte Brione (Riva del Garda — kryty 1943–45)","place":"","lat":45.8806,"lon":10.8622,"days":[6],"price":"Volně přístupné (exteriéry / vyhlídka)","age":"Bez omezení","desc":"Rakousko-uherská pevnost nad Gardou a v podzemí Monte Brione německé kryty a podzemní továrny z let 1943–1945.","gmaps":"https://www.google.com/maps/search/?api=1&query=45.88060,10.86220","mapycz":"https://mapy.cz/zakladni?x=10.86220&y=45.88060&z=14&source=coor&id=10.86220,45.88060","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vd-p-thun","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Castel Thun (Val di Non)","place":"","lat":46.2669,"lon":11.0933,"days":[7],"price":"Dle ceníku","age":"Bez omezení","desc":"Pohádkový renesanční hrad s věžemi a původním vybavením uprostřed jablečných sadů Val di Non.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.26690,11.09330","mapycz":"https://mapy.cz/zakladni?x=11.09330&y=46.26690&z=14&source=coor&id=11.09330,46.26690","booking":null,"url":null,"urlLabel":null,"thumb":"img/vd-p-thun.jpg"},{"id":"vd-p-romedio","cat":"hrad","emoji":"🏰","color":"#d97706","catLabel":"Hrady & pevnosti","name":"Skalní poustevna San Romedio (soutěska)","place":"","lat":46.3669,"lon":11.1097,"days":[7],"price":"Zdarma","age":"Bez omezení","desc":"Dramatický komplex pěti kostelů nalepený na 70m skalní věži — nádherná přístupová cesta vytesaná ve skále.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.36690,11.10970","mapycz":"https://mapy.cz/zakladni?x=11.10970&y=46.36690&z=14&source=coor&id=11.10970,46.36690","booking":null,"url":null,"urlLabel":null,"thumb":"img/vd-p-romedio.jpg"},{"id":"vd-p-tovel","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Lago di Tovel (Brentské Dolomity)","place":"","lat":46.2611,"lon":10.9489,"days":[8],"price":"Placené parkování (v létě rezervace)","age":"Bez omezení","desc":"Křišťálové horské jezero v 1 178 m n. m. v srdci NP Adamello-Brenta — okruh lesem a odpolední koupání/piknik.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.26110,10.94890","mapycz":"https://mapy.cz/zakladni?x=10.94890&y=46.26110&z=14&source=coor&id=10.94890,46.26110","booking":null,"url":null,"urlLabel":null,"thumb":null},{"id":"vd-p-molveno","cat":"priroda","emoji":"⛰️","color":"#15803d","catLabel":"Hory, soutěsky & jezera","name":"Lago di Molveno & Castel Stenico","place":"","lat":46.1389,"lon":10.9628,"days":[9],"price":"Jezero zdarma / hrad dle ceníku","age":"Bez omezení","desc":"Jedno z nejhezčích italských horských jezer přímo pod masivem Brenty + středověký hrad Stenico na závěr.","gmaps":"https://www.google.com/maps/search/?api=1&query=46.13890,10.96280","mapycz":"https://mapy.cz/zakladni?x=10.96280&y=46.13890&z=14&source=coor&id=10.96280,46.13890","booking":null,"url":null,"urlLabel":null,"thumb":null}],"routes":[{"day":1,"date":"Ne 18. 7.","title":"Příjezd do Delty del Po & Rosolina Mare","plan":"Cesta přes Brenner a Veronu (~8–8,5 h), ubytování v klidu přírodního parku se snídaní a podvečerní koupání v Rosolina Mare.","color":"#1f2933","km":893.7,"min":625,"dur":"10 h 25 min","fallback":false,"coords":[[50.0755,14.43775],[49.90392,14.71518],[49.65459,14.63291],[49.31135,14.73891],[48.84088,14.42723],[48.36207,14.48113],[48.32332,14.29643],[48.22103,14.29744],[48.02243,13.96049],[47.95319,13.53024],[47.83736,13.42381],[47.85605,13.12532],[47.77583,12.97878],[47.72477,13.09494],[47.44164,13.22046],[47.41806,13.38685],[47.18757,13.43277],[47.09455,13.6089],[46.96207,13.6208],[46.82271,13.48639],[46.68622,13.65832],[46.61687,13.89998],[46.50587,13.60203],[46.51229,13.32843],[46.40729,13.31614],[46.36184,13.07309],[45.89643,13.2829],[45.78305,12.78327],[45.51089,12.23732],[45.26363,12.12794],[45.18893,12.27679],[45.0044,12.21207],[45.1414,12.28589],[45.10672,12.32503]],"longTrip":true,"poiIds":["vd-p-rosolina"]},{"day":2,"date":"Po 19. 7.","title":"2× člun 40 HP: Scanno Cavallari & Castello di Mesola","plan":"Nejlevnější 40 HP plavba v Itálii (Porto Levante → Isola dell'Amore, Scanno Cavallari, plameňáci) + odpolední renesanční hrad Mesola.","color":"#0b6e4f","km":64.2,"min":79,"dur":"1 h 19 min","fallback":false,"coords":[[45.0044,12.21207],[45.00569,12.21217],[45.00478,12.22676],[45.00462,12.22546],[45.00683,12.22616],[45.04938,12.24618],[45.05268,12.24619],[45.0608,12.24314],[45.06677,12.24478],[45.06529,12.25122],[45.0668,12.25629],[45.06555,12.26266],[45.057,12.27188],[45.05609,12.27683],[45.05644,12.29016],[45.04935,12.30779],[45.04635,12.32308],[45.04559,12.34182],[45.04627,12.34904],[45.04901,12.35978],[45.05074,12.36302],[45.0562,12.35925],[45.05793,12.35416],[45.06232,12.35105],[45.06242,12.34899],[45.06071,12.34658],[45.06324,12.34708],[45.06367,12.34977],[45.05793,12.35416],[45.0562,12.35925],[45.05074,12.36302],[45.04901,12.35978],[45.04627,12.34904],[45.0456,12.34119],[45.0464,12.32226],[45.04935,12.30779],[45.05644,12.29016],[45.05609,12.27683],[45.057,12.27188],[45.06555,12.26266],[45.0668,12.25629],[45.06567,12.25452],[45.06541,12.25],[45.06683,12.24569],[45.06601,12.24515],[45.06627,12.24309],[45.06783,12.24217],[45.06716,12.24438],[45.0608,12.24314],[45.05268,12.24619],[45.04938,12.24618],[45.00683,12.22616],[44.99082,12.22076],[44.97995,12.22078],[44.952,12.22707],[44.94086,12.22685],[44.93166,12.22865],[44.92215,12.23672],[44.9211,12.23642],[44.92189,12.22984],[44.92061,12.22941],[44.92189,12.22984],[44.92141,12.23352],[44.92283,12.23388],[44.92251,12.23665],[44.93166,12.22865],[44.94086,12.22685],[44.952,12.22707],[44.97995,12.22078],[44.99175,12.22086],[45.00364,12.22501],[45.00554,12.22701],[45.00569,12.21217],[45.0044,12.21207]],"longTrip":false,"poiIds":["vd-p-boat","vd-p-mesola"]},{"day":3,"date":"Út 20. 7.","title":"Chioggia („Malé Benátky“) & ostrov Pellestrina","plan":"Dopoledne rybářské kanály Chioggie bez benátských davů, odpoledne koupání na klidné pláži ostrova Pellestrina.","color":"#2563eb","km":53.8,"min":68,"dur":"1 h 08 min","fallback":false,"coords":[[45.0044,12.21207],[45.00569,12.21217],[45.00478,12.22676],[45.04938,12.24618],[45.06226,12.24329],[45.10166,12.2566],[45.11317,12.25042],[45.15399,12.27137],[45.18159,12.27796],[45.19705,12.27385],[45.19808,12.27685],[45.2083,12.27567],[45.22061,12.27934],[45.20842,12.27568],[45.19917,12.27699],[45.19826,12.271],[45.18979,12.27644],[45.18179,12.27797],[45.15399,12.27137],[45.11317,12.25042],[45.10166,12.2566],[45.06226,12.24329],[45.04938,12.24618],[45.00576,12.22561],[45.00569,12.21217],[45.0044,12.21207]],"longTrip":false,"poiIds":["vd-p-chioggia"]},{"day":4,"date":"St 21. 7.","title":"Přesun do Trentina: Beseno, Trento & Gallerie Piedicastello","plan":"Cestou z delty do hor hrad Castel Beseno, v Trentu Castello del Buonconsiglio a muzejní tunely 2. sv. války Gallerie di Piedicastello. Check-in ve Val di Non (6 nocí).","color":"#d97706","km":244.7,"min":236,"dur":"3 h 56 min","fallback":false,"coords":[[45.0044,12.21207],[45.04938,12.24618],[45.19841,12.27244],[45.2379,12.14993],[45.29858,12.04952],[45.36876,11.99518],[45.38634,11.95315],[45.42309,11.95762],[45.50603,11.62202],[45.62122,11.59629],[45.68237,11.46121],[45.72428,11.43296],[45.76939,11.45766],[45.80529,11.35963],[45.83857,11.37052],[45.89147,11.35054],[45.93666,11.23692],[45.91264,11.17997],[45.93246,11.11192],[46.07123,11.12642],[46.12807,11.08194],[46.18959,11.10216],[46.23821,11.05604],[46.31203,11.07022],[46.36506,11.03369]],"longTrip":false,"poiIds":["vd-p-beseno","vd-p-buonconsiglio"]},{"day":5,"date":"Čt 22. 7.","title":"Kajaky kaňonem Rio Novella & Canyon Rio Sass","plan":"Unikátní pádlování hlubokou skalní rozsedlinou z Lago di Santa Giustina (60 € / 45 €, od 5 let) + odpolední soutěska po lávkách Rio Sass.","color":"#0891b2","km":43.5,"min":54,"dur":"54 min","fallback":false,"coords":[[46.36506,11.03369],[46.36589,11.03376],[46.36564,11.03589],[46.36277,11.03604],[46.36088,11.03774],[46.35707,11.03733],[46.35468,11.04032],[46.35044,11.05138],[46.35154,11.05409],[46.3528,11.05437],[46.35232,11.05573],[46.34567,11.05587],[46.34654,11.05864],[46.34553,11.06179],[46.34184,11.06021],[46.33864,11.06372],[46.34183,11.06264],[46.3569,11.06893],[46.3594,11.0714],[46.35978,11.07367],[46.36495,11.07779],[46.36557,11.07404],[46.36944,11.07538],[46.36852,11.07045],[46.37336,11.0691],[46.37389,11.0659],[46.37315,11.06427],[46.37512,11.06176],[46.37446,11.0737],[46.37542,11.07599],[46.37379,11.07685],[46.37379,11.08033],[46.37148,11.0815],[46.37131,11.08483],[46.37007,11.08656],[46.37068,11.08551],[46.3712,11.08673],[46.37244,11.08491],[46.37353,11.08734],[46.37547,11.08715],[46.37513,11.08818],[46.38088,11.09441],[46.38365,11.09479],[46.38899,11.0984],[46.39066,11.10329],[46.38929,11.10853],[46.38958,11.11468],[46.40279,11.13011],[46.40293,11.13215],[46.4068,11.13674],[46.4131,11.13967],[46.42568,11.14193],[46.43263,11.14056],[46.43782,11.13684],[46.43942,11.13647],[46.43873,11.13378],[46.4411,11.13194],[46.44214,11.12837],[46.43704,11.12539],[46.43747,11.12407],[46.44048,11.12296],[46.44091,11.12479],[46.44664,11.11949],[46.445,11.11679],[46.44257,11.11733],[46.44101,11.11078],[46.43797,11.11101],[46.4375,11.10779],[46.43474,11.10914],[46.43107,11.10752],[46.43039,11.10349],[46.42808,11.1015],[46.42622,11.09482],[46.41358,11.08104],[46.41174,11.0803],[46.41059,11.07761],[46.40511,11.07574],[46.40111,11.06958],[46.39209,11.06198],[46.39054,11.05834],[46.39313,11.0544],[46.39108,11.05207],[46.39157,11.05003],[46.39316,11.04916],[46.39199,11.0453],[46.39504,11.04095],[46.39387,11.03358],[46.39281,11.03876],[46.39156,11.03926],[46.38727,11.03691],[46.38237,11.03754],[46.37328,11.03296],[46.37044,11.03287],[46.36553,11.03592],[46.36466,11.03512],[46.36506,11.03369]],"longTrip":false,"poiIds":["vd-p-novella","vd-p-riosass"]},{"day":6,"date":"Pá 23. 7.","title":"Canyoning Rio Nero (Val di Ledro) & Forte Garda","plan":"Canyoning Rio Nero (standardní trasa 8–12+, ~75–90 €/os.) + koupání v Lago di Ledro + pevnost Forte Garda a válečné kryty Monte Brione (1943–45).","color":"#15803d","km":195.5,"min":196,"dur":"3 h 16 min","fallback":false,"coords":[[46.36506,11.03369],[46.3548,11.04011],[46.35044,11.05138],[46.35241,11.05559],[46.34555,11.05595],[46.34547,11.06185],[46.30314,11.07116],[46.2884,11.06273],[46.26864,11.06305],[46.26087,11.05679],[46.23832,11.056],[46.23244,11.06226],[46.2362,11.05557],[46.23268,11.05969],[46.22691,11.04847],[46.2149,11.04738],[46.20625,11.04018],[46.18864,11.04276],[46.18351,11.02815],[46.18688,11.02134],[46.17768,11.018],[46.15691,10.99561],[46.14245,10.96211],[46.13867,10.97099],[46.12094,10.96582],[46.10802,10.94324],[46.09791,10.93821],[46.0876,10.92004],[46.07668,10.91284],[46.07256,10.89437],[46.0759,10.89094],[46.06617,10.89363],[46.06144,10.88879],[46.05474,10.89798],[46.03776,10.87015],[46.02817,10.8653],[46.0132,10.86788],[46.01135,10.86146],[46.01432,10.855],[45.99097,10.83791],[45.98573,10.82721],[45.96865,10.81238],[45.95715,10.80729],[45.95178,10.81231],[45.93431,10.81008],[45.90887,10.83364],[45.90025,10.83384],[45.90283,10.83434],[45.90229,10.82973],[45.89419,10.83104],[45.86535,10.8183],[45.86702,10.79051],[45.8819,10.7514],[45.87812,10.76816],[45.87431,10.7662],[45.87158,10.77285],[45.86447,10.81586],[45.90384,10.83276],[45.8967,10.83592],[45.89419,10.84337],[45.89686,10.85326],[45.88064,10.86199],[45.87657,10.8584],[45.87725,10.86847],[45.87065,10.8761],[45.88057,10.88509],[45.87777,10.90171],[45.85767,10.92099],[45.85445,10.9565],[45.84242,10.97745],[45.85007,11.00124],[45.84484,11.00182],[45.86067,11.00081],[45.89235,11.01557],[45.91711,11.04022],[45.9276,11.05962],[45.92791,11.07949],[45.94472,11.09853],[45.98166,11.10924],[45.99594,11.11993],[46.03026,11.12176],[46.05079,11.10951],[46.08583,11.10488],[46.10346,11.09036],[46.12901,11.08174],[46.13882,11.08443],[46.14989,11.07708],[46.1645,11.08157],[46.18959,11.10216],[46.20669,11.08416],[46.22501,11.08037],[46.23821,11.05604],[46.26087,11.05679],[46.27208,11.06404],[46.28764,11.06258],[46.30269,11.0711],[46.31203,11.07022],[46.32336,11.06366],[46.34547,11.06185],[46.34555,11.05595],[46.35241,11.05559],[46.35044,11.05138],[46.3548,11.04011],[46.36506,11.03369]],"longTrip":false,"poiIds":["vd-p-ledro","vd-p-fortegarda"]},{"day":7,"date":"So 24. 7.","title":"Castel Thun & skalní poustevna San Romedio","plan":"Pohádkový renesanční hrad Castel Thun + pěší skalní cesta k poustevně San Romedio.","color":"#7c3aed","km":56.8,"min":109,"dur":"1 h 49 min","fallback":false,"coords":[[46.36506,11.03369],[46.36589,11.03376],[46.36564,11.03589],[46.36277,11.03604],[46.36088,11.03774],[46.35707,11.03733],[46.3548,11.04011],[46.35044,11.05138],[46.35154,11.05409],[46.3528,11.05437],[46.35241,11.05559],[46.35113,11.05653],[46.34555,11.05595],[46.34654,11.05864],[46.34547,11.06185],[46.34184,11.06021],[46.33826,11.06363],[46.33673,11.06224],[46.3315,11.06409],[46.32336,11.06366],[46.31713,11.06736],[46.31464,11.06736],[46.31203,11.07022],[46.30785,11.0691],[46.30269,11.0711],[46.2935,11.06696],[46.28764,11.06258],[46.28167,11.06207],[46.27737,11.06474],[46.27193,11.06348],[46.26776,11.06617],[46.26607,11.06418],[46.25899,11.06273],[46.24784,11.06252],[46.25026,11.06344],[46.24961,11.06453],[46.25204,11.06916],[46.25606,11.07013],[46.26109,11.07489],[46.26565,11.08636],[46.26666,11.08643],[46.26776,11.08893],[46.2672,11.09324],[46.26836,11.09258],[46.26776,11.08893],[46.26666,11.08643],[46.26565,11.08636],[46.26109,11.07489],[46.25606,11.07013],[46.25204,11.06916],[46.24961,11.06453],[46.25026,11.06344],[46.24784,11.06252],[46.25899,11.06273],[46.26607,11.06418],[46.26776,11.06617],[46.27193,11.06348],[46.2767,11.06513],[46.28167,11.06207],[46.28764,11.06258],[46.2935,11.06696],[46.30314,11.07116],[46.30785,11.0691],[46.31229,11.07015],[46.31464,11.06736],[46.31713,11.06736],[46.32336,11.06366],[46.3315,11.06409],[46.33673,11.06224],[46.3386,11.06425],[46.33906,11.06295],[46.34169,11.06261],[46.34783,11.0671],[46.34671,11.06806],[46.34311,11.06616],[46.34225,11.06801],[46.34415,11.06743],[46.34327,11.07183],[46.34699,11.07885],[46.34895,11.09008],[46.34994,11.08889],[46.35117,11.0914],[46.35422,11.09225],[46.3573,11.09085],[46.3609,11.09381],[46.36445,11.10008],[46.36333,11.10258],[46.36424,11.10455],[46.36326,11.10563],[46.36494,11.10795],[46.36447,11.11057],[46.3688,11.10665],[46.36678,11.10908],[46.36447,11.11057],[46.36494,11.10795],[46.36326,11.10563],[46.36424,11.10455],[46.36333,11.10258],[46.36445,11.10008],[46.3609,11.09381],[46.3573,11.09085],[46.35422,11.09225],[46.35157,11.0916],[46.34994,11.08889],[46.34895,11.09008],[46.34699,11.07885],[46.34327,11.07183],[46.34415,11.06743],[46.34225,11.06801],[46.34311,11.06616],[46.34671,11.06806],[46.34781,11.06704],[46.34201,11.06271],[46.33859,11.06344],[46.34184,11.06021],[46.34547,11.06185],[46.34654,11.05864],[46.34567,11.05587],[46.35232,11.05573],[46.3528,11.05437],[46.35154,11.05409],[46.35044,11.05138],[46.35468,11.04032],[46.35693,11.03739],[46.36088,11.03774],[46.36474,11.03565],[46.36506,11.03369]],"longTrip":false,"poiIds":["vd-p-thun","vd-p-romedio"]},{"day":8,"date":"Ne 25. 7.","title":"Lago di Tovel (Brentské Dolomity)","plan":"Chladný horský den u tyrkysového Lago di Tovel v srdci NP Adamello-Brenta (1 178 m n. m.).","color":"#a12622","km":31.8,"min":66,"dur":"1 h 06 min","fallback":false,"coords":[[46.36506,11.03369],[46.36589,11.03376],[46.36564,11.03589],[46.35493,11.02733],[46.33735,11.02706],[46.32636,11.02276],[46.32272,11.01553],[46.32592,11.01146],[46.32552,11.00694],[46.32341,11.00568],[46.32451,11.00436],[46.32365,11.00277],[46.31505,10.99755],[46.30898,10.98771],[46.29828,10.97541],[46.28917,10.97364],[46.28639,10.97103],[46.28487,10.96719],[46.28298,10.96519],[46.28183,10.96586],[46.27808,10.96038],[46.2762,10.96029],[46.27437,10.95758],[46.27046,10.96152],[46.2692,10.95955],[46.26573,10.95856],[46.26522,10.95398],[46.26694,10.95365],[46.26497,10.9544],[46.26573,10.95856],[46.2692,10.95955],[46.27046,10.96152],[46.27437,10.95758],[46.2762,10.96029],[46.27808,10.96038],[46.28183,10.96586],[46.28298,10.96519],[46.28487,10.96719],[46.28639,10.97103],[46.28917,10.97364],[46.29828,10.97541],[46.30898,10.98771],[46.31505,10.99755],[46.32365,11.00277],[46.32451,11.00436],[46.32341,11.00568],[46.32552,11.00694],[46.32592,11.01146],[46.32272,11.01553],[46.32532,11.02088],[46.32509,11.02211],[46.33735,11.02706],[46.35493,11.02733],[46.36188,11.03219],[46.36468,11.03565],[46.36506,11.03369]],"longTrip":false,"poiIds":["vd-p-tovel"]},{"day":9,"date":"Po 26. 7.","title":"Lago di Molveno & Castel Stenico","plan":"Odpočinkovější závěr pod stěnami Brenty: koupání u Lago di Molveno a návštěva hradu Stenico.","color":"#db2777","km":76.9,"min":81,"dur":"1 h 21 min","fallback":false,"coords":[[46.36506,11.03369],[46.36564,11.03589],[46.35707,11.03733],[46.3548,11.04011],[46.35044,11.05138],[46.35241,11.05559],[46.34555,11.05595],[46.34547,11.06185],[46.34184,11.06021],[46.33826,11.06363],[46.32336,11.06366],[46.31203,11.07022],[46.30269,11.0711],[46.28764,11.06258],[46.27208,11.06404],[46.26087,11.05679],[46.25686,11.05863],[46.2454,11.05671],[46.24329,11.0589],[46.23832,11.056],[46.23244,11.06226],[46.23512,11.06033],[46.2362,11.05557],[46.23268,11.05969],[46.22691,11.04847],[46.22746,11.05161],[46.22374,11.04847],[46.2149,11.04738],[46.20625,11.04018],[46.20625,11.04282],[46.20421,11.04043],[46.18873,11.04277],[46.18614,11.04067],[46.18607,11.03139],[46.18355,11.02831],[46.18355,11.02419],[46.18688,11.02134],[46.18227,11.02187],[46.18104,11.0205],[46.18327,11.02003],[46.17768,11.018],[46.17247,11.00894],[46.15691,10.99561],[46.15268,10.98269],[46.14571,10.97433],[46.1441,10.96487],[46.14231,10.96202],[46.1416,10.96543],[46.13936,10.96229],[46.1416,10.96543],[46.14229,10.96213],[46.1441,10.96487],[46.14571,10.97433],[46.15268,10.98269],[46.15691,10.99561],[46.17247,11.00894],[46.17768,11.018],[46.18327,11.02003],[46.18104,11.0205],[46.18227,11.02187],[46.18688,11.02134],[46.18355,11.02419],[46.18355,11.02831],[46.18607,11.03139],[46.18604,11.04056],[46.18873,11.04277],[46.20421,11.04043],[46.20625,11.04282],[46.20625,11.04018],[46.2149,11.04738],[46.22374,11.04847],[46.22746,11.05161],[46.22691,11.04847],[46.23268,11.05969],[46.23624,11.05568],[46.23512,11.06033],[46.23235,11.06216],[46.23158,11.06925],[46.23307,11.06193],[46.2384,11.05599],[46.24329,11.0589],[46.2454,11.05671],[46.25686,11.05863],[46.26122,11.05686],[46.26817,11.06289],[46.27638,11.06493],[46.28167,11.06207],[46.2884,11.06273],[46.30297,11.07116],[46.31229,11.07015],[46.32336,11.06366],[46.33826,11.06363],[46.34184,11.06021],[46.34535,11.06191],[46.34555,11.05595],[46.35241,11.05559],[46.35044,11.05138],[46.3548,11.04011],[46.36506,11.03369]],"longTrip":false,"poiIds":["vd-p-molveno"]},{"day":10,"date":"Út 27. 7.","title":"Návrat do Prahy (~6,5–7 h)","plan":"Rychlý dálniční návrat z Val di Non přes Brenner → Innsbruck → Mnichov → Plzeň.","color":"#475569","km":726.9,"min":479,"dur":"7 h 59 min","fallback":false,"coords":[[46.36506,11.03369],[46.23812,11.05608],[46.19848,11.13288],[46.33087,11.27528],[46.47878,11.31976],[46.51392,11.47608],[46.70288,11.6478],[46.7718,11.63677],[46.8906,11.42467],[47.00729,11.50888],[47.24366,11.39176],[47.31915,11.65782],[47.45731,11.91815],[47.48994,12.05211],[47.61329,12.20204],[47.81116,12.09591],[47.82833,11.89254],[47.89851,11.72206],[48.02584,11.6607],[48.14155,11.75831],[48.22172,11.63236],[48.51795,11.58289],[48.58929,11.60349],[48.61606,11.69453],[48.68951,11.73817],[48.89292,12.07733],[49.00876,12.06079],[49.55629,12.19855],[49.61402,12.33956],[49.6322,12.50787],[49.75175,12.80796],[49.70276,12.98116],[49.72299,13.09893],[49.6818,13.41761],[49.72455,13.46921],[49.79888,13.74886],[50.03809,14.22477],[50.0755,14.43775]],"longTrip":true,"poiIds":[]}]};
+mountVariantView(document.querySelector('main'), DATA);
+</script>
+</body>
+</html>
