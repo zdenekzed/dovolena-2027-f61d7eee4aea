@@ -25,6 +25,7 @@ PRAGUE = (50.0755, 14.4378)
 
 PAGES_NAV = [
     ("index.html", "Přehled 8 variant"),
+    ("ubytovani-slovinsko-hory.html", "🇸🇮 Hory SI · 34 ubytování"),
     ("varianta-a-grado-julske-alpy.html", "A · Grado → Julské Alpy"),
     ("varianta-b-duino-bohinj-rupnik.html", "B · Duino → Bohinj & Rupnik. l. ⭐"),
     ("varianta-c-caorle-osttirol-dolomity.html", "C · Caorle → Osttirol & Dolomity"),
@@ -126,6 +127,94 @@ def holidu_region_url(region_slug: str, checkin: str, checkout: str) -> str:
         ("adults", "4"),
         ("children", "4"),
         ("childrenAges", "13,13,14,14"),
+    ]
+    return f"https://www.holidu.com/s/{urllib.parse.quote(region_slug)}?" + urllib.parse.urlencode(params)
+
+
+def booking_url_7(
+    query: str,
+    checkin: str = "2027-07-18",
+    checkout: str = "2027-07-23",
+    no_rooms: int = 1,
+    direct_url: str | None = None,
+) -> str:
+    common = [
+        ("checkin", checkin),
+        ("checkout", checkout),
+        ("group_adults", "5"),
+        ("group_children", "2"),
+        ("age", "13"),
+        ("age", "15"),
+        ("no_rooms", str(no_rooms)),
+        ("selected_currency", "EUR"),
+    ]
+    if direct_url:
+        base_url = direct_url.split("?", 1)[0]
+        return base_url + "?" + urllib.parse.urlencode(common)
+    params = [("ss", query)] + common
+    return "https://www.booking.com/searchresults.html?" + urllib.parse.urlencode(params)
+
+
+def booking_region_url_7(
+    region_query: str,
+    checkin: str = "2027-07-18",
+    checkout: str = "2027-07-23",
+    no_rooms: int = 1,
+) -> str:
+    params = [
+        ("ss", region_query),
+        ("checkin", checkin),
+        ("checkout", checkout),
+        ("group_adults", "5"),
+        ("group_children", "2"),
+        ("age", "13"),
+        ("age", "15"),
+        ("no_rooms", str(no_rooms)),
+        ("selected_currency", "EUR"),
+    ]
+    return "https://www.booking.com/searchresults.html?" + urllib.parse.urlencode(params)
+
+
+def airbnb_region_url_7(
+    region_slug: str,
+    checkin: str = "2027-07-18",
+    checkout: str = "2027-07-23",
+) -> str:
+    params = [
+        ("checkin", checkin),
+        ("checkout", checkout),
+        ("adults", "5"),
+        ("children", "2"),
+    ]
+    return f"https://www.airbnb.cz/s/{urllib.parse.quote(region_slug)}/homes?" + urllib.parse.urlencode(params)
+
+
+def airbnb_listing_url_7(
+    direct_url: str,
+    checkin: str = "2027-07-18",
+    checkout: str = "2027-07-23",
+) -> str:
+    base_url = direct_url.split("?", 1)[0]
+    params = [
+        ("check_in", checkin),
+        ("check_out", checkout),
+        ("adults", "5"),
+        ("children", "2"),
+    ]
+    return base_url + "?" + urllib.parse.urlencode(params)
+
+
+def holidu_region_url_7(
+    region_slug: str,
+    checkin: str = "2027-07-18",
+    checkout: str = "2027-07-23",
+) -> str:
+    params = [
+        ("checkin", checkin),
+        ("checkout", checkout),
+        ("adults", "5"),
+        ("children", "2"),
+        ("childrenAges", "13,15"),
     ]
     return f"https://www.holidu.com/s/{urllib.parse.quote(region_slug)}?" + urllib.parse.urlencode(params)
 
@@ -289,6 +378,23 @@ THUMB_SOURCES: dict[str, tuple[str | tuple[str, str], ...]] = {
     "loc-kartitsch": (("en", "Kartitsch"), ("de", "Kartitsch")),
     "loc-sillian": (("en", "Sillian"), ("de", "Sillian")),
     "loc-cles": (("en", "Cles"), ("it", "Cles")),
+    # Slovinské horské lokality pro samostatnou mapu ubytování (ubytovani-slovinsko-hory.html)
+    "loc-kranjska-gora": (("en", "Kranjska_Gora"), ("sl", "Kranjska_Gora")),
+    "loc-podkoren": (("en", "Podkoren"), ("sl", "Podkoren")),
+    "loc-dovje": (("en", "Dovje"), ("sl", "Dovje")),
+    "loc-mojstrana": (("en", "Mojstrana"), ("sl", "Mojstrana")),
+    "loc-jesenice": (("en", "Jesenice,_Slovenia"), ("sl", "Jesenice")),
+    "loc-bohinjska-bistrica": (("en", "Bohinjska_Bistrica"), ("sl", "Bohinjska_Bistrica")),
+    "loc-stara-fuzina": (("en", "Stara_Fužina"), ("sl", "Stara_Fužina")),
+    "loc-srednja-vas": (("en", "Srednja_Vas_v_Bohinju"), ("en", "Studor_v_Bohinju")),
+    "loc-ribcev-laz": (("en", "Ribčev_Laz"), ("en", "Lake_Bohinj")),
+    "loc-gorje": (("en", "Pokljuka"), ("en", "Zgornje_Gorje")),
+    "loc-tolmin": (("en", "Tolmin"), ("sl", "Tolmin")),
+    "loc-kobarid": (("en", "Kobarid"), ("sl", "Kobarid")),
+    "loc-bovec": (("en", "Bovec"), ("sl", "Bovec")),
+    "loc-most-na-soci": (("en", "Most_na_Soči"), ("sl", "Most_na_Soči")),
+    "loc-podbrdo": (("en", "Podbrdo"), ("sl", "Podbrdo")),
+    "loc-dreznica": (("en", "Drežnica,_Kobarid"), ("en", "Kobarid")),
 }
 
 # Aliasy sdílených míst (reuse už stažených souborů v img/ bez duplicit)
@@ -356,6 +462,41 @@ ACCOM_LOCALITY_THUMBS: dict[str, str] = {
     "vd-z2-1": "loc-cles",
     "vd-z2-2": "vd-p-ledro",
     "vd-z2-3": "loc-cles",
+    # Samostatná mapa ubytování Slovinsko (34 objektů)
+    "si-sava-01": "loc-jesenice",
+    "si-sava-02": "loc-dovje",
+    "si-sava-03": "loc-kranjska-gora",
+    "si-sava-04": "loc-jesenice",
+    "si-sava-05": "loc-kranjska-gora",
+    "si-sava-06": "loc-podkoren",
+    "si-sava-07": "loc-gozd",
+    "si-sava-08": "loc-kranjska-gora",
+    "si-sava-09": "loc-podkoren",
+    "si-sava-10": "loc-podkoren",
+    "si-sava-11": "loc-dovje",
+    "si-sava-12": "loc-gozd",
+    "si-bohinj-01": "loc-bohinjska-bistrica",
+    "si-bohinj-02": "loc-bohinjska-bistrica",
+    "si-bohinj-03": "loc-ribcev-laz",
+    "si-bohinj-04": "loc-stara-fuzina",
+    "si-bohinj-05": "loc-srednja-vas",
+    "si-bohinj-06": "loc-gorje",
+    "si-bohinj-07": "loc-gorje",
+    "si-bohinj-08": "loc-bohinjska-bistrica",
+    "si-bohinj-09": "loc-bohinjska-bistrica",
+    "si-bohinj-10": "loc-stara-fuzina",
+    "si-soca-01": "loc-most-na-soci",
+    "si-soca-02": "loc-kobarid",
+    "si-soca-03": "loc-tolmin",
+    "si-soca-04": "loc-podbrdo",
+    "si-soca-05": "loc-bovec",
+    "si-soca-06": "loc-dreznica",
+    "si-soca-07": "loc-kobarid",
+    "si-soca-08": "loc-podbrdo",
+    "si-soca-09": "loc-kobarid",
+    "si-soca-10": "loc-tolmin",
+    "si-soca-11": "loc-tolmin",
+    "si-soca-12": "loc-most-na-soci",
 }
 
 
@@ -1597,6 +1738,647 @@ VARIANTS = [
 
 
 # ---------------------------------------------------------------------------
+# DATA: Samostatná mapa ubytování ve slovinských horách (18.–23. 7. 2027, 7 os.)
+# ---------------------------------------------------------------------------
+
+SI_CHECKIN = "2027-07-18"
+SI_CHECKOUT = "2027-07-23"
+SI_EUR_CZK = 25
+
+SI_MOUNTAIN_ZONES = [
+    {
+        "id": "sava",
+        "name": "Horní Sáva",
+        "full_name": "Horní Sáva (Kranjska Gora, Gozd Martuljek, Podkoren, Dovje, Mojstrana, Jesenice)",
+        "emoji": "🏔️",
+        "color": "#0b6e4f",
+        "region_q": "Kranjska Gora, Mojstrana, Jesenice, Slovenia",
+        "region_slug": "Kranjska-Gora--Slovenia",
+        "desc": "Severní část mapy přímo pod stěnami Julských Alp a Karavanek — nejrychlejší příjezd z Prahy i do Itálie (Fusine, Opera 4) a Triglavského NP (Vrata, Peričnik).",
+    },
+    {
+        "id": "bohinj",
+        "name": "Bohinj a okolí",
+        "full_name": "Bohinj a okolí (Stara Fužina, Ribčev Laz, Bohinjska Bistrica, Studor, Nomenj, Pokljuka)",
+        "emoji": "🏞️",
+        "color": "#0284c7",
+        "region_q": "Bohinj, Bohinjska Bistrica, Stara Fuzina, Slovenia",
+        "region_slug": "Bohinj--Slovenia",
+        "desc": "Jihovýchodní část mapy kolem Bohinjského jezera, Pokljuky a soutěsky Mostnica — blízko canyoningu Grmečica i Bohinjské Bistrice.",
+    },
+    {
+        "id": "soca",
+        "name": "Údolí Soči / Posočje",
+        "full_name": "Údolí Soči / Posočje (Srpenica, Kobarid, Drežniške Ravne, Tolmin, Most na Soči, Podbrdo)",
+        "emoji": "🌊",
+        "color": "#7c3aed",
+        "region_q": "Bovec, Kobarid, Tolmin, Slovenia",
+        "region_slug": "Bovec--Slovenia",
+        "desc": "Západní a jižní část mapy podél smaragdové řeky Soči a Idrijce — ideální na rafting, kajaky, canyoning (Sušec, Kozjak) i horské túry nad Kobaridem.",
+    },
+]
+
+SI_MOUNTAIN_ACCOMMODATIONS = [
+    # ==================== HORNÍ SÁVA (12) ====================
+    {
+        "id": "si-sava-01", "subregion": "sava", "name": "Kiara Apartments & Rooms",
+        "place": "Jesenice (Pionirska ulica 7)", "lat": 46.42544, "lon": 14.08510,
+        "status": "available", "price_eur": 1255,
+        "price_note": "Booking 1 255 € vč. daní (bezplatné storno do 13. 7. 2027); Airbnb 1 388 €",
+        "unit_type": "house", "rooms": 1, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "Lož. 1: 3× jednolůžko · Lož. 2: 2× jednolůžko · Lož. 3: 2× jednolůžko (7 plnohodnotných postelí, 0 gaučů)",
+        "kitchen": "Varná deska, trouba, lednice, myčka, mikrovlnka, konvice, toustovač, nádobí",
+        "rating": 8.8, "rating_text": "8,8/10 (66 hodn., Booking)",
+        "desc": "Prostorný 95 m² 3ložnicový apartmán se 2 koupelnami a 7 samostatnými pevnými postelemi — nejlevnější živě volný objekt v celé Horní Sávě.",
+        "tip": "Booking (1 255 €) vychází o 133 € levněji než Airbnb (1 388 €) a má bezplatné storno.",
+        "source_note": "Ověřeno živě na Booking.com pro 18.–23. 7. 2027 (30. 12. 2026).",
+        "booking_q": "Kiara Apartments Rooms Jesenice",
+        "booking_direct": "https://www.booking.com/hotel/si/kiara-1.en-gb.html",
+        "airbnb_url": "https://www.airbnb.cz/rooms/1462898827471988782",
+        "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/474758152.jpg?k=9c0ca088a04df08765108e1353ecc8f387ac28b9e0dedd48dd294c35cfcae338&o=",
+    },
+    {
+        "id": "si-sava-02", "subregion": "sava", "name": "Guesthouse Veranda",
+        "place": "Dovje / Mojstrana (Dovje 127c)", "lat": 46.46738, "lon": 13.92938,
+        "status": "available", "price_eur": 1450,
+        "price_note": "Booking 1 450 € vč. daní (2ložnicový apt. 1 013 € Saver + 2L pokoj 437 €; s balkonem 1 556 €)",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "Apt. 70 m²: Lož. 1 manželská + Lož. 2 dvě patrové postele (4 místa) · 2L pokoj 18 m²: manželská (8 pevných míst, 0 gaučů)",
+        "kitchen": "Sklokeramická deska, trouba, myčka, lednice, mikrovlnka, kávovar, nádobí (v apartmánu)",
+        "rating": 8.8, "rating_text": "8,8/10 (506 hodn., Booking)",
+        "desc": "Oblíbený penzion přímo pod Triglavem v Dovje u Mojstrany — kombinace velkého rodinného apartmánu a druhého pokoje se 2 koupelnami.",
+        "tip": "Vhodné pro skupiny, které chtějí být hned u vjezdu do doliny Vrata (Peričnik).",
+        "source_note": "Ověřeno živě na Booking.com pro 18.–23. 7. 2027 (30. 12. 2026).",
+        "booking_q": "Guesthouse Veranda Dovje Mojstrana",
+        "booking_direct": "https://www.booking.com/hotel/si/pension-villa-roza.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/148662065.jpg?k=4aed726769475c007a70230042998139b6e78fc6c3f3868d9c67f775abfd707d&o=",
+    },
+    {
+        "id": "si-sava-03", "subregion": "sava", "name": "Apartmaji Bor (Apartma Bor III)",
+        "place": "Kranjska Gora (Borovška cesta 33)", "lat": 46.48549, "lon": 13.79152,
+        "status": "pending_2027", "price_eur": 1025,
+        "price_note": "Ofic. ceník červenec/srpen: 170 €/noc (4–6 os.) + 12–20 € 7. os. = 910–950 € + ~75 € taxa (úklid v ceně)",
+        "unit_type": "house", "rooms": 1, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "Lož. 1: manželská · Lož. 2: 2× jednolůžko · Lož. 3: manželská + přistýlka (7 pevných postelí, gauč nevyužit)",
+        "kitchen": "Indukční deska, trouba, lednice s mrazákem, myčka, nádobí, kávovar na vyžádání",
+        "rating": None, "rating_text": "Bez Booking skóre (přímý web)",
+        "desc": "Podkrovní 72 m² apartmán se 3 ložnicemi, 2 koupelnami, balkonem a terasou přímo v Kranjské Goře — suverénně nejlepší cena v celé Horní Sávě.",
+        "tip": "Rezervace napřímo přes apartma-bor.si; ověřit přesný příplatek za 7. osobu (12–20 €/noc) a termín 18.–23. 7. 2027.",
+        "source_note": "Oficiální ceník Poletje (červenec–srpen) na apartma-bor.si/cenik/ (30. 12. 2026); poptat napřímo.",
+        "booking_q": "Apartmaji Bor Kranjska Gora",
+        "booking_direct": None, "airbnb_url": None,
+        "url": "https://www.apartma-bor.si/apartma-bor-3/", "url_label": "apartma-bor.si",
+        "photo_url": None,
+    },
+    {
+        "id": "si-sava-04", "subregion": "sava", "name": "Apartmaji Mak",
+        "place": "Jesenice (C. bratov Stražišarjev 38b)", "lat": 46.43142, "lon": 14.07405,
+        "status": "pending_2027", "price_eur": 988,
+        "price_note": "Booking 06/2027: 988 € (68 m² studio pro 5 os. 613 € + 33 m² studio pro 2 os. 375 €); 07–08/2027 neotevřen",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 2, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "Jedn. 1 (68 m²): manželská + 2× jednolůžko + 1 gauč (dítě) · Jedn. 2 (33 m²): 2× jednolůžko (6 pevných + 1 gauč)",
+        "kitchen": "2 soukromé kuchyně: varná deska, lednice, rychlovarná konvice, nádobí",
+        "rating": 9.5, "rating_text": "9,5/10 (83 hodn., Booking)",
+        "desc": "Výborně hodnocené 2 samostatné apartmány se 2 koupelnami a 2 kuchyněmi v Jesenicích — velmi nízká cena s velkou rezervou i pro případné letní navýšení.",
+        "tip": "Booking má 6měsíční okno (07–08/2027 ještě neotevřen). Hlídat uvolnění července ~koncem ledna 2027.",
+        "source_note": "Booking.com: 07–08/2027 uzavřeno; cena 988 € ověřena na 20.–25. 6. 2027 (30. 12. 2026).",
+        "booking_q": "Apartmaji Mak Jesenice",
+        "booking_direct": "https://www.booking.com/hotel/si/apartmaji-mak.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/306517738.jpg?k=9f7ed46f1ac3d811d96f51ed184417d45f248a8b4aad8052d1dad79431d367a7&o=",
+    },
+    {
+        "id": "si-sava-05", "subregion": "sava", "name": "Apartments Slavec",
+        "place": "Kranjska Gora (Borovška cesta 66)", "lat": 46.48518, "lon": 13.78649,
+        "status": "pending_2027", "price_eur": 1329,
+        "price_note": "Booking 06/2027: 1 329 € (1BR apt. 727 € + Deluxe studio 602 €); 07–08/2027 neotevřen",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 2, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "1BR apt. (40 m²): manželská + palanda · Deluxe studio (33 m²): manželská + 1 gauč (dítě) (6 pevných + 1 gauč)",
+        "kitchen": "2 kuchyně: varná deska, trouba, myčka, lednice, toustovač, konvice, nádobí",
+        "rating": 9.4, "rating_text": "9,4/10 (202 hodn., Booking)",
+        "desc": "Vysoce hodnocené apartmány s parkováním zdarma přímo v Kranjské Goře, 2 plně vybavené kuchyně včetně myčky a trouby.",
+        "tip": "Booking otevírá léto s odstupem (~6 měsíců); cena v červenci může mírně stoupnout nad červnových 1 329 €.",
+        "source_note": "Booking.com: 07–08/2027 uzavřeno; cena 1 329 € ověřena na 20.–25. 6. 2027 (30. 12. 2026).",
+        "booking_q": "Apartments Slavec Kranjska Gora",
+        "booking_direct": "https://www.booking.com/hotel/si/apartments-slavec.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/559111482.jpg?k=69e5d75d91c09daafccbd4ebbbc4e37b819ff12b19a40412a0e7b8269d00742e&o=",
+    },
+    {
+        "id": "si-sava-06", "subregion": "sava", "name": "Apartments Marica",
+        "place": "Podkoren / Kranjska Gora (Podkoren 78c)", "lat": 46.49281, "lon": 13.75514,
+        "status": "pending_2027", "price_eur": 1351,
+        "price_note": "Booking 06/2027: 1 351 € (2BR apt. 867 € + 1BR apt. 484 €, flex); 07–08/2027 neotevřen",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "2BR apt. (70 m²): 2× velká manželská · 1BR apt. (40 m²): 1× velká manželská + 1 gauč (dítě) (6 pevných + 1 gauč)",
+        "kitchen": "2 soukromé kuchyně: varná deska, trouba, lednice, mikrovlnka, konvice, nádobí",
+        "rating": 9.6, "rating_text": "9,6/10 (109 hodn., Booking)",
+        "desc": "Špičkově hodnocené apartmány v malebné vesnici Podkoren hned u hranic do Itálie (Laghi di Fusine) i Planice a Zelenci.",
+        "tip": "Kvůli ~180dennímu limitu Bookingu pohlídat otevření července 2027 kolem 19. ledna 2027.",
+        "source_note": "Booking.com: 07–08/2027 uzavřeno; cena 1 351 € ověřena na 14.–19. 6. 2027 (30. 12. 2026).",
+        "booking_q": "Apartments Marica Podkoren Kranjska Gora",
+        "booking_direct": "https://www.booking.com/hotel/si/apartmaji-marica.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/375221824.jpg?k=86bb6d9ce0bdfa72765830a253bbf1e67469c9a1b264866ac9fe556dc6a2700b&o=",
+    },
+    {
+        "id": "si-sava-07", "subregion": "sava", "name": "Apartmaji Misotič (Apt. 2 + Apt. 4)",
+        "place": "Gozd Martuljek (Zgornje Rute 69)", "lat": 46.48407, "lon": 13.83004,
+        "status": "pending_2027", "price_eur": 1390,
+        "price_note": "Ofic. ceník 07–08/2026: Apt. 2 (140 €/noc × 5) + Apt. 4 (120 €/noc × 5) + úklid 90 € = 1 390 € (+ taxa)",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "Apt. 2: manželská + 2× jednolůžko · Apt. 4: manželská + jednolůžko (7 pevných postelí, gauče nevyužity)",
+        "kitchen": "2 soukromé kuchyně: sporák, mikrovlnka, lednice, konvice, nádobí",
+        "rating": None, "rating_text": "Bez Booking skóre (přímý web)",
+        "desc": "Klidná rodinná poloha na stráni nad Gozd Martuljkem s výhledem na štíty Martuljek — 2 samostatné apartmány se 7 pevnými postelemi.",
+        "tip": "Ceník 2027 ještě není zveřejněný; poptat napřímo přes apartmaji-misotic.si a ověřit konečnou cenu s turistickou taxou.",
+        "source_note": "Oficiální ceník červenec–srpen 2026 na apartmaji-misotic.si (30. 12. 2026).",
+        "booking_q": "Apartmaji Misotic Gozd Martuljek",
+        "booking_direct": None, "airbnb_url": None,
+        "url": "https://www.apartmaji-misotic.si/", "url_label": "apartmaji-misotic.si",
+        "photo_url": None,
+    },
+    {
+        "id": "si-sava-08", "subregion": "sava", "name": "Martinov dom",
+        "place": "Kranjska Gora (Naselje Ivana Krivca 1)", "lat": 46.47578, "lon": 13.78213,
+        "status": "pending_2027", "price_eur": 1430,
+        "price_note": "Booking 06/2027: 1 430 € semi-flex (1 300 € Genius) / 1 576 € flex za 2× 2BR apt.; 07–08/2027 neotevřen",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 4, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "2BR apt. #1 (40 m²): manželská + 2× jednolůžko · 2BR apt. #2 (40 m²): manželská + 2× jednolůžko (8 pevných postelí, 0 gaučů)",
+        "kitchen": "2 soukromé kuchyně: varná deska, trouba, lednice, kávovar, konvice, nádobí",
+        "rating": 9.3, "rating_text": "9,3/10 (229 hodn., Booking)",
+        "desc": "Výborně situovaný dům cestou k jezeru Jasna — 4 samostatné ložnice, 2 koupelny a 8 plnohodnotných postelí bez jediného gauče.",
+        "tip": "Booking otevírá léto s ~6měsíčním předstihem; s Genius účtem ještě větší rezerva pod 40 tis. Kč.",
+        "source_note": "Booking.com: 07–08/2027 uzavřeno; cena 1 430 € ověřena na 20.–25. 6. 2027 (30. 12. 2026).",
+        "booking_q": "Martinov dom Kranjska Gora",
+        "booking_direct": "https://www.booking.com/hotel/si/martinov-dom.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/289624740.jpg?k=09be031ce3dbd74d55e68bf84f3e3ee6dce5528f164c984f6148da2c6230c2a5&o=",
+    },
+    {
+        "id": "si-sava-09", "subregion": "sava", "name": "Apartmaji Biseri",
+        "place": "Podkoren / Kranjska Gora (Podkoren 74)", "lat": 46.49376, "lon": 13.75480,
+        "status": "pending_2027", "price_eur": 1454,
+        "price_note": "Booking 06/2027: 1 454 € flex (2× 2BR apt. s bezplatným stornem); 07–08/2027 neotevřen",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 4, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "2BR apt. (48 m²): manželská + 2× jednolůžko · 2BR s terasou (45 m²): manželská + 2× jednolůžko (8 pevných, 0 gaučů)",
+        "kitchen": "2 kuchyně: trouba, varná deska, lednice, mikrovlnka, nádobí",
+        "rating": 9.7, "rating_text": "9,7/10 (70 hodn., Booking)",
+        "desc": "Nejlépe hodnocený objekt v Horní Sávě (9,7/10) — 4 ložnice, 2 koupelny, 8 pevných lůžek a klidná vesnice Podkoren.",
+        "tip": "Kvůli 6měsíčnímu oknu Bookingu hlídat otevření termínu 18.–23. 7. 2027 během ledna 2027.",
+        "source_note": "Booking.com: 07–08/2027 uzavřeno; cena 1 454 € ověřena na 20.–25. 6. 2027 (30. 12. 2026).",
+        "booking_q": "Apartmaji Biseri Podkoren",
+        "booking_direct": "https://www.booking.com/hotel/si/apartmaji-biseri.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/412536993.jpg?k=829d97d4339a21443ed457513408fa9fd082632164baed2b17d7e14a03987a3d&o=",
+    },
+    {
+        "id": "si-sava-10", "subregion": "sava", "name": "Apartments Belopeški Dvori",
+        "place": "Podkoren / Kranjska Gora (Podkoren 20)", "lat": 46.49391, "lon": 13.75657,
+        "status": "pending_2027", "price_eur": 1494,
+        "price_note": "Booking 06/2027: 1 494 € semi-flex (1 354 € Genius) / 1 599 € flex za 4BR duplex; 07–08/2027 neotevřen",
+        "unit_type": "house", "rooms": 1, "bedrooms": 4, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "4BR mezonet (80 m²): 2× velká manželská + 2× jednolůžko + 4× jednolůžko (10 pevných míst, 0 gaučů)",
+        "kitchen": "Soukromá kuchyň / kuchyňský kout: varná deska, lednice, jídelní kout, nádobí",
+        "rating": 8.9, "rating_text": "8,9/10 (919 hodn., Booking)",
+        "desc": "Velký 4ložnicový duplex až pro 10 osob se 2 koupelnami a téměř tisícovkou recenzí. Alternativně i jako 2 apartmány (1 508 € semi-flex).",
+        "tip": "Otevírá do 21. 6. 2027 (~180 dnů dopředu) — lze poptat i napřímo přes belopeski-dvori.si.",
+        "source_note": "Booking.com (07–08/2027 uzavřeno; cena z 14.–19. 6. 2027) a belopeski-dvori.si (30. 12. 2026).",
+        "booking_q": "Apartments Belopeski Dvori Podkoren",
+        "booking_direct": "https://www.booking.com/hotel/si/apartmaji-belopeski-dvori.en-gb.html",
+        "airbnb_url": None,
+        "url": "https://belopeski-dvori.si/home/", "url_label": "belopeski-dvori.si",
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/851354912.jpg?k=238f10c9cae9c4b244bf684895e31a34b0fb5ac32f25b7b430b4123a022e84e3&o=",
+    },
+    {
+        "id": "si-sava-11", "subregion": "sava", "name": "Apartments Kamne (2× dřevěný apartmánový dům)",
+        "place": "Dovje / Mojstrana (Dovje 9)", "lat": 46.46399, "lon": 13.95839,
+        "status": "pending_2027", "price_eur": 1500,
+        "price_note": "Ofic. ceník 07–08: dům 4–5 os. (160 €/noc) + dům 2–3 os. (120 €/noc) + úklid 100 € = 1 500 € (+ taxa)",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 4, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "2 dvoupodlažní dřevěné domy (v každém nahoře 2 ložnice: manželská + jednolůžko & 2× jednolůžko = 10 pevných míst)",
+        "kitchen": "2 kuchyně: elektrický sporák, lednice, dřez, nádobí, jídelní kout",
+        "rating": None, "rating_text": "Bez Booking skóre (přímý web)",
+        "desc": "Dva dvoupodlažní dřevěné apartmánové domy s vlastní koupelnou a kuchyní v klidné části Dovje s výhledem na Triglav.",
+        "tip": "POZOR při poptávce: výslovně žádat 2 dvoupodlažní APARTMÁNOVÉ DOMKY s vlastní koupelnou (NE levnější kempové bungalovy bez tekoucí vody!).",
+        "source_note": "Oficiální letní ceník na campingkamne.com + dispozice na mojstrana.com (30. 12. 2026); Phobs 07/2027 neotevřen.",
+        "booking_q": "Camping Kamne Apartments Dovje Mojstrana",
+        "booking_direct": None, "airbnb_url": None,
+        "url": "https://www.campingkamne.com/index.php/en/", "url_label": "campingkamne.com",
+        "photo_url": "https://www.campingkamne.com/images/galerija/apartmaji/app1.jpg",
+    },
+    {
+        "id": "si-sava-12", "subregion": "sava", "name": "Mountain View House – Panoramic!",
+        "place": "Gozd Martuljek (Kurirska pot 19)", "lat": 46.48304, "lon": 13.85657,
+        "status": "pending_2027", "price_eur": 1580,
+        "price_note": "Booking 06/2027: 1 580 € flex vč. daní (na vyžádání); 07–08/2027 neotevřen",
+        "unit_type": "house", "rooms": 1, "bedrooms": 3, "bathrooms": 3, "sofa_beds": 1,
+        "beds": "Lož. 1: extra velká manželská · Lož. 2: manželská + 1 gauč (dítě) · Lož. 3: 2× jednolůžko (6 pevných + 1 gauč)",
+        "kitchen": "Kuchyň: trouba, myčka, lednice, mikrovlnka, kávovar, konvice, toustovač, gril",
+        "rating": 9.5, "rating_text": "9,5/10 (2 hodn., Booking)",
+        "desc": "Samostatný dům v Gozd Martuljku se 3 ložnicemi a rovnou 3 koupelnami plus grilem a myčkou — těsně pod stropem 1 600 €.",
+        "tip": "Těsná rezerva k limitu (1 580 € v červnu); hlídat uvolnění července 2027 na Bookingu.",
+        "source_note": "Booking.com: 07–08/2027 uzavřeno; cena 1 580 € ověřena na 20.–25. 6. 2027 (30. 12. 2026).",
+        "booking_q": "Mountain View House Panoramic Gozd Martuljek",
+        "booking_direct": "https://www.booking.com/hotel/si/mountain-view-house-panoramic.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/825952458.jpg?k=a38f7ef52dd71b25f2691afbd9a3aef09d1e431699ba174fdd63771fa6704495&o=",
+    },
+
+    # ==================== BOHINJ A OKOLÍ (10) ====================
+    {
+        "id": "si-bohinj-01", "subregion": "bohinj", "name": "Apartmaji Rupnik (Apartment c)",
+        "place": "Nomenj / Bohinjska Bistrica (Nomenj 9)", "lat": 46.29229, "lon": 14.00314,
+        "status": "available", "price_eur": 1550,
+        "price_note": "Přímý Bentral 1 550 € (1 462,50 € + taxa); Booking 1 477 € Genius / 1 631 € běžně",
+        "unit_type": "house", "rooms": 1, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "Lož. 1: extra velká manželská + 1 gauč (dítě) · Lož. 2: 2× jednolůžko · Lož. 3: 2× jednolůžko (6 pevných + 1 gauč)",
+        "kitchen": "Lednice, myčka, kávovar, nádobí, venkovní gril plancha",
+        "rating": 9.6, "rating_text": "9,6/10 (136 hodn., Booking) · 5,0/5 Airbnb",
+        "desc": "80 m² tříložnicový apartmán s 11 m² balkonem a 2 koupelnami v Nomenji — kousek od Bohinjského jezera i canyoningu Grmečica.",
+        "tip": "Rezervovat napřímo přes apartmajirupnik.com (1 550 € vč. taxy) nebo přes Booking Genius (1 477 €) — ušetříš oproti standardní ceně Bookingu (1 631 €).",
+        "source_note": "Ověřeno živě 18.–23. 7. 2027 na Bentral widgetu (1 550 €) i Booking.com (30.–31. 12. 2026).",
+        "booking_q": "Apartmaji Rupnik Nomenj Bohinj",
+        "booking_direct": "https://www.booking.com/hotel/si/apartmaji-rupnik.html",
+        "airbnb_url": "https://www.airbnb.com/rooms/1076602253281613367",
+        "url": "https://www.apartmajirupnik.com/en/", "url_label": "apartmajirupnik.com",
+        "photo_url": None,
+    },
+    {
+        "id": "si-bohinj-02", "subregion": "bohinj", "name": "Apartments Bohinjskih 7 (Slap + Soteska)",
+        "place": "Bohinjska Bistrica (Jelovška cesta 56)", "lat": 46.27046, "lon": 13.96384,
+        "status": "available", "price_eur": 1595,
+        "price_note": "Přímý web 1 595 € vč. úklidu (80 €) a taxy (75 €): Slap 895 € + Soteska 545 €",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 2, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "Apt. Slap (52 m²): manželská + 2× jednolůžko + 1 kožený gauč (dítě) · Studio Soteska (31 m²): manželská (6 pevných + 1 gauč)",
+        "kitchen": "2 soukromé kuchyně (jedna v každé jednotce), lednice, nádobí, klimatizace",
+        "rating": 9.1, "rating_text": "9,1/10 (361 hodn., Booking)",
+        "desc": "Živě volná kombinace 2 jednotek přímo v Bohinjské Bistrici s klimatizací a výborným zázemím pro výlety k jezeru i do hor.",
+        "tip": "Těsně pod stropem 40 000 Kč — objednávat napřímo přes VikBooking na bohinjskih7.com.",
+        "source_note": "Ověřeno živě 18.–23. 7. 2027 na bohinjskih7.com (VikBooking) + oficiální ceník 06.07.–24.07. (30.–31. 12. 2026).",
+        "booking_q": "Apartments Bohinjskih 7 Bohinjska Bistrica",
+        "booking_direct": "https://www.booking.com/hotel/si/apartments-bohinjskih.en-gb.html",
+        "airbnb_url": None,
+        "url": "https://www.bohinjskih7.com/en/", "url_label": "bohinjskih7.com",
+        "photo_url": "https://www.bohinjskih7.com/components/com_vikbooking/resources/uploads/big_1slap.jpg",
+    },
+    {
+        "id": "si-bohinj-03", "subregion": "bohinj", "name": "BOOA Rooms Irena (2BR apt. + 2L pokoj)",
+        "place": "Ribčev Laz / Bohinj (Ribčev Laz 36)", "lat": 46.27464, "lon": 13.89169,
+        "status": "available", "price_eur": 1500,
+        "price_note": "Booking 1 500 € standard (1 450 € Genius) vč. daní: 2BR apt. 975 € + 2L pokoj s balkonem 525 €",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 3, "sofa_beds": 1,
+        "beds": "2BR apt. (54 m²): 2× XL manželská + 1 gauč (dítě) · 2L pokoj (19 m²): 1× XL manželská (6 pevných + 1 gauč)",
+        "kitchen": "2BR apt.: soukromá kuchyň s myčkou a kávovarem · 2L pokoj: kuchyňský kout + sdílená kuchyň",
+        "rating": 9.2, "rating_text": "9,2/10 (245 hodn., Booking)",
+        "desc": "Výborná poloha přímo u Bohinjského jezera (Ribčev Laz) — 3 ložnice, 3 koupelny a živě volné za 1 500 €!",
+        "tip": "POZOR při rezervaci: tabulka Bookingu u 2BR apt. zobrazuje ikonu pro 4 os., i když uvádí 2× XL manželskou + gauč — písemně potvrdit 5 hostů v apt.!",
+        "source_note": "Ověřeno živě na Booking.com pro 18.–23. 7. 2027 (31. 12. 2026).",
+        "booking_q": "BOOA Rooms Irena Ribcev Laz Bohinj",
+        "booking_direct": "https://www.booking.com/hotel/si/booa-sobe-irena.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/782996957.jpg?k=6a013318e38186a01da8dca3778dc9c6b0ff19b0d0b8802546b910e19ac2b93d&o=",
+    },
+    {
+        "id": "si-bohinj-04", "subregion": "bohinj", "name": "Čudoviti Bohinj – Apartma Fužina 1",
+        "place": "Stara Fužina (Stara Fužina 190)", "lat": 46.28946, "lon": 13.89566,
+        "status": "pending_2027", "price_eur": 1525,
+        "price_note": "Ofic. ceník 10.07.–25.08.: 290 €/noc × 5 = 1 450 € + 75 € taxa = 1 525 € (úklid při ≥ 4 n. zdarma)",
+        "unit_type": "house", "rooms": 1, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "Lož. 1: manželská (180×200) · Lož. 2: manželská + jednolůžko · Lož. 3: manželská + jednolůžko (8 pevných míst, 0 gaučů)",
+        "kitchen": "Varná deska, trouba, digestoř, myčka, mikrovlnka, 2× lednice s mrazákem, kávovar, konvice, gril",
+        "rating": 9.9, "rating_text": "4,99/5 (78 hodn., Airbnb)",
+        "desc": "Špičkový 90 m² podkrovní apartmán přímo ve Stara Fužina kousek od jezera i soutěsky Mostnica — nadstandardně vybavená kuchyň i 2 lednice.",
+        "tip": "Objednávka jen e-mailem napřímo (Airbnb 07/2027 zatím neotevřen). Poslat poptávku co nejdříve!",
+        "source_note": "Oficiální ceník 2026 (10.07.–25.08.) na cudoviti-bohinj.si (30.–31. 12. 2026); přímá e-mail poptávka.",
+        "booking_q": "Apartma Fuzina 1 Stara Fuzina Bohinj",
+        "booking_direct": None,
+        "airbnb_url": "https://www.airbnb.com/rooms/13306088",
+        "url": "https://www.cudoviti-bohinj.si/apartmaji-bohinj/apartma-fuzina-1/", "url_label": "cudoviti-bohinj.si",
+        "photo_url": "https://www.cudoviti-bohinj.si/wp-content/uploads/2025/01/20230311_111633-1024x768.jpg",
+    },
+    {
+        "id": "si-bohinj-05", "subregion": "bohinj", "name": "Tourist Farm Gartner (Studor 1 + Studor 2)",
+        "place": "Studor v Bohinju (Studor 3a)", "lat": 46.29411, "lon": 13.91364,
+        "status": "pending_2027", "price_eur": 1110,
+        "price_note": "Bentral kalkulace 18.–23. 7. 2027: 485 € (3+0) + 550 € (3+1) + 75 € taxa = 1 110 € (07/2027 neotevřen)",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 2, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "Studor 1 (3+0): manželská + jednolůžko · Studor 2 (3+1): manželská + jednolůžko + 1 gauč (dítě) (6 pevných + 1 gauč)",
+        "kitchen": "2 vybavené kuchyně: varná deska, trouba, lednice, konvice, nádobí",
+        "rating": 9.5, "rating_text": "9,5/10 (43 hodn., Booking)",
+        "desc": "Autentická turistická farma v malebném Studoru s výhledem na hory — bezkonkurenčně nejnižší cena v celém Bohinji (cca 27 750 Kč!).",
+        "tip": "Bentral kalendář ukazuje pro červenec 2027 přesnou cenu 1 110 €, ale termíny jsou zatím zablokované — poptat napřímo přes bohinjgartner.com.",
+        "source_note": "Bentral widget + bohinjgartner.com (30.–31. 12. 2026); 07/2027 zatím neotevřen.",
+        "booking_q": "Turisticna kmetija Gartner Studor Bohinj",
+        "booking_direct": "https://www.booking.com/hotel/si/turisticna-kmetija-gartner-3a.en-gb.html",
+        "airbnb_url": None,
+        "url": "https://bohinjgartner.com/en/apartments/", "url_label": "bohinjgartner.com",
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/77621978.jpg?k=2cb7779474f71783b6a0393c0ef9967e5f44ca06b61c3cbc14350e3dc77540ea&o=",
+    },
+    {
+        "id": "si-bohinj-06", "subregion": "bohinj", "name": "Forest Apartments Pokljuka (2BR + 1BR)",
+        "place": "Goreljek / Pokljuka (Goreljek 114)", "lat": 46.33693, "lon": 13.96722,
+        "status": "pending_2027", "price_eur": 1333,
+        "price_note": "Ofic. Bentral 01.07.–31.08.: 2BR 617,50 € + 1BR 570 € + úklid 70 € + taxa 75 € = 1 332,50 €",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "2BR apt. (35 m²): manželská + 2× jednolůžko · 1BR apt. (30 m²): manželská + palanda (8 pevných míst, 0 gaučů)",
+        "kitchen": "2 kuchyně: sporák, trouba, lednice, konvice, menší kávovar",
+        "rating": 8.8, "rating_text": "8,8/10 (150 hodn., Booking)",
+        "desc": "Vysoko v lesích náhorní plošiny Pokljuka (~1 270 m n. m.) — příjemně chladno i v červencových vedrech, 20 min k Bohinji i Bledu.",
+        "tip": "Booking otevřen zatím jen do 1. 7. 2027; červenec–srpen podle Bentral ceníku vyjde velmi výhodně (~33 325 Kč).",
+        "source_note": "Oficiální Bentral sezónní ceník 01/07–31/08 na forest-apartments-pokljuka.com (30.–31. 12. 2026).",
+        "booking_q": "Forest Apartments Pokljuka Goreljek",
+        "booking_direct": "https://www.booking.com/hotel/si/forest-apartments-pokljuka.en-gb.html",
+        "airbnb_url": None,
+        "url": "https://www.forest-apartments-pokljuka.com/accommodations.html", "url_label": "forest-apartments-pokljuka.com",
+        "photo_url": "https://data.bentral.com/web/5f7a63304d415f4d/gallery/5f6a59774e775f4d/forest-apartments-pokljuka_property_9.jpg",
+    },
+    {
+        "id": "si-bohinj-07", "subregion": "bohinj", "name": "Vila Vesna Pokljuka (2BR + 1BR Rabbit)",
+        "place": "Goreljek / Pokljuka (Goreljek 100)", "lat": 46.33686, "lon": 13.96363,
+        "status": "pending_2027", "price_eur": 1575,
+        "price_note": "Booking 04.–09. 7. 2027: 1 575 € Saver (1 750 € Flex): 2BR 1 125 € + 1BR 450 € vč. daní",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "2BR apt. (51 m²): XL manželská + 2× jednolůžko + 1 gauč (dítě) · 1BR Suite (34 m²): XL manželská (6 pevných + 1 gauč)",
+        "kitchen": "2BR: myčka, lednice, kávovar · 1BR: sklokeramická deska, lednice/mrazák, toustovač, konvice, kávovar",
+        "rating": 9.1, "rating_text": "9,1/10 (27 hodn., Booking)",
+        "desc": "Moderní alpská vila uprostřed smrkových lesů Pokljuky — na 18.–23. 7. 2027 je 2BR apt. volný (1 125 €), 1BR je třeba poptat napřímo.",
+        "tip": "Vybírat variantu Saver (1 575 €) přímo přes vila-vesna.si, aby zůstala pod limitem 1 600 €.",
+        "source_note": "Booking.com: 4.–9. 7. 2027 (1 575 € Saver); na 18.–23. 7. volný jen 2BR apt., 1BR poptat napřímo (30.–31. 12. 2026).",
+        "booking_q": "Vila Vesna Pokljuka Goreljek",
+        "booking_direct": "https://www.booking.com/hotel/si/vila-vesna.en-gb.html",
+        "airbnb_url": None,
+        "url": "https://www.vila-vesna.si/", "url_label": "vila-vesna.si",
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/916530353.jpg?k=2bde3f0a0b48f1d460f0e199cda59ea079aac087f1ee47fbeacb0b4e51f7a2eb&o=",
+    },
+    {
+        "id": "si-bohinj-08", "subregion": "bohinj", "name": "Apartmaji Colja (2BR + 1BR)",
+        "place": "Bohinjska Bistrica (Zoisova ulica 23)", "lat": 46.26915, "lon": 13.94822,
+        "status": "pending_2027", "price_eur": 1370,
+        "price_note": "Booking léto 2027 (2 jednotky): 2BR 795 € (konec 07/2027) + 1BR 575 € (08/2027) ≈ 1 370 €",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "2BR apt. (65 m²): manželská + jednolůžko & velká manželská · 1BR apt. (36 m²): velká manželská + jednolůžko (8 pevných, 0 gaučů)",
+        "kitchen": "2 soukromé kuchyně, každá s myčkou, kávovarem a nádobím",
+        "rating": 9.7, "rating_text": "9,7/10 (66 hodn., Booking)",
+        "desc": "Nejlépe hodnocený objekt v Bohinji (9,7/10) — celkem 101 m², 3 ložnice, 2 koupelny, 2 myčky a 8 plnohodnotných postelí.",
+        "tip": "Na 18.–23. 7. na Bookingu nedostupné; v přímé poptávce ověřit příplatek za vyšší počet osob (referenční ceny byly pro 2 os./jednotku).",
+        "source_note": "Kombinace letních cen 2027 na Booking.com (31. 12. 2026) a tdbohinj.si; 18.–23. 7. poptat napřímo.",
+        "booking_q": "Apartmaji Colja Bohinjska Bistrica",
+        "booking_direct": "https://www.booking.com/hotel/si/apartmaji-ivanka-colja.en-gb.html",
+        "airbnb_url": None,
+        "url": "https://tdbohinj.si/td-accomodation/apartmaji-colja/", "url_label": "tdbohinj.si",
+        "photo_url": None,
+    },
+    {
+        "id": "si-bohinj-09", "subregion": "bohinj", "name": "Farmhouse Soklič (2BR + 1BR)",
+        "place": "Polje / Bohinjska Bistrica (Polje 13)", "lat": 46.26739, "lon": 13.91057,
+        "status": "pending_2027", "price_eur": 1440,
+        "price_note": "Odhad 5n z Booking 2027: ~1 200–1 440 € (Booking vyžaduje 7+ nocí na 18.–23. 7.)",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "2BR apt. (50 m²): manželská + 2× jednolůžko · 1BR apt. (50 m²): manželská + jednolůžko (7 pevných, 0 gaučů)",
+        "kitchen": "2 soukromé kuchyně: myčka, mikrovlnka, varná deska, lednice, toustovač, konvice, nádobí",
+        "rating": 9.6, "rating_text": "9,6/10 (268 hodn., Booking)",
+        "desc": "Stylová tradiční farma u řeky Sávy Bohinjky s hodnocením 9,6/10, 2 velkými apartmány (50+50 m²) a 7 pevnými postelemi.",
+        "tip": "Booking pro 18.–23. 7. vyžaduje min. 7 nocí — zkusit přímou poptávku na 5 nocí přes rezervační systém FidelityHotel.",
+        "source_note": "Booking.com: min. 7 nocí v 07/2027; přepočet 5 nocí z 06/2027 2BR (755 €) a 07/2027 1BR (31. 12. 2026).",
+        "booking_q": "Farmhouse Soklic Polje Bohinj",
+        "booking_direct": "https://www.booking.com/hotel/si/farmhouse-soklic.en-gb.html",
+        "airbnb_url": None,
+        "url": "https://www.fidelityhotel.net/book/start/eng?hotel=3723&portal=103", "url_label": "Přímá rezervace",
+        "photo_url": None,
+    },
+    {
+        "id": "si-bohinj-10", "subregion": "bohinj", "name": "Apartmaji Štros (Slavko + Stane)",
+        "place": "Stara Fužina (Stara Fužina 169)", "lat": 46.28793, "lon": 13.89366,
+        "status": "pending_2027", "price_eur": 1500,
+        "price_note": "Ofic. ceník 01.07.–31.08.: Slavko 142 €/noc + Stane 146 €/noc = 1 440 € + 60 € taxa",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 4, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "Slavko (95 m², 3–4 lož.): manželská + 2× jednolůžko (0 gaučů) · Stane (1 lož., až 4 os.) — ověřit přesné postele ve Stane!",
+        "kitchen": "2 soukromé kuchyně (Slavko: varná deska, trouba, lednice, kávovar, konvice; Stane: kuchyň s jídelnou)",
+        "rating": 8.9, "rating_text": "8,9/10 (55 hodn., Booking Slavko)",
+        "desc": "Příjemný rodinný dům přímo v centru Stara Fužina pár minut pěšky od jezera Bohinj (varianta Slavko + Klara už je 1 605 €).",
+        "tip": "Objednávka pouze napřímo — v e-mailu si ověřit, že v apartmánu Stane jsou pevné postele (max 1 gauč pro dítě).",
+        "source_note": "Oficiální ceník 01.07.–31.08. na apartmaji-stros-bohinj.com/cenik.php (30.–31. 12. 2026).",
+        "booking_q": "Apartment Slavko Stara Fuzina Bohinj",
+        "booking_direct": "https://www.booking.com/hotel/si/apartment-slavko.en-gb.html",
+        "airbnb_url": None,
+        "url": "https://apartmaji-stros-bohinj.com/cenik.php", "url_label": "apartmaji-stros-bohinj.com",
+        "photo_url": None,
+    },
+
+    # ==================== ÚDOLÍ SOČI / POSOČJE (12) ====================
+    {
+        "id": "si-soca-01", "subregion": "soca", "name": "Apartment Lapanja",
+        "place": "Slap ob Idrijci / Tolmin (37A)", "lat": 46.12335, "lon": 13.80136,
+        "status": "available", "price_eur": 1050,
+        "price_note": "Airbnb 1 050 € vč. poplatků · Booking 1 138 € vč. daní",
+        "unit_type": "house", "rooms": 1, "bedrooms": 4, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "Lož. 1: velká manželská · Lož. 2: velká manželská · Lož. 3: 2× jednolůžko · Lož. 4: jednolůžko (7 pevných míst, 0 gaučů)",
+        "kitchen": "Myčka, trouba, sporák, mikrovlnka, lednice, kávovar, nádobí, pračka",
+        "rating": 9.8, "rating_text": "9,8/10 (44 hodn., Booking) · 4,92/5 Airbnb",
+        "desc": "Absolutní šampion celého výběru: 4 ložnice, 2 koupelny, 7 pevných lůžek, myčka, hodnocení 9,8/10 a živě volné za pouhých 26 250 Kč!",
+        "tip": "Rezervovat přes Airbnb (1 050 €) místo Bookingu (1 138 €) nebo napřímo přes idrijca.si.",
+        "source_note": "Ověřeno živě 18.–23. 7. 2027 na Airbnb i Booking.com (30. 12. 2026).",
+        "booking_q": "Apartment Lapanja Slap ob Idrijci",
+        "booking_direct": "https://www.booking.com/hotel/si/apartment-lapanja.en-gb.html",
+        "airbnb_url": "https://www.airbnb.com/rooms/11901633",
+        "url": "https://idrijca.si/", "url_label": "idrijca.si",
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/95641356.jpg?k=25bd94ff9584d92bcd79708a151f25601c8c09c85685ec313f7f3423a4e95f39&o=",
+    },
+    {
+        "id": "si-soca-02", "subregion": "soca", "name": "Apartma NADIŽA",
+        "place": "Borjana / Kobarid (Borjana 74)", "lat": 46.25428, "lon": 13.47557,
+        "status": "available", "price_eur": 1425,
+        "price_note": "Booking 1 425 € standard (1 320 € Genius): Standard apt. 1 050 € + Economy 3L pokoj 375 €",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 2, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "Apt.: manželská + palanda (4 místa) · Economy 3L pokoj: 3× jednolůžko (7 pevných míst, 0 gaučů)",
+        "kitchen": "Kuchyň v apartmánu: lednice, mikrovlnka, trouba, plynový i elektrický vařič, jídelna, pračka",
+        "rating": 8.5, "rating_text": "8,5/10 (446 hodn., Booking)",
+        "desc": "Živě volné zázemí v údolí řeky Nadiži kousek od Kobaridu a koupacích tůní — 2 koupelny a 7 pevných postelí.",
+        "tip": "Pro skupinu 7 osob sdílí druhá jednotka kuchyň s hlavním apartmánem; s Genius účtem 1 320 €.",
+        "source_note": "Ověřeno živě na Booking.com pro 18.–23. 7. 2027 (30. 12. 2026).",
+        "booking_q": "Apartma NADIZA Borjana Kobarid",
+        "booking_direct": "https://www.booking.com/hotel/si/apartma-nadiza.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/585347911.jpg?k=e801a529c69e1a22df8f9ea1bea52cd2287f591b4d66977ed877371acb99dfd3&o=",
+    },
+    {
+        "id": "si-soca-03", "subregion": "soca", "name": "Apartments Petrin",
+        "place": "Sela pri Volčah / Tolmin (1a)", "lat": 46.14160, "lon": 13.72456,
+        "status": "available", "price_eur": 1480,
+        "price_note": "Booking 1 480 € (740 € 2BR + 740 € 1BR) · Holidu 1 465 €",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "2BR apt. (40 m²): XL manželská + 2× jednolůžko · 1BR apt. (45 m²): XL manželská + 1 gauč (dítě) (6 pevných + 1 gauč)",
+        "kitchen": "2 kuchyně: lednice, mikrovlnka, varná deska, trouba, myčka (ve 45 m² apt.), konvice, nádobí",
+        "rating": 8.6, "rating_text": "8,6/10 (90 hodn., Booking)",
+        "desc": "Dva dobře vybavené apartmány kousek od Tolminu a řeky Soči — živě volné pro 7 osob se 2 koupelnami a 2 kuchyněmi.",
+        "tip": "Ověřit i Holidu (1 465 €), pokud ušetří ~15 € oproti Bookingu.",
+        "source_note": "Ověřeno živě 18.–23. 7. 2027 na Booking.com i Holidu (30. 12. 2026).",
+        "booking_q": "Apartments Petrin Sela pri Volcah Tolmin",
+        "booking_direct": "https://www.booking.com/hotel/si/apartments-petrin.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/574342543.jpg?k=95409fcda7bbcfd96a7e54c96107ff63c642b24a503efab4f1860750c82b6fd2&o=",
+    },
+    {
+        "id": "si-soca-04", "subregion": "soca", "name": "Apartment & Garden House among the Mountains",
+        "place": "Podbrdo / Tolmin (Podbrdo 78A)", "lat": 46.21062, "lon": 13.97141,
+        "status": "available", "price_eur": 1538,
+        "price_note": "Booking 1 538 € vč. daní: apartmán 788 € + zahradní domek 750 €",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 2, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "Domek: 2× palanda (4 místa) · Apt.: velká manželská + 1 gauč (dítě) (6 pevných + 1 gauč)",
+        "kitchen": "Soukromá kuchyň v apartmánu + kuchyňka s lednicí a grilem u zahradního domku",
+        "rating": 9.6, "rating_text": "9,6/10 (40 hodn., Booking)",
+        "desc": "Skvěle hodnocená kombinace apartmánu a zahradního domku v tichém údolí Baška grapa (rychlý vlakový tunel i do Bohinjské Bistrice!).",
+        "tip": "Super pro rodiny s teenagery (vlastní domek pro děti / druhou rodinu).",
+        "source_note": "Ověřeno živě na Booking.com pro 18.–23. 7. 2027 (30. 12. 2026).",
+        "booking_q": "Apartment and Garden house among the mountains Podbrdo",
+        "booking_direct": "https://www.booking.com/hotel/si/apartment-among-the-mountains.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://cf.bstatic.com/xdata/images/hotel/max1024x768/333042580.jpg?k=c3c65c1cee642fc52877c4948f1e5f484e70b5ca15bb0b64aec95ff5a1a7d711&o=",
+    },
+    {
+        "id": "si-soca-05", "subregion": "soca", "name": "Apartma Mountain View 3BR (Srpenica)",
+        "place": "Srpenica / Bovec", "lat": 46.29230, "lon": 13.49817,
+        "status": "pending_2027", "price_eur": 1320,
+        "price_note": "Airbnb 25.–30. 6. 2027: 1 320 € vč. poplatků; kalendář od 1. 7. 2027 zatím neotevřen",
+        "unit_type": "house", "rooms": 1, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "Lož. 1: manželská · Lož. 2: manželská · Lož. 3: jednolůžko + palanda (7 pevných míst, gauč nevyužit)",
+        "kitchen": "Plná kuchyň: lednice/mrazák, trouba, sporák, toustovač, nádobí, venkovní gril, pračka",
+        "rating": 9.5, "rating_text": "4,73/5 (80 hodn., Airbnb)",
+        "desc": "Přímo u řeky Soči mezi Bovcem a Kobaridem (skvělý dojezd k vodopádu Boka i canyoningu Sušec!) — 3 ložnice, 2 koupelny, 7 pevných lůžek.",
+        "tip": "Airbnb kalendář končí 30. 6. 2027 — sledovat otevření července nebo napsat hostiteli přímo přes Airbnb.",
+        "source_note": "Airbnb.com: otevřeno do 30. 6. 2027 (1 320 € za 25.–30. 6.); 07/2027 zatím neotevřen (30. 12. 2026).",
+        "booking_q": "Apartma mountain view Srpenica Bovec",
+        "booking_direct": None,
+        "airbnb_url": "https://www.airbnb.com/rooms/51698944",
+        "url": None, "url_label": None,
+        "photo_url": "https://a0.muscache.com/im/pictures/miso/Hosting-51698944/original/3e8b5273-b742-4237-94f1-c9aace194a8f.jpeg",
+    },
+    {
+        "id": "si-soca-06", "subregion": "soca", "name": "Apartmaji Ivančič (APP3 + APP4)",
+        "place": "Drežniške Ravne / Kobarid (30b)", "lat": 46.26988, "lon": 13.61045,
+        "status": "pending_2027", "price_eur": 1053,
+        "price_note": "Ofic. ceník 07–08: APP3 (88 €/noc) + APP4 (105 €/noc) + taxa 87,50 € = 1 052,50 € (APP3+APP6 max 1 127,50 €)",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "Apt. 1 (50 m²): 3× jednolůžko · Apt. 2 (80 m²): Lož. 1 (3× jednolůžko) + Lož. 2 (2× jednolůžko) = 8 pevných míst, 0 gaučů",
+        "kitchen": "2 kuchyně: Apt. 1 (plyn. sporák, lednice, mikrovlnka, kávovar) · Apt. 2 (deska, trouba, myčka, lednice, mikrovlnka, toustovač)",
+        "rating": None, "rating_text": "Bez Booking skóre (přímý web)",
+        "desc": "Nádherná horská poloha přímo pod masivem Krn nad Kobaridem — 130 m² prostoru, 8 pevných postelí a jedna z nejnižších cen v celém Slovinsku!",
+        "tip": "Objednávka poptávkou přes apartmaji-ivancic.si — doporučuji zvážit i kombinaci APP3 + APP6 (~1 128 €).",
+        "source_note": "Oficiální ceník červenec–srpen na apartmaji-ivancic.si/eng/cenik.php (30. 12. 2026).",
+        "booking_q": "Apartmaji Ivancic Drezniske Ravne Kobarid",
+        "booking_direct": None, "airbnb_url": None,
+        "url": "https://www.apartmaji-ivancic.si/eng/index.php", "url_label": "apartmaji-ivancic.si",
+        "photo_url": "https://www.apartmaji-ivancic.si/images/big/PA172559.jpg",
+    },
+    {
+        "id": "si-soca-07", "subregion": "soca", "name": "Škvor Holiday House (Benečanka + Soba Vida)",
+        "place": "Robidišče / Kobarid (Robidišče 10)", "lat": 46.21538, "lon": 13.41547,
+        "status": "pending_2027", "price_eur": 1450,
+        "price_note": "Ofic. Bentral 07–08: Benečanka 915 € (vč. úklidu) + Soba Vida 460 € + taxa 75 € = 1 450 €",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 2, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "Benečanka (45 m²): 4× jednolůžko na patře + 1 gauč (dítě) · Soba Vida: kamenný pokoj s manželskou (6 pevných + 1 gauč)",
+        "kitchen": "Soukromá kuchyň v přízemí domku Benečanka s jídelnou a obývacím koutem",
+        "rating": None, "rating_text": "Bez Booking skóre (přímý web)",
+        "desc": "Atmosférický kamenný domek v nejzápadnější vsi Slovinska nad řekou Nadižou — ticho, příroda a výhledy na hory.",
+        "tip": "Bentral kalendář zatím končí únorem 2027; poslat přímou poptávku přes skvor-holidayhouse.com.",
+        "source_note": "Oficiální ceník Bentral 07–08 na skvor-holidayhouse.com (30. 12. 2026); 07/2027 neotevřen.",
+        "booking_q": "Skvor Holiday House Robidisce",
+        "booking_direct": None, "airbnb_url": None,
+        "url": "https://skvor-holidayhouse.com/dispersed-hotel/holiday-house-benecanka/", "url_label": "skvor-holidayhouse.com",
+        "photo_url": "https://skvor-holidayhouse.com/wp-content/uploads/2020/02/Socavalley-Skvor-357.jpg",
+    },
+    {
+        "id": "si-soca-08", "subregion": "soca", "name": "Apartmaji Utrinek (Julijana + Na pošti)",
+        "place": "Podbrdo / Tolmin (Podbrdo 12a)", "lat": 46.21465, "lon": 13.97431,
+        "status": "pending_2027", "price_eur": 1460,
+        "price_note": "Ofic. ceník (červenec): Julijana 845 € + Na pošti 525 € + taxa 90 € = 1 460 €",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 4, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "Julijana (3 lož.): manželská + 2× jednolůžko + 1 rozkládací pohovka 160×200 (dítě) · Na pošti (1 lož.): 2× jednolůžko (6 pevných + 1 gauč)",
+        "kitchen": "2 plné kuchyně: deska, trouba, lednice, mikrovlnka, toustovač, kávovar, konvice, pračka/sušička",
+        "rating": None, "rating_text": "Bez Booking skóre (přímý web)",
+        "desc": "Přímo na trase Juliana Trail v Podbrdu — 4 ložnice, 2 koupelny, 2 výborně vybavené kuchyně i pračka se sušičkou.",
+        "tip": "Rezervace pouze přímou poptávkou přes apartmaji-utrinek.si (v ceně i uvítací káva, čaj a sezónní ovoce).",
+        "source_note": "Oficiální ceník pro hlavní sezónu na apartmaji-utrinek.si (30. 12. 2026).",
+        "booking_q": "Apartmaji Utrinek Podbrdo",
+        "booking_direct": None, "airbnb_url": None,
+        "url": "https://apartmaji-utrinek.si/nastanitev-in-cenik-2/", "url_label": "apartmaji-utrinek.si",
+        "photo_url": None,
+    },
+    {
+        "id": "si-soca-09", "subregion": "soca", "name": "Apartments Ten Sen",
+        "place": "Kred / Kobarid (Kred 56)", "lat": 46.25040, "lon": 13.51312,
+        "status": "pending_2027", "price_eur": 1419,
+        "price_note": "Booking 05/2027: 1 419 € (1 289 € Genius) · Holidu 1 387 €; 06–08/2027 neotevřen",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 5, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "3BR apt. (70 m²): 2× velká manželská + 2× palanda · 2BR apt. (49 m²): manželská + palanda (12 pevných míst, 0 gaučů)",
+        "kitchen": "2 plné kuchyně: lednice, varná deska, trouba, mikrovlnka, myčka, konvice, toustovač, gril",
+        "rating": 9.4, "rating_text": "9,4/10 (67 hodn., Booking)",
+        "desc": "Obří prostor (119 m², 5 ložnic, 12 pevných lůžek, 2 koupelny, 2 myčky a gril) jen pár minut od Kobaridu a řeky Nadiži.",
+        "tip": "Booking kalendář končí 31. 5. 2027 — sledovat otevření července (cena v hlavní sezóně může stoupnout nad květnových 1 419 €).",
+        "source_note": "Booking.com: 06–08/2027 uzavřeno; cena 1 419 € ověřena na 16.–21. 5. 2027 (30. 12. 2026).",
+        "booking_q": "Apartments Ten Sen Kred Kobarid",
+        "booking_direct": "https://www.booking.com/hotel/si/apartma-ten-sen.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://r-xx.bstatic.com/xdata/images/hotel/1200x630/471317333.jpg?k=86663a575155d7dbdf6f4c8ce9f4ec3d0970c2f0055a58f0e8c4700310599d84&o=",
+    },
+    {
+        "id": "si-soca-10", "subregion": "soca", "name": "Apartments Valdi",
+        "place": "Volarje / Tolmin (Volarje 22)", "lat": 46.20942, "lon": 13.67349,
+        "status": "pending_2027", "price_eur": 1385,
+        "price_note": "Booking 05/2027: 1 385 € (2BR 675 € + Apt. s balkonem 710 €; 7 os. 1 238–1 294 €); 06–09/2027 neotevřen",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 4, "bathrooms": 2, "sofa_beds": 0,
+        "beds": "2BR apt. (55 m²): velká manželská + palanda · Apt. s balkonem (50 m²): velká manželská + 2× jednolůžko (8 pevných, 0 gaučů)",
+        "kitchen": "2 soukromé kuchyně: lednice, mikrovlnka, trouba, varná deska, toustovač, konvice, nádobí",
+        "rating": 9.4, "rating_text": "9,4/10 (97 hodn., Booking)",
+        "desc": "Moderní a skvěle hodnocené 2 apartmány přímo na levém břehu řeky Soči mezi Kobaridem a Tolminem — 4 ložnice, 8 pevných lůžek.",
+        "tip": "Booking otevřen zatím do 31. 5. 2027; červenec může být o něco dražší než květnových 1 294–1 385 €.",
+        "source_note": "Booking.com: 06–09/2027 uzavřeno; cena ověřena na 16.–21. 5. 2027 (30. 12. 2026).",
+        "booking_q": "Apartments Valdi Volarje Tolmin",
+        "booking_direct": "https://www.booking.com/hotel/si/apartments-valdi.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://r-xx.bstatic.com/xdata/images/hotel/1200x630/668946859.jpg?k=cb66d4b01ed388e9af9b36b7135e9c75b9a65e872cf0f7d388f7d532dfe38ece&o=",
+    },
+    {
+        "id": "si-soca-11", "subregion": "soca", "name": "Apartment House Blazar",
+        "place": "Volarje / Tolmin (Volarje 48a)", "lat": 46.20853, "lon": 13.67062,
+        "status": "pending_2027", "price_eur": 1315,
+        "price_note": "Booking 04/2027: 1 315–1 398 € (2BR 735–818 € + 1BR 580 €); 07/2027 neotevřen",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 3, "bathrooms": 3, "sofa_beds": 1,
+        "beds": "2BR apt. (64 m², 2 koup.): manželská + 2× jednolůžko + 1 gauč (dítě) · 1BR apt. (45 m², 1 koup.): manželská (6 pevných + 1 gauč)",
+        "kitchen": "2 soukromé kuchyně: myčka, kávovar, gril, standardní vybavení",
+        "rating": 9.3, "rating_text": "9,3/10 (48 hodn., Booking)",
+        "desc": "Bonus navíc: hned 3 koupelny, 2 myčky a gril přímo ve vesnici Volarje u řeky Soči.",
+        "tip": "Booking otevřen zatím do května 2027 — sledovat letní cenu (dubnová je 1 315–1 398 €, v červenci může narůst).",
+        "source_note": "Booking.com: 06–07/2027 uzavřeno; cena ověřena na 18.–23. 4. 2027 (30. 12. 2026).",
+        "booking_q": "Apartment House Blazar Volarje Tolmin",
+        "booking_direct": "https://www.booking.com/hotel/si/apartment-hous-blazar.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://q-xx.bstatic.com/xdata/images/hotel/1200x630/867061415.jpg?k=7af9f1a0dac78f5f15e91cc3110ac0dde5a8e19c24be0a776df3f55e7379fcf3&o=",
+    },
+    {
+        "id": "si-soca-12", "subregion": "soca", "name": "Apartments Lom",
+        "place": "Tolminski lom / Most na Soči (30)", "lat": 46.13267, "lon": 13.74462,
+        "status": "pending_2027", "price_eur": 1511,
+        "price_note": "Booking 05/2027: 1 511 € (7 os. 1 423 €); 07–08/2027 neotevřen",
+        "unit_type": "two_units", "rooms": 2, "bedrooms": 2, "bathrooms": 2, "sofa_beds": 1,
+        "beds": "Apt. 90 m²: 4× jednolůžko + 1 gauč (dítě) · Apt. 40 m²: velká manželská (6 pevných + 1 gauč)",
+        "kitchen": "2 kuchyně: lednice, varná deska, myčka (90 m²), kávovar, toustovač, konvice, pračka",
+        "rating": 9.8, "rating_text": "9,8/10 (11 hodn., Booking)",
+        "desc": "Vysoce hodnocené apartmány (9,8/10) vysoko nad smaragdovým jezerem Most na Soči s panoramatickým výhledem na Alpy.",
+        "tip": "V červnu stoupl 90 m² apt. o +75 € oproti květnu — pohlídat, aby červencový součet nepřesáhl 1 600 €.",
+        "source_note": "Booking.com: 07–08/2027 uzavřeno; cena ověřena na 16.–21. 5. 2027 (30. 12. 2026).",
+        "booking_q": "Apartments Lom Most na Soci",
+        "booking_direct": "https://www.booking.com/hotel/si/apartments-lom-most-na-soci.en-gb.html",
+        "airbnb_url": None, "url": None, "url_label": None,
+        "photo_url": "https://r-xx.bstatic.com/xdata/images/hotel/1200x630/838323686.jpg?k=70bbbd0b6451e01a50d1d01c04b30ee880f5871d310203feeaf54da9b620b439&o=",
+    },
+]
+
+
+# ---------------------------------------------------------------------------
 # Shared CSS & HTML building blocks (house style from html-prehled/htmlkit.py)
 # ---------------------------------------------------------------------------
 
@@ -2778,6 +3560,29 @@ def build_prefs_catalog() -> dict:
                 "days": p["days"],
                 "price": p["price"],
             }
+    si_zone_map = {z["id"]: z for z in SI_MOUNTAIN_ZONES}
+    for ac in SI_MOUNTAIN_ACCOMMODATIONS:
+        z = si_zone_map[ac["subregion"]]
+        czk = round(ac["price_eur"] * SI_EUR_CZK)
+        avail_badge = (
+            f"✅ Volné 18.–23. 7. 2027 · {ac['price_eur']} € (~{czk:,} Kč)".replace(",", " ")
+            if ac["status"] == "available"
+            else f"⏳ Kalendář 07/2027 neotevřen · orient. ~{ac['price_eur']} € (~{czk:,} Kč)".replace(",", " ")
+        )
+        bk_url = booking_url_7(ac["booking_q"], SI_CHECKIN, SI_CHECKOUT, no_rooms=ac["rooms"], direct_url=ac["booking_direct"]) if (ac["booking_direct"] or ac["booking_q"]) else None
+        accoms_map[ac["id"]] = {
+            "id": ac["id"],
+            "variant_id": "si_hory",
+            "variant_title": f"🇸🇮 Hory SI · {z['name']}",
+            "zone": ac["subregion"],
+            "dates": [SI_CHECKIN, SI_CHECKOUT],
+            "name": ac["name"],
+            "place": ac["place"],
+            "price": f"{ac['price_eur']} € (~{czk:,} Kč) / 5 nocí".replace(",", " "),
+            "booking_url": bk_url,
+            "official_url": ac["url"] or ac["airbnb_url"],
+            "avail_badge": avail_badge,
+        }
     return {
         "variants": variants_map,
         "accommodations": accoms_map,
@@ -3884,6 +4689,661 @@ window.addEventListener('hashchange', () => {{
 """
 
 
+SI_EXTRA_CSS = r"""
+.pin-photo.is-pending { border-style:dashed; box-shadow:0 2px 7px rgba(138,75,0,.38); }
+.pin.is-pending { border-style:dashed; border-color:#fef08a; }
+.si-specs { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 4px; }
+.si-spec { display:inline-flex; align-items:center; gap:3px; font-size:11.5px; font-weight:600; padding:2px 7px; border-radius:8px; background:#f1f5f9; color:#334155; border:1px solid #e2e8f0; }
+.si-spec.ok { background:#ecfdf5; color:#065f46; border-color:#a7f3d0; }
+.si-spec.rate { background:#fef3c7; color:#92400e; border-color:#fde68a; }
+.si-detail-line { font-size:12.5px; color:#334155; margin:3px 0; line-height:1.4; }
+.si-detail-line strong { color:#0f172a; }
+.ac-card.si-sava { border-top:4px solid #0b6e4f; }
+.ac-card.si-bohinj { border-top:4px solid #0284c7; }
+.ac-card.si-soca { border-top:4px solid #7c3aed; }
+.ac-card.is-hidden-filter, .medallion.is-hidden-filter, tr.is-hidden-filter { display:none !important; }
+.ac-links a.ab { background:#fff1f2; color:#be123c; border-color:#fecdd3; }
+.ac-links a.ab:hover { background:#ffe4e6; }
+.si-sort-bar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0 10px; }
+.si-sub-empty { padding:14px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:var(--muted); font-size:13.5px; margin-top:10px; display:none; }
+.si-sub-empty.show { display:block; }
+"""
+
+SI_MOUNTAINS_JS = r"""
+(function initSiMountains() {
+  const map = createMercatorMap('si-map', { provider: 'esri' });
+  const statusEl = document.getElementById('si-status');
+  const mapSec = document.querySelector('.map-card');
+  const byId = {};
+  SI_DATA.items.forEach(m => { byId[m.id] = m; });
+
+  let photoPins = true;
+  let activeSub = 'all';
+  let activeStatus = 'all';
+  let activeType = 'all';
+  let activeSort = 'price';
+
+  function escHtml(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function xmlEsc(s) { return escHtml(s); }
+
+  function buildBooking7(m, ci, co, nr) {
+    const p = new URLSearchParams();
+    if (!m.bookingDirect) p.append('ss', m.bookingQ || m.name);
+    p.append('checkin', ci);
+    p.append('checkout', co);
+    p.append('group_adults', '5');
+    p.append('group_children', '2');
+    p.append('age', '13');
+    p.append('age', '15');
+    p.append('no_rooms', String(nr));
+    p.append('selected_currency', 'EUR');
+    if (m.bookingDirect) return m.bookingDirect.split('?')[0] + '?' + p.toString();
+    return 'https://www.booking.com/searchresults.html?' + p.toString();
+  }
+  function buildBookingRegion7(q, ci, co, nr) {
+    const p = new URLSearchParams({ ss: q, checkin: ci, checkout: co, group_adults: '5', group_children: '2', selected_currency: 'EUR' });
+    p.append('age', '13'); p.append('age', '15'); p.append('no_rooms', String(nr));
+    return 'https://www.booking.com/searchresults.html?' + p.toString();
+  }
+  function buildAirbnbRegion7(slug, ci, co) {
+    const p = new URLSearchParams({ checkin: ci, checkout: co, adults: '5', children: '2' });
+    return 'https://www.airbnb.cz/s/' + encodeURIComponent(slug) + '/homes?' + p.toString();
+  }
+  function buildAirbnbListing7(base, ci, co) {
+    const p = new URLSearchParams({ check_in: ci, check_out: co, adults: '5', children: '2' });
+    return base.split('?')[0] + '?' + p.toString();
+  }
+  function buildHoliduRegion7(slug, ci, co) {
+    const p = new URLSearchParams({ checkin: ci, checkout: co, adults: '5', children: '2', childrenAges: '13,15' });
+    return 'https://www.holidu.com/s/' + encodeURIComponent(slug) + '?' + p.toString();
+  }
+
+  function matches(m) {
+    if (activeSub !== 'all' && m.subregion !== activeSub) return false;
+    if (activeStatus !== 'all' && m.status !== activeStatus) return false;
+    if (activeType !== 'all' && m.unitType !== activeType) return false;
+    return true;
+  }
+
+  function pinHtml(m) {
+    const imgSrc = m.photoUrl || m.thumb;
+    const pendCls = m.status === 'pending_2027' ? ' is-pending' : '';
+    const badgeEm = m.status === 'pending_2027' ? '⏳' : m.subEmoji;
+    if (photoPins && imgSrc) {
+      const fb = (m.photoUrl && m.thumb) ? ` data-fb="${escHtml(m.thumb)}" onerror="this.onerror=null;if(this.dataset.fb)this.src=this.dataset.fb;"` : '';
+      const ref = m.photoUrl ? ' referrerpolicy="no-referrer"' : '';
+      return `<div class="pin-photo pp-ac${pendCls}" style="border-color:${m.color}"><img src="${escHtml(imgSrc)}" alt=""${ref}${fb}><span class="pp-em">${badgeEm}</span></div>`;
+    }
+    return `<div class="pin${pendCls}" style="background:${m.color}"><span>${badgeEm}</span></div>`;
+  }
+
+  function imgTag(cls, m) {
+    const src = m.photoUrl || m.thumb;
+    if (!src) return '';
+    const fb = (m.photoUrl && m.thumb) ? ` data-fb="${escHtml(m.thumb)}" onerror="this.onerror=null;if(this.dataset.fb)this.src=this.dataset.fb;"` : '';
+    const ref = m.photoUrl ? ' referrerpolicy="no-referrer"' : '';
+    return `<img class="${cls}" src="${escHtml(src)}" alt="${escHtml(m.name)}"${ref}${fb}>`;
+  }
+
+  function makeHoverHtml(m) {
+    const thumb = imgTag('hc-img', m);
+    const avCls = m.status === 'pending_2027' ? 'hc-avail pending' : 'hc-avail';
+    const typeLbl = m.unitType === 'house' ? '1 celý dům' : '2 jednotky';
+    return `
+      ${thumb}
+      <div class="hc-body">
+        <span class="pop-cat" style="background:${m.color};font-size:10px;padding:1px 6px;">${m.subEmoji} ${escHtml(m.subName)}</span>
+        <div class="hc-title">${escHtml(m.name)}</div>
+        <div class="${avCls}">${escHtml(m.availBadge)}</div>
+        <div class="hc-meta">${escHtml(m.place)} · ${typeLbl} · ${m.bedrooms} lož. · ${m.bathrooms} koup.</div>
+        <div class="hc-desc">${escHtml(m.beds)}</div>
+        <div class="hc-foot">Klikni pro odkazy a detail →</div>
+      </div>`;
+  }
+
+  function makePopupHtml(m) {
+    const thumb = imgTag('pop-thumb', m);
+    const avCls = m.status === 'pending_2027' ? 'pop-avail pending' : 'pop-avail';
+    const typeLbl = m.unitType === 'house' ? '1 celý dům' : '2 jednotky';
+    const links = [];
+    if (m.booking) links.push(`<a class="bk" href="${escHtml(m.booking)}" target="_blank" rel="noopener">Booking (7 os.)</a>`);
+    if (m.airbnb) links.push(`<a class="ab" href="${escHtml(m.airbnb)}" target="_blank" rel="noopener">Airbnb</a>`);
+    if (m.url) links.push(`<a href="${escHtml(m.url)}" target="_blank" rel="noopener">🌐 ${escHtml(m.urlLabel || 'Web')}</a>`);
+    links.push(`<a href="${escHtml(m.mapycz)}" target="_blank" rel="noopener">Mapy.cz</a>`);
+    links.push(`<a href="${escHtml(m.gmaps)}" target="_blank" rel="noopener">Google Maps</a>`);
+    const rateHtml = `<div class="rate-box compact" data-rate-type="accom" data-rate-id="${escHtml(m.id)}"><button type="button" class="rate-like">♡ Líbí se</button><div class="rate-stars">${[1,2,3,4,5].map(n => `<button type="button" class="rate-star" data-star="${n}" aria-label="${n} z 5">★</button>`).join('')}</div></div>`;
+    return `
+      <span class="pop-cat" style="background:${m.color};">${m.subEmoji} ${escHtml(m.subName)}</span>
+      <div class="pop-title">${escHtml(m.name)}</div>
+      ${thumb}
+      <div class="${avCls}">${escHtml(m.availBadge)}</div>
+      <div class="pop-meta">${escHtml(m.place)}${m.ratingText ? ' · ⭐ ' + escHtml(m.ratingText) : ''}</div>
+      <div class="pop-desc"><strong>${typeLbl} · ${m.bedrooms} lož. · ${m.bathrooms} koup. · ${m.sofaBeds} gauč</strong><br>${escHtml(m.beds)}<br><em>Kuchyň:</em> ${escHtml(m.kitchen)}<br>${escHtml(m.priceNote)}</div>
+      ${rateHtml}
+      <div class="pop-links">${links.join('')}</div>`;
+  }
+
+  function render(fitMode) {
+    const shown = SI_DATA.items.filter(matches);
+    const markers = shown.map(m => ({
+      id: m.id, lat: m.lat, lon: m.lon, title: m.name, isAc: true,
+      html: pinHtml(m), hoverHtml: makeHoverHtml(m), popupHtml: makePopupHtml(m),
+    }));
+    map.setData([], markers, fitMode === 'fit');
+    if (fitMode === 'fit' && shown.length) {
+      map.fitBounds(shown.map(m => [m.lat, m.lon]), 48);
+    }
+
+    // Sync cards, medallions, and comparison table rows
+    document.querySelectorAll('.medallion[data-focus]').forEach(el => {
+      const m = byId[el.dataset.focus];
+      el.classList.toggle('is-hidden-filter', !m || !matches(m));
+    });
+    ['sava', 'bohinj', 'soca'].forEach(sid => {
+      let vis = 0;
+      document.querySelectorAll(`.ac-card.si-${sid}`).forEach(card => {
+        const m = byId[card.dataset.id];
+        const ok = !!m && matches(m);
+        card.classList.toggle('is-hidden-filter', !ok);
+        if (ok) vis++;
+      });
+      const emptyEl = document.getElementById(`si-empty-${sid}`);
+      if (emptyEl) emptyEl.classList.toggle('show', vis === 0);
+    });
+    document.querySelectorAll('#si-table-body tr[data-id]').forEach(tr => {
+      const m = byId[tr.dataset.id];
+      tr.classList.toggle('is-hidden-filter', !m || !matches(m));
+    });
+
+    const avCnt = shown.filter(m => m.status === 'available').length;
+    const pdCnt = shown.filter(m => m.status === 'pending_2027').length;
+    statusEl.textContent = `Zobrazeno ${shown.length} / ${SI_DATA.items.length} ubytování (✅ ${avCnt} živě volných · ⏳ ${pdCnt} neotevřených pro 07/2027). Klikni na špendlík pro detail a odkazy.`;
+    if (window.syncPrefsUI) window.syncPrefsUI();
+  }
+
+  function applySort() {
+    const tbody = document.getElementById('si-table-body');
+    const rows = Array.from(tbody.querySelectorAll('tr[data-id]'));
+    rows.sort((a, b) => {
+      const ma = byId[a.dataset.id], mb = byId[b.dataset.id];
+      if (activeSort === 'price') return ma.priceEur - mb.priceEur;
+      if (activeSort === 'rating') return (mb.rating || 0) - (ma.rating || 0) || ma.priceEur - mb.priceEur;
+      if (activeSort === 'sub') return ma.subregion.localeCompare(mb.subregion) || ma.priceEur - mb.priceEur;
+      return 0;
+    });
+    rows.forEach(r => tbody.appendChild(r));
+  }
+
+  function openTab(tabId) {
+    document.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+      btn.setAttribute('aria-selected', btn.dataset.tab === tabId ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tabpanel').forEach(p => {
+      p.hidden = p.dataset.panel !== tabId;
+    });
+    try { history.replaceState(null, '', '#' + tabId); } catch (_) {}
+  }
+  document.querySelectorAll('.tabs [role="tab"]').forEach(btn => {
+    btn.addEventListener('click', () => openTab(btn.dataset.tab));
+  });
+  const initHash = location.hash.replace('#', '');
+  if (initHash && document.querySelector(`.tabpanel[data-panel="${initHash}"]`)) openTab(initHash);
+
+  // Basemap controls
+  document.querySelectorAll('[data-prov]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-prov]').forEach(b => b.classList.toggle('active', b === btn));
+      map.setProvider(btn.dataset.prov);
+    });
+  });
+  let bordersOn = true;
+  document.getElementById('si-btn-borders').addEventListener('click', e => {
+    bordersOn = !bordersOn;
+    e.currentTarget.classList.toggle('active', bordersOn);
+    map.setBorders(bordersOn);
+  });
+  document.getElementById('si-btn-photopins').addEventListener('click', e => {
+    photoPins = !photoPins;
+    e.currentTarget.classList.toggle('active', photoPins);
+    e.currentTarget.textContent = photoPins ? '🖼️ Fotopiny' : '📍 Ikony';
+    render(null);
+  });
+  document.getElementById('si-btn-fit').addEventListener('click', () => {
+    map.closePopup();
+    render('fit');
+  });
+
+  // Filters
+  document.querySelectorAll('[data-sub]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeSub = btn.dataset.sub;
+      document.querySelectorAll('[data-sub]').forEach(b => b.classList.toggle('active', b === btn));
+      map.closePopup();
+      render('fit');
+      if (activeSub !== 'all') openTab(activeSub);
+    });
+  });
+  document.querySelectorAll('[data-status]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeStatus = btn.dataset.status;
+      document.querySelectorAll('[data-status]').forEach(b => b.classList.toggle('active', b === btn));
+      map.closePopup();
+      render(null);
+    });
+  });
+  document.querySelectorAll('[data-type]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeType = btn.dataset.type;
+      document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('active', b === btn));
+      map.closePopup();
+      render(null);
+    });
+  });
+  document.querySelectorAll('[data-sort]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeSort = btn.dataset.sort;
+      document.querySelectorAll('[data-sort]').forEach(b => b.classList.toggle('active', b === btn));
+      applySort();
+    });
+  });
+
+  // Focus pin from card / medallion / table
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-focus]');
+    if (!el) return;
+    const m = byId[el.dataset.focus];
+    if (!m) return;
+    if (!matches(m)) {
+      activeSub = 'all'; activeStatus = 'all'; activeType = 'all';
+      document.querySelectorAll('[data-sub]').forEach(b => b.classList.toggle('active', b.dataset.sub === 'all'));
+      document.querySelectorAll('[data-status]').forEach(b => b.classList.toggle('active', b.dataset.status === 'all'));
+      document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('active', b.dataset.type === 'all'));
+      render(null);
+    }
+    mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      map.setView(m.lat, m.lon, 12);
+      map.openPopup(m.id, [m.lat, m.lon], makePopupHtml(m));
+      if (window.syncPrefsUI) window.syncPrefsUI();
+    }, 220);
+  });
+
+  // Avail bars per subregion (sync regional + item links for 7 guests)
+  document.querySelectorAll('.avail-bar').forEach(bar => {
+    const sid = bar.dataset.subregion;
+    const regQ = bar.dataset.regionQ;
+    const regSlug = bar.dataset.regionSlug;
+    const inEl = bar.querySelector('[data-avail-in]');
+    const outEl = bar.querySelector('[data-avail-out]');
+    const rmEl = bar.querySelector('[data-avail-rooms]');
+    const bkReg = bar.querySelector('[data-avail-bk]');
+    const abReg = bar.querySelector('[data-avail-ab]');
+    const hoReg = bar.querySelector('[data-avail-ho]');
+    function syncLinks() {
+      const ci = inEl.value, co = outEl.value, nr = parseInt(rmEl.value, 10) || 1;
+      if (!ci || !co || co <= ci) return;
+      if (bkReg) bkReg.href = buildBookingRegion7(regQ, ci, co, nr);
+      if (abReg) abReg.href = buildAirbnbRegion7(regSlug, ci, co);
+      if (hoReg) hoReg.href = buildHoliduRegion7(regSlug, ci, co);
+      document.querySelectorAll(`.ac-card.si-${sid}`).forEach(card => {
+        const m = byId[card.dataset.id];
+        if (!m) return;
+        const bkA = card.querySelector('a.bk');
+        if (bkA) {
+          bkA.href = buildBooking7(m, ci, co, nr);
+          m.booking = bkA.href;
+        }
+        const abA = card.querySelector('a.ab');
+        if (abA && m.airbnbBase) {
+          abA.href = buildAirbnbListing7(m.airbnbBase, ci, co);
+          m.airbnb = abA.href;
+        }
+      });
+    }
+    inEl.addEventListener('change', syncLinks);
+    outEl.addEventListener('change', syncLinks);
+    rmEl.addEventListener('change', syncLinks);
+  });
+
+  // KML export
+  document.getElementById('si-btn-kml').addEventListener('click', () => {
+    const parts = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>',
+      '<name>Slovinsko hory 2027 — 34 ubytování (18.–23. 7. 2027, 7 os., max 40 tis. Kč)</name>',
+    ];
+    SI_DATA.zones.forEach(z => {
+      parts.push(`<Folder><name>${xmlEsc(z.emoji + ' ' + z.name)}</name>`);
+      SI_DATA.items.filter(m => m.subregion === z.id).forEach(m => {
+        const desc = [m.availBadge, m.place, `${m.bedrooms} lož., ${m.bathrooms} koup., ${m.sofaBeds} gauč`, m.beds, 'Kuchyň: ' + m.kitchen, m.priceNote, m.booking ? 'Booking: ' + m.booking : '', m.airbnb ? 'Airbnb: ' + m.airbnb : '', m.url ? 'Web: ' + m.url : ''].filter(Boolean).join('\n');
+        parts.push(`<Placemark><name>${xmlEsc(m.name + ' (' + m.priceEur + ' €)')}</name><description>${xmlEsc(desc)}</description><Point><coordinates>${m.lon},${m.lat},0</coordinates></Point></Placemark>`);
+      });
+      parts.push('</Folder>');
+    });
+    parts.push('</Document></kml>');
+    const blob = new Blob([parts.join('\n')], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ubytovani-slovinsko-hory-2027.kml';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
+  render('fit');
+  applySort();
+})();
+"""
+
+
+def build_si_mountains_page(thumbs: dict[str, str], prefs_catalog_json: str) -> str:
+    zone_by_id = {z["id"]: z for z in SI_MOUNTAIN_ZONES}
+    items_payload = []
+    medallions = []
+    total_avail = sum(1 for a in SI_MOUNTAIN_ACCOMMODATIONS if a["status"] == "available")
+    total_pend = sum(1 for a in SI_MOUNTAIN_ACCOMMODATIONS if a["status"] == "pending_2027")
+    total_cnt = len(SI_MOUNTAIN_ACCOMMODATIONS)
+
+    for ac in SI_MOUNTAIN_ACCOMMODATIONS:
+        z = zone_by_id[ac["subregion"]]
+        czk = round(ac["price_eur"] * SI_EUR_CZK)
+        czk_fmt = f"{czk:,}".replace(",", " ")
+        avail_badge = (
+            f"✅ Volné 18.–23. 7. 2027 · {ac['price_eur']} € (~{czk_fmt} Kč)"
+            if ac["status"] == "available"
+            else f"⏳ 07/2027 neotevřen · orient. ~{ac['price_eur']} € (~{czk_fmt} Kč)"
+        )
+        loc_key = ACCOM_LOCALITY_THUMBS.get(ac["id"])
+        fb_thumb = thumbs.get(loc_key) if loc_key else None
+        bk_href = booking_url_7(ac["booking_q"], SI_CHECKIN, SI_CHECKOUT, no_rooms=ac["rooms"], direct_url=ac["booking_direct"]) if (ac["booking_direct"] or ac["booking_q"]) else None
+        ab_href = airbnb_listing_url_7(ac["airbnb_url"], SI_CHECKIN, SI_CHECKOUT) if ac["airbnb_url"] else None
+        items_payload.append({
+            "id": ac["id"],
+            "subregion": ac["subregion"],
+            "subName": z["name"],
+            "subEmoji": z["emoji"],
+            "color": z["color"],
+            "name": ac["name"],
+            "place": ac["place"],
+            "lat": ac["lat"],
+            "lon": ac["lon"],
+            "status": ac["status"],
+            "availBadge": avail_badge,
+            "priceEur": ac["price_eur"],
+            "priceCzk": czk,
+            "priceNote": ac["price_note"],
+            "unitType": ac["unit_type"],
+            "rooms": ac["rooms"],
+            "bedrooms": ac["bedrooms"],
+            "bathrooms": ac["bathrooms"],
+            "sofaBeds": ac["sofa_beds"],
+            "beds": ac["beds"],
+            "kitchen": ac["kitchen"],
+            "rating": ac["rating"],
+            "ratingText": ac["rating_text"],
+            "booking": bk_href,
+            "bookingDirect": ac["booking_direct"],
+            "bookingQ": ac["booking_q"],
+            "airbnb": ab_href,
+            "airbnbBase": ac["airbnb_url"],
+            "url": ac["url"],
+            "urlLabel": ac["url_label"],
+            "gmaps": gmaps_search_url(f"{ac['name']} {ac['place']}"),
+            "mapycz": mapycz_url(ac["lat"], ac["lon"]),
+            "thumb": fb_thumb,
+            "photoUrl": ac["photo_url"],
+        })
+        src = ac["photo_url"] or fb_thumb
+        if src:
+            fb_attr = f' data-fb="{esc(fb_thumb)}" onerror="this.onerror=null;if(this.dataset.fb)this.src=this.dataset.fb;"' if (ac["photo_url"] and fb_thumb) else ""
+            ref_attr = ' referrerpolicy="no-referrer"' if ac["photo_url"] else ""
+            st_lbl = "✅ Volné" if ac["status"] == "available" else "⏳ Poptat"
+            medallions.append(
+                f'<button type="button" class="medallion" data-focus="{esc(ac["id"])}" title="{esc(ac["name"])}">'
+                f'<img src="{esc(src)}" alt="{esc(ac["name"])}" loading="lazy"{ref_attr}{fb_attr}>'
+                f'<b>{z["emoji"]} {esc(ac["name"])}</b>'
+                f'<small>{st_lbl} · {ac["price_eur"]} €</small></button>'
+            )
+
+    def render_zone_panel(z: dict) -> str:
+        z_items = sorted([a for a in SI_MOUNTAIN_ACCOMMODATIONS if a["subregion"] == z["id"]], key=lambda x: (0 if x["status"] == "available" else 1, x["price_eur"]))
+        z_av = sum(1 for a in z_items if a["status"] == "available")
+        z_pd = len(z_items) - z_av
+        bk_reg = booking_region_url_7(z["region_q"], SI_CHECKIN, SI_CHECKOUT, 1)
+        ab_reg = airbnb_region_url_7(z["region_slug"], SI_CHECKIN, SI_CHECKOUT)
+        ho_reg = holidu_region_url_7(z["region_slug"], SI_CHECKIN, SI_CHECKOUT)
+        gm_reg = gmaps_search_url(f"ubytování {z['region_q']}")
+        cards = []
+        for ac in z_items:
+            czk = round(ac["price_eur"] * SI_EUR_CZK)
+            czk_fmt = f"{czk:,}".replace(",", " ")
+            is_pend = ac["status"] == "pending_2027"
+            avail_cls = "ac-avail pending" if is_pend else "ac-avail"
+            avail_txt = (
+                f"⏳ Kalendář 07/2027 zatím neotevřen · orient. ~{ac['price_eur']} € (~{czk_fmt} Kč)"
+                if is_pend
+                else f"✅ Volné 18.–23. 7. 2027 · {ac['price_eur']} € (~{czk_fmt} Kč)"
+            )
+            loc_key = ACCOM_LOCALITY_THUMBS.get(ac["id"])
+            fb_thumb = thumbs.get(loc_key) if loc_key else ""
+            photo_url = ac["photo_url"]
+            main_img = photo_url or fb_thumb
+            badge_lbl = "📷 Zdroj / web" if photo_url else "🗺️ Okolí (Wikimedia)"
+            if main_img:
+                fb_attr = f' data-fb="{esc(fb_thumb)}" onerror="this.onerror=null;if(this.dataset.fb)this.src=this.dataset.fb;"' if (photo_url and fb_thumb) else ""
+                ref_attr = ' referrerpolicy="no-referrer"' if photo_url else ""
+                photo_html = f'<div class="ac-photo"><img src="{esc(main_img)}" alt="{esc(ac["name"])}" loading="lazy"{ref_attr}{fb_attr}><span class="photo-badge">{badge_lbl}</span></div>'
+            else:
+                photo_html = ""
+            type_lbl = "🏠 1 celý dům" if ac["unit_type"] == "house" else "🏘️ 2 jednotky"
+            sofa_lbl = "0 gaučů" if ac["sofa_beds"] == 0 else "1 gauč (jen dítě)"
+            rate_pill = f'<span class="si-spec rate">⭐ {esc(ac["rating_text"])}</span>' if ac["rating"] else f'<span class="si-spec">{esc(ac["rating_text"])}</span>'
+            bk_href = booking_url_7(ac["booking_q"], SI_CHECKIN, SI_CHECKOUT, no_rooms=ac["rooms"], direct_url=ac["booking_direct"]) if (ac["booking_direct"] or ac["booking_q"]) else None
+            ab_href = airbnb_listing_url_7(ac["airbnb_url"], SI_CHECKIN, SI_CHECKOUT) if ac["airbnb_url"] else None
+            links = [f'<button type="button" class="loc" data-focus="{esc(ac["id"])}">📍 Ukázat na mapě</button>']
+            if bk_href:
+                bk_lbl = "Booking (7 os.)" if ac["booking_direct"] else "Hledat na Bookingu"
+                links.append(f'<a class="bk" href="{esc(bk_href)}" target="_blank" rel="noopener">{bk_lbl}</a>')
+            if ab_href:
+                links.append(f'<a class="ab" href="{esc(ab_href)}" target="_blank" rel="noopener">Airbnb</a>')
+            if ac["url"]:
+                links.append(f'<a href="{esc(ac["url"])}" target="_blank" rel="noopener">🌐 {esc(ac["url_label"] or "Oficiální web")}</a>')
+            links.append(f'<a href="{esc(mapycz_url(ac["lat"], ac["lon"]))}" target="_blank" rel="noopener">Mapy.cz</a>')
+            links.append(f'<a href="{esc(gmaps_search_url(ac["name"] + " " + ac["place"]))}" target="_blank" rel="noopener">Google Maps</a>')
+            cards.append(f"""
+            <article class="ac-card si-{esc(z['id'])}" data-id="{esc(ac['id'])}">
+              {photo_html}
+              <div class="ac-body">
+                <h4>{z['emoji']} {esc(ac['name'])}</h4>
+                <div class="muted">{esc(ac['place'])}</div>
+                <div class="{avail_cls}">{esc(avail_txt)}</div>
+                <div class="si-specs">
+                  <span class="si-spec">{type_lbl}</span>
+                  <span class="si-spec ok">{ac['bedrooms']} lož. · {ac['bathrooms']} koup.</span>
+                  <span class="si-spec ok">{sofa_lbl}</span>
+                  {rate_pill}
+                </div>
+                <p class="si-detail-line"><strong>Cena (5 n., 7 os.):</strong> {esc(ac['price_note'])}</p>
+                <p class="si-detail-line"><strong>Postele:</strong> {esc(ac['beds'])}</p>
+                <p class="si-detail-line"><strong>Kuchyň:</strong> {esc(ac['kitchen'])}</p>
+                <p style="font-size:13.5px;margin:6px 0 3px;">{esc(ac['desc'])}</p>
+                <p class="muted" style="margin:4px 0 0;"><strong>Tip:</strong> {esc(ac['tip'])}</p>
+                <p class="muted" style="font-size:11.5px;margin:4px 0 0;"><em>Zdroj:</em> {esc(ac['source_note'])}</p>
+                {render_rate_box_html("accom", ac["id"])}
+              </div>
+              <div class="ac-links">{"".join(links)}</div>
+            </article>""")
+        return f"""
+        <section class="tabpanel" data-panel="{esc(z['id'])}"{"" if z['id'] == "sava" else " hidden"}>
+          <h2>{z['emoji']} {esc(z['full_name'])}</h2>
+          <p class="muted">{esc(z['desc'])} · Celkem <strong>{len(z_items)}</strong> ubytování (<strong>✅ {z_av} živě volných</strong> · <strong>⏳ {z_pd} zatím neotevřený kalendář 07/2027</strong>).</p>
+          <div class="avail-bar" data-subregion="{esc(z['id'])}" data-region-q="{esc(z['region_q'])}" data-region-slug="{esc(z['region_slug'])}">
+            <div class="avail-controls">
+              <strong style="color:#0f172a;">🔎 Kontrola dostupnosti (5 dosp. + 2 děti 13 &amp; 15):</strong>
+              <label>Od <input type="date" data-avail-in value="{SI_CHECKIN}"></label>
+              <label>Do <input type="date" data-avail-out value="{SI_CHECKOUT}"></label>
+              <label>Jednotky <select data-avail-rooms>
+                <option value="1" selected>1 celý dům / apartmán (7 os.)</option>
+                <option value="2">2 samostatné jednotky</option>
+              </select></label>
+            </div>
+            <div class="avail-links">
+              <a class="bk-reg" data-avail-bk href="{esc(bk_reg)}" target="_blank" rel="noopener">🔵 Booking – {esc(z['name'])} (7 os.)</a>
+              <a class="ab-reg" data-avail-ab href="{esc(ab_reg)}" target="_blank" rel="noopener">🔴 Airbnb – {esc(z['name'])} (7 os.)</a>
+              <a class="ho-reg" data-avail-ho href="{esc(ho_reg)}" target="_blank" rel="noopener">🟢 Holidu – {esc(z['name'])} (7 os.)</a>
+              <a href="{esc(gm_reg)}" target="_blank" rel="noopener">📍 Google Maps – oblast</a>
+            </div>
+          </div>
+          <div class="cards-grid">{"".join(cards)}</div>
+          <div class="si-sub-empty" id="si-empty-{esc(z['id'])}">Aktuálním filtrům neodpovídá v této oblasti žádné ubytování. Zkus přepnout filtr dostupnosti nebo typu nad mapou.</div>
+        </section>"""
+
+    # Comparison table rows
+    table_rows = []
+    for ac in sorted(SI_MOUNTAIN_ACCOMMODATIONS, key=lambda x: x["price_eur"]):
+        z = zone_by_id[ac["subregion"]]
+        czk = round(ac["price_eur"] * SI_EUR_CZK)
+        czk_fmt = f"{czk:,}".replace(",", " ")
+        st_pill = '<span class="pill" style="background:#059669;">✅ Volné</span>' if ac["status"] == "available" else '<span class="pill" style="background:#d97706;">⏳ Neotevřen</span>'
+        tp_lbl = "1 dům" if ac["unit_type"] == "house" else "2 jedn."
+        bk_href = booking_url_7(ac["booking_q"], SI_CHECKIN, SI_CHECKOUT, no_rooms=ac["rooms"], direct_url=ac["booking_direct"]) if (ac["booking_direct"] or ac["booking_q"]) else None
+        ab_href = airbnb_listing_url_7(ac["airbnb_url"], SI_CHECKIN, SI_CHECKOUT) if ac["airbnb_url"] else None
+        links = [f'<button type="button" class="btn btn-sm" data-focus="{esc(ac["id"])}">📍 Mapa</button>']
+        if bk_href:
+            links.append(f'<a class="btn btn-sm" style="background:#003580;color:#fff;border-color:#003580;text-decoration:none;" href="{esc(bk_href)}" target="_blank" rel="noopener">Booking</a>')
+        if ab_href:
+            links.append(f'<a class="btn btn-sm" style="background:#fff1f2;color:#be123c;border-color:#fecdd3;text-decoration:none;" href="{esc(ab_href)}" target="_blank" rel="noopener">Airbnb</a>')
+        if ac["url"]:
+            links.append(f'<a class="btn btn-sm" style="text-decoration:none;" href="{esc(ac["url"])}" target="_blank" rel="noopener">Web</a>')
+        table_rows.append(f"""
+        <tr data-id="{esc(ac['id'])}">
+          <td><strong>{esc(ac['name'])}</strong><br><span class="muted">{esc(ac['place'])}</span>{render_rate_box_html("accom", ac["id"], compact=True)}</td>
+          <td><span class="pill" style="background:{z['color']};">{z['emoji']} {esc(z['name'])}</span></td>
+          <td>{st_pill}</td>
+          <td style="font-size:12.5px;"><strong>{tp_lbl} · {ac['bedrooms']} lož. · {ac['bathrooms']} koup.</strong><br>{esc(ac['beds'])}</td>
+          <td style="font-size:12.5px;">{esc(ac['kitchen'])}</td>
+          <td class="num"><strong>{ac['price_eur']} €</strong><br><span class="muted">~{czk_fmt} Kč</span></td>
+          <td class="num">{f"⭐ {ac['rating']:.1f}" if ac['rating'] else "—"}</td>
+          <td><div style="display:flex;flex-wrap:wrap;gap:4px;">{"".join(links)}</div></td>
+        </tr>""")
+
+    si_payload_json = json.dumps(
+        {"zones": SI_MOUNTAIN_ZONES, "items": items_payload},
+        ensure_ascii=False, separators=(",", ":")
+    ).replace("</", "<\\/")
+
+    z_counts = {z["id"]: sum(1 for a in SI_MOUNTAIN_ACCOMMODATIONS if a["subregion"] == z["id"]) for z in SI_MOUNTAIN_ZONES}
+    sub_buttons = [f'<button type="button" class="btn btn-sm active" data-sub="all">Všechny ({total_cnt})</button>']
+    for z in SI_MOUNTAIN_ZONES:
+        sub_buttons.append(f'<button type="button" class="btn btn-sm" data-sub="{esc(z["id"])}">{z["emoji"]} {esc(z["name"])} ({z_counts[z["id"]]})</button>')
+
+    panels_html = "".join(render_zone_panel(z) for z in SI_MOUNTAIN_ZONES)
+    tab_buttons = "".join(
+        f'<button type="button" role="tab" data-tab="{esc(z["id"])}" aria-selected="{"true" if z["id"] == "sava" else "false"}">{z["emoji"]} {esc(z["name"])} ({z_counts[z["id"]]})</button>'
+        for z in SI_MOUNTAIN_ZONES
+    ) + f'<button type="button" role="tab" data-tab="srovnani" aria-selected="false">📊 Srovnávací tabulka ({total_cnt})</button>'
+
+    return f"""<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Slovinské hory 2027 — Mapa {total_cnt} ubytování (18.–23. 7., 7 os., ≤ 40 tis. Kč)</title>
+<style>{BASE_CSS}{SI_EXTRA_CSS}</style>
+</head>
+<body>
+<header>
+  <div class="crumb">Letní dovolená 2027 · Výhradně Slovinsko · 5 nocí: Ne 18. 7. – Pá 23. 7. 2027 · 7 osob (5 dosp. + 2 děti 13 &amp; 15)</div>
+  <h1>🇸🇮 Slovinské Julské Alpy: {total_cnt} ověřených ubytování do 40 000 Kč</h1>
+  <p>Samostatná interaktivní mapa pro 3 podoblasti z mapy (Horní Sáva, Bohinj a okolí, Údolí Soči). Každý objekt splňuje strop ≤ 1 600 € / 5 nocí, ≥ 2 koupelny, 3+ ložnice (nebo 2 samostatné jednotky), pevné postele pro všechny dospělé a vybavenou kuchyň. Živě volné nabídky (✅) jsou jasně odděleny od objektů se zatím neotevřeným letním kalendářem 2027 (⏳).</p>
+  {nav_html("ubytovani-slovinsko-hory.html")}
+</header>
+
+<main>
+  <div class="kpi">
+    <div class="g"><b>{total_cnt} ubytování</b><small>✅ {total_avail} živě volných · ⏳ {total_pend} neotevřených 07/2027</small></div>
+    <div class="b"><b>≤ 40 000 Kč / 5 nocí</b><small>Strop ~1 600 € celkem za všech 7 osob (vlastní vaření)</small></div>
+    <div class="v"><b>18.–23. 7. 2027</b><small>Ne–Pá · 5 dospělých + 2 děti (13 a 15 let)</small></div>
+    <div class="o"><b>≥ 2 koupelny</b><small>1 dům (3+ lož.) nebo 2 jedn. · bez gaučů pro dospělé</small></div>
+  </div>
+
+  <p class="note info"><strong>Jak číst stavy 2027 (ověřeno 30.–31. 12. 2026):</strong> Řada slovinských ubytování má na Bookingu / Airbnb ~6měsíční okno (otevřeno zatím jen do května nebo června 2027), případně přijímá rezervace jen napřímo e-mailem. Objekty <strong>⏳</strong> proto nejsou vyřazené — jsou zřetelně označené <strong>čárkovaným rámečkem na mapě</strong> a mají uveden zdroj orientační ceny.</p>
+
+  <section class="map-card">
+    <div class="controls-row">
+      <span class="lbl">Podklad:</span>
+      <button type="button" class="btn btn-sm active" data-prov="esri">Esri</button>
+      <button type="button" class="btn btn-sm" data-prov="topo">Topo</button>
+      <button type="button" class="btn btn-sm" data-prov="osm">OSM</button>
+      <button type="button" class="btn btn-sm" data-prov="offline">Offline vektor</button>
+      <button type="button" class="btn btn-sm active" id="si-btn-borders">🚧 Hranice</button>
+      <button type="button" class="btn btn-sm active" id="si-btn-photopins">🖼️ Fotopiny</button>
+      <button type="button" class="btn btn-sm secondary" id="si-btn-fit">🔍 Přiblížit vše</button>
+      <button type="button" class="btn btn-sm kml" id="si-btn-kml">📥 Stáhnout KML</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Oblast:</span>
+      {"".join(sub_buttons)}
+      <span class="lbl" style="margin-left:10px;">Stav 2027:</span>
+      <button type="button" class="btn btn-sm active" data-status="all">Vše</button>
+      <button type="button" class="btn btn-sm" data-status="available">✅ Živě volné ({total_avail})</button>
+      <button type="button" class="btn btn-sm" data-status="pending_2027">⏳ Neotevřený kalendář ({total_pend})</button>
+    </div>
+    <div class="controls-row">
+      <span class="lbl">Typ:</span>
+      <button type="button" class="btn btn-sm active" data-type="all">Vše</button>
+      <button type="button" class="btn btn-sm" data-type="house">🏠 1 dům (3+ lož.)</button>
+      <button type="button" class="btn btn-sm" data-type="two_units">🏘️ 2 samostatné jednotky</button>
+    </div>
+    <div id="si-map" class="map-canvas" style="height:540px;" aria-label="Interaktivní mapa {total_cnt} ubytování ve slovinských Julských Alpách"></div>
+    <div class="map-status">
+      <span id="si-status">Načítám mapu…</span>
+      <span class="muted">Barva pinu = podoblast · plný rámeček = ✅ volné · čárkovaný rámeček = ⏳ neotevřený kalendář 07/2027.</span>
+    </div>
+    <div class="legend-bar">
+      <span class="legend-item"><span class="dot" style="background:#0b6e4f;"></span>🏔️ Horní Sáva ({z_counts['sava']})</span>
+      <span class="legend-item"><span class="dot" style="background:#0284c7;"></span>🏞️ Bohinj a okolí ({z_counts['bohinj']})</span>
+      <span class="legend-item"><span class="dot" style="background:#7c3aed;"></span>🌊 Údolí Soči / Posočje ({z_counts['soca']})</span>
+      <span class="legend-item">·</span>
+      <span class="legend-item">✅ živě volné 18.–23. 7. 2027</span>
+      <span class="legend-item">⏳ kalendář 07/2027 zatím neotevřen (poptat napřímo / hlídat otevření)</span>
+    </div>
+    <div class="medallion-strip">{"".join(medallions)}</div>
+  </section>
+
+  <div class="tabs" role="tablist">{tab_buttons}</div>
+  {panels_html}
+
+  <section class="tabpanel" data-panel="srovnani" hidden>
+    <h2>📊 Srovnávací tabulka všech {total_cnt} ubytování</h2>
+    <div class="si-sort-bar">
+      <span class="muted"><strong>Seřadit:</strong></span>
+      <button type="button" class="btn btn-sm active" data-sort="price">Cena ↑</button>
+      <button type="button" class="btn btn-sm" data-sort="rating">Hodnocení ↓</button>
+      <button type="button" class="btn btn-sm" data-sort="sub">Podoblast A→Z</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Objekt &amp; obec</th><th>Oblast</th><th>Stav 2027</th><th>Dispozice &amp; postele</th><th>Kuchyň</th><th class="num">Cena 5n (7 os.)</th><th class="num">Hodn.</th><th>Odkazy</th></tr></thead>
+      <tbody id="si-table-body">{"".join(table_rows)}</tbody>
+    </table></div>
+  </section>
+</main>
+
+<script>
+const PREFS_CATALOG = {prefs_catalog_json};
+{PREFS_JS}
+{VEC_BASE_JS}
+const SI_DATA = {si_payload_json};
+{SI_MOUNTAINS_JS}
+</script>
+</body>
+</html>
+"""
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     cache = load_cache()
@@ -3914,6 +5374,11 @@ def main() -> None:
     index_path = OUT_DIR / "index.html"
     index_path.write_text(index_html, encoding="utf-8")
     print(f"  -> index.html ({len(index_html)//1024} KB)")
+
+    si_html = build_si_mountains_page(thumbs, prefs_catalog_json)
+    si_path = OUT_DIR / "ubytovani-slovinsko-hory.html"
+    si_path.write_text(si_html, encoding="utf-8")
+    print(f"  -> {si_path.name} ({len(si_html)//1024} KB, {len(SI_MOUNTAIN_ACCOMMODATIONS)} ubytování)")
     print(f"Hotovo! Cache klíčů: {len(cache)}, fallbacků: {fallbacks}")
 
 
