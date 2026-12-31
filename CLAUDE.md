@@ -1,1 +1,1 @@
-Read [AGENTS.md](AGENTS.md) for all repository instructions and rules.
+@AGENTS.md is the single instruction file of this repository.
