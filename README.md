@@ -9,6 +9,7 @@ Plánování letní dovolené **18.–27. 7. 2027** (10 dní / 9 nocí, 8 osob, 
 - `build_maps.py` — **jediný zdroj pravdy** a generátor všech HTML stránek (mapy, OSRM trasy, fotomedailonky, tabulky, KML export).
 - `routes_cache.json` — lokální cache reálných silničních tras z OSRM.
 - `index.html` — hlavní přehled s plynulým přepínáním všech 8 variant v jedné stránce.
+- `ubytovani-slovinsko-hory.html` — samostatná interaktivní mapa ověřených ubytování ve slovinských horách (Horní Sáva, Bohinj a okolí, Údolí Soči; 18.–23. 7. 2027, 7 osob, strop ≤ 40 000 Kč / 1 600 €).
 - `varianta-*.html` — samostatné vygenerované stránky pro každou variantu.
 - `img/` — stažené náhledy z Wikimedia Commons (pro offline i rychlé načítání).
 - `docs/` — textové podklady a podrobné 10denní itineráře v Markdownu:
